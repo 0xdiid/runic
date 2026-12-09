@@ -2,6 +2,32 @@
 
 Runic is a declarative framework for multiplayer RPGs: React-style game content, a Rust simulation server, and a browser client. Its example game is Hello World (`games/hello`). The framework and games are **in progress**.
 
+## Build a game in one prompt
+
+Most games on Runic are built with a coding agent. Paste this into yours:
+
+```text
+Build me an old-school, tick-based MMORPG with Runic (https://github.com/0xdiid/runic).
+
+Start by cloning the repo. Read README.md, docs/HELLO-WORLD.md, docs/RUNIC.md and docs/CACHE-AUTHORING.md, then run the sample game (corepack yarn install, then corepack yarn dev) so you know what working looks like. Build the new game as its own directory under games/, the way games/hello is built. Keep game code out of the engine.
+
+The game needs:
+- Several regions, each with its own look and distinct areas to explore
+- Weapons to find and wearables to collect, with gear that changes how you play
+- Skills to train and resources to gather
+- Shops and a working economy: currency, prices, things worth buying and selling
+- Homes that players own and customize
+- Bosses, multi-step quests, and NPCs with dialogue
+
+Work in playable slices: get one region working end to end, then add the next. After each slice, run node tools/check.mjs and play the game in a browser, and fix what you find before moving on. If I have not given you a name and theme, pick them yourself. Be thorough and do not cut corners. I want a full game I can log into and play, not a demo.
+```
+
+Not ready to build? Ask your agent what Runic can do for you first:
+
+```text
+Research Runic (https://github.com/0xdiid/runic), an open source framework for tick-based multiplayer RPGs. Start from the document list at https://0xdiid.github.io/runic/llms.txt and read the README and the guides it names. Then tell me how Runic could help us build a full MMORPG from scratch: what it gives us out of the box, what we would still have to build, how a game is laid out, and a realistic first week of work. Be specific, and name the files you read.
+```
+
 A game runs on a pinned, BSD-licensed XRSPS WebGL client (`apps/client`) talking to the Rust server in `engine/` (`kit-server`), which runs all game content as a sandboxed `@runic/kit` pack built from the game's directory under `games/`. The client reads the OSRS cache format; the pinned stock cache is OSRS revision 237 (2026-03-25), a modern OSRS baseline, not a 2007 revision. See [THIRD_PARTY.md](THIRD_PARTY.md) for source and asset attribution and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 
 See [engine/README.md](engine/README.md) for the current runtime and [docs/BACKLOG.md](docs/BACKLOG.md) for tracked work.
