@@ -205,5 +205,4 @@ ${by("reviews").filter((e) => e.source).map(line).join("\n")}
 
 await cp(`${root}tools/docs-site.css`, `${out}site.css`);
 if (preview) await cp(`${docs}site/preview.jpg`, `${out}preview.jpg`);
-await writeFile(`${out}.nojekyll`, "");
 console.log(`docs site: ${entries.length} documents in build/site`);

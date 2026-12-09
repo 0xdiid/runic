@@ -26,8 +26,8 @@ jobs:
       - run: corepack enable
       - run: corepack yarn install --immutable
       - run: node tools/docs-site.mjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build/site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
