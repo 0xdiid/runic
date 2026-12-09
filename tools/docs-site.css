@@ -123,3 +123,10 @@ figcaption { color: var(--ink-soft); font-size: 0.85rem; margin-top: 0.7rem; }
     .pillars { grid-template-columns: minmax(0, 1fr); }
     header nav a { margin-left: 0.9rem; }
 }
+
+/* Reference topics stay folded on the index. */
+details { border: 2px solid var(--parchment-lo); margin: 0.5rem 0; padding: 0 0.9rem; }
+summary { cursor: pointer; padding: 0.55rem 0; font-family: var(--serif, Georgia, serif); font-weight: 700; color: var(--red); }
+summary span { color: var(--ink-soft); font-weight: 400; font-size: 0.85rem; margin-left: 0.3rem; }
+details p { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.95rem; }
+details[open] { padding-bottom: 0.6rem; }

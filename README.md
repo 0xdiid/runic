@@ -9,7 +9,7 @@ Most games on Runic are built with a coding agent. Paste this into yours:
 ```text
 Build me an old-school, tick-based MMORPG with Runic (https://github.com/0xdiid/runic).
 
-Start by cloning the repo. Read README.md, docs/HELLO-WORLD.md, docs/RUNIC.md and docs/CACHE-AUTHORING.md, then run the sample game (corepack yarn install, then corepack yarn dev) so you know what working looks like. Build the new game as its own directory under games/, the way games/hello is built. Keep game code out of the engine.
+Start by cloning the repo. Read docs/GETTING-STARTED.md, docs/HELLO-WORLD.md, docs/GAME-JSON.md, docs/RUNIC.md and docs/CACHE-AUTHORING.md, then run the sample game (corepack yarn install, then corepack yarn dev) so you know what working looks like. Build the new game as its own directory under games/, the way games/hello is built. Keep game code out of the engine.
 
 The game needs:
 - Several regions, each with its own look and distinct areas to explore

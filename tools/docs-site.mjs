@@ -10,8 +10,24 @@ const docs = `${root}docs/`;
 const out = `${root}build/site/`;
 const repo = "https://github.com/0xdiid/runic";
 
-const GUIDES = ["HELLO-WORLD", "ARCHITECTURE", "RUNIC", "CACHE-AUTHORING", "VFX-AUTHORING", "CHARACTER-CREATION", "SIGN-IN", "GUEST-PLAY", "CONTRACTS", "DETERMINISM", "PORTING"];
-const isReview = (name) => /AUDIT|REVIEW|BACKLOG|GAPS|PROGRESS/.test(name);
+// What most readers need, in reading order. Everything else is reference, filed by the first rule that matches.
+const GUIDE_GROUPS = [
+    ["Start here", ["GETTING-STARTED", "HELLO-WORLD", "RUNIC"]],
+    ["Build your game", ["GAME-JSON", "CACHE-AUTHORING", "VFX-AUTHORING", "CHARACTER-CREATION", "SIGN-IN", "GUEST-PLAY"]],
+    ["Ship it", ["TESTING", "DEPLOYING", "CONTRACTS"]],
+    ["How it works", ["ARCHITECTURE", "DETERMINISM", "PORTING"]],
+];
+const GUIDES = GUIDE_GROUPS.flatMap(([, names]) => names);
+const REFERENCE = [
+    ["Combat", "Attacks, targeting, status effects and progression.", /^(COMBAT|PLAYER-NPC-ATTACK|NPC-ATTACK|NPC-EVASION|NPC-TARGET|STATUS-CHANGE)/],
+    ["Death and instances", "Death recovery and private instances.", /DEATH|^INSTANCE/],
+    ["NPCs", "Spawning, movement, lifetimes and drops.", /^NPC-|ACTOR|PLAYER-NPC-BODIES/],
+    ["Items, inventory and payments", "Inventory commits, ground items, banks and payments.", /^(INVENTORY|GROUND|ITEM|BANK|PAYMENT|ATOMIC|IMMEDIATE)/],
+    ["Skills, production and quests", "XP, resource nodes, production and quest state.", /^(SKILL|XP|RESOURCE|PRODUCTION|JSON-PRODUCTION|QUEST)/],
+    ["World and scripts", "World transactions, script lifecycle, travel and locations.", /^(WORLD|SCRIPT|LOCATION|PLAYER-|INTERFACE|ACCOUNT)/],
+    ["Client and cache", "The interface, audio and cache lookups.", /./],
+];
+const isReview = (name) => /AUDIT|REVIEW|BACKLOG|GAPS|PROGRESS|REPLAY/.test(name);
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -42,7 +58,7 @@ function page({ title, body, base, nav = "", wide = false }) {
 <body${wide ? ' class="home"' : ""}>
 <header class="top">
 <a class="brand" href="${base}index.html">Runic</a>
-<nav><a href="${base}HELLO-WORLD.html">Start</a><a href="${base}docs.html">Docs</a><a href="${repo}">GitHub</a></nav>
+<nav><a href="${base}GETTING-STARTED.html">Start</a><a href="${base}docs.html">Docs</a><a href="${repo}">GitHub</a></nav>
 </header>
 ${nav}<main>
 ${body}
@@ -75,9 +91,16 @@ for (const dir of ["", "reviews/"]) {
     }
 }
 
-const aside = (base) => `<aside><p>Guides</p>${list(guides.map((g) => ({ ...g, href: base + g.href })))}<p><a href="${base}docs.html">All documents</a></p></aside>\n`;
+// The deploy guide lives beside the scripts it documents.
+entries.push({ name: "DEPLOYING", href: "DEPLOYING.html", title: "Deploying", group: "guides", source: await readFile(`${root}deploy/README.md`, "utf8"), dir: "" });
+
 const by = (group) => entries.filter((e) => e.group === group);
 const guides = GUIDES.map((name) => entries.find((e) => e.name === name)).filter(Boolean);
+const guideGroups = GUIDE_GROUPS.map(([title, names]) => ({ title, items: guides.filter((g) => names.includes(g.name)) }));
+const reference = REFERENCE.map(([title, note]) => ({ title, note, items: [] }));
+for (const entry of by("reference")) reference[REFERENCE.findIndex(([, , match]) => match.test(entry.name))].items.push(entry);
+const aside = (base) => `<aside>${guideGroups.map((g) => `<p>${g.title}</p>${list(g.items.map((d) => ({ ...d, href: base + d.href })))}`).join("")}<p><a href="${base}docs.html">All documents</a></p></aside>\n`;
+const folded = (g) => `<details><summary>${g.title} <span>${g.items.length}</span></summary>${g.note ? `<p>${g.note}</p>` : ""}${list(g.items)}</details>`;
 
 for (const entry of entries.filter((e) => e.source)) {
     const base = entry.dir ? "../" : "";
@@ -90,9 +113,11 @@ await writeFile(`${out}docs.html`, page({
     base: "",
     nav: aside(""),
     body: `<article><h1>Documentation</h1>
-<h2>Guides</h2>${list(guides)}
-<h2>Reference</h2><p>One document per engine mechanism: what it does, the rules it keeps and how content uses it.</p>${list(by("reference"))}
-<h2>Reviews and tracked work</h2>${list(by("reviews"))}</article>`,
+${guideGroups.map((g) => `<h2>${g.title}</h2>${list(g.items)}`).join("\n")}
+<h2>Engine reference</h2><p>One document per engine mechanism: what it does, the rules it keeps and how content uses it. Open a topic when you need it.</p>
+${reference.map(folded).join("\n")}
+<h2>Project internals</h2><p>Audits, reviews and tracked work. Useful to contributors, not needed to build a game.</p>
+${folded({ title: "Reviews and tracked work", items: by("reviews") })}</article>`,
 }));
 
 // The README holds the two prompts; the landing page offers them to copy.
@@ -169,13 +194,9 @@ await writeFile(`${out}llms.txt`, `# Runic
 
 A game is a directory under games/ with a game.json, a content pack and its own cache. Start with Hello World, then the design and cache authoring guides.
 
-## Guides
+${guideGroups.map((g) => `## ${g.title}\n\n${g.items.map(line).join("\n")}`).join("\n\n")}
 
-${guides.map(line).join("\n")}
-
-## Reference
-
-${by("reference").map(line).join("\n")}
+${reference.map((g) => `## Reference: ${g.title}\n\n${g.items.map(line).join("\n")}`).join("\n\n")}
 
 ## Optional
 
