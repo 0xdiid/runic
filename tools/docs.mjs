@@ -1,10 +1,10 @@
-// Serves docs/ on loopback so the Runic documentation can be read in a browser.
+// Serves the built documentation site (tools/docs-site.mjs) on loopback.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../docs/", import.meta.url));
+const root = fileURLToPath(new URL("../build/site/", import.meta.url));
 const port = Number(process.env.PORT ?? 8788);
 const types = { ".html": "text/html; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 

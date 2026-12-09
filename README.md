@@ -51,7 +51,7 @@ corepack yarn check   # node tools/check.mjs quick
 
 ## Runic: content as React components
 
-Game content can be written as components over the kit registry. The design is in [docs/RUNIC.md](docs/RUNIC.md); the documentation index is served from `docs/`:
+Game content can be written as components over the kit registry. The design is in [docs/RUNIC.md](docs/RUNIC.md); the documentation is published at https://0xdiid.github.io/runic/ and builds locally from `docs/`:
 
 ```sh
 corepack yarn docs

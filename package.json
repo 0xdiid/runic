@@ -18,7 +18,7 @@
     "typecheck:client-tests": "yarn workspace @xrsps/client exec tsc --noEmit -p tests/tsconfig.json && node tools/typecheck-games.mjs client/tests",
     "typecheck:content": "node tools/typecheck-games.mjs studio tests",
     "build": "yarn workspace @xrsps/client build",
-    "docs": "node tools/docs.mjs",
+    "docs": "node tools/docs-site.mjs && node tools/docs.mjs",
     "studio": "node apps/studio/scripts/dev.ts --no-auth",
     "studio:test": "node tools/test-suite.mjs --files apps/studio packages/world-authoring"
   },
@@ -35,6 +35,7 @@
     "@runic/cache": "workspace:*",
     "@types/adm-zip": "^0.5.8",
     "adm-zip": "^0.5.17",
+    "marked": "^18.4.1",
     "tsx": "^4.22.4"
   }
 }

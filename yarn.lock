@@ -2172,6 +2172,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"marked@npm:^18.4.1":
+  version: 18.4.1
+  resolution: "marked@npm:18.4.1"
+  bin:
+    marked: bin/marked.js
+  checksum: 10c0/83952c7edf1c3673e314cecdada4f63953053afcc50fee1f55cddb1afabb03f73b8d4b5ae61dbbc19c40fd80023abdb78d6a22a1565fc87432356c0928d19c1a
+  languageName: node
+  linkType: hard
+
 "merge-value@npm:^1.0.0":
   version: 1.0.0
   resolution: "merge-value@npm:1.0.0"
@@ -2690,6 +2699,7 @@ __metadata:
     "@runic/cache": "workspace:*"
     "@types/adm-zip": "npm:^0.5.8"
     adm-zip: "npm:^0.5.17"
+    marked: "npm:^18.4.1"
     tsx: "npm:^4.22.4"
   languageName: unknown
   linkType: soft
