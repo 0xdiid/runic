@@ -1,0 +1,112 @@
+/* An old-school game interface: stone frame, parchment pages, gold lettering with a hard shadow. */
+:root {
+    --stone: #2b2620;
+    --stone-hi: #5a5145;
+    --stone-lo: #14110d;
+    --frame: #3e362b;
+    --parchment: #d8c8a0;
+    --parchment-lo: #c4b388;
+    --ink: #2a1f10;
+    --ink-soft: #5b4a2e;
+    --gold: #ffb83f;
+    --yellow: #f6e84a;
+    --red: #7a1f12;
+    --red-hi: #a8321d;
+    --link: #6b1d0f;
+    --code: #1c1812;
+    --code-ink: #e9dcb8;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bevel: inset 2px 2px 0 var(--stone-hi), inset -2px -2px 0 var(--stone-lo);
+}
+* { box-sizing: border-box; }
+html {
+    color: var(--ink);
+    font: 17px/1.65 var(--sans);
+    -webkit-text-size-adjust: 100%;
+    /* Cut stone blocks. */
+    background-color: var(--stone);
+    background-image:
+        linear-gradient(var(--stone-lo) 2px, transparent 2px),
+        linear-gradient(90deg, var(--stone-lo) 2px, transparent 2px),
+        linear-gradient(rgba(255, 255, 255, 0.03) 3px, transparent 3px);
+    background-size: 96px 48px, 96px 48px, 96px 48px;
+    background-position: 0 0, 0 0, 0 2px;
+}
+body { margin: 0; display: grid; grid-template-columns: 15rem minmax(0, 48rem); gap: 1.5rem; justify-content: center; padding: 0 1rem 2rem; }
+body.home { grid-template-columns: minmax(0, 64rem); }
+header.top, footer { grid-column: 1 / -1; }
+
+header.top { display: flex; align-items: center; justify-content: space-between; margin: 1rem 0 0; padding: 0.7rem 1.2rem; background: var(--frame); border: 2px solid var(--stone-lo); box-shadow: var(--bevel); }
+.brand { font: 700 1.6rem var(--serif); letter-spacing: 0.06em; color: var(--gold); text-decoration: none; text-shadow: 2px 2px 0 #000; }
+header nav a { margin-left: 1.4rem; color: var(--yellow); text-decoration: none; text-shadow: 1px 1px 0 #000; font-weight: 600; }
+header nav a:hover { color: #fff; }
+
+/* Pages are parchment set in the stone frame. */
+main, aside { background: var(--parchment); border: 2px solid var(--stone-lo); box-shadow: inset 0 0 0 3px var(--frame), inset 0 0 0 4px var(--parchment-lo), inset 0 0 40px rgba(90, 60, 20, 0.25); }
+main { padding: 2.2rem 2.4rem 3rem; min-width: 0; }
+aside { padding: 1.4rem 1.3rem; font-size: 0.9rem; position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto; }
+aside p { margin: 0 0 0.5rem; color: var(--red); font: 700 0.95rem var(--serif); letter-spacing: 0.04em; }
+aside p + .index + p { margin-top: 1.1rem; font: inherit; }
+ul.index { list-style: none; padding: 0; margin: 0; }
+ul.index li { margin: 0.3rem 0; }
+aside a { color: var(--ink); text-decoration: none; }
+aside a:hover { color: var(--link); text-decoration: underline; }
+article ul.index { columns: 2; column-gap: 2.5rem; }
+
+a { color: var(--link); text-underline-offset: 0.18em; }
+a:hover { color: var(--red-hi); }
+a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; font-weight: 700; text-wrap: balance; }
+h1 { font-size: 2.2rem; margin: 0 0 1.2rem; color: var(--red); }
+h2 { font-size: 1.5rem; margin: 2.6rem 0 0.8rem; padding-top: 1.2rem; border-top: 2px solid var(--parchment-lo); color: var(--red); }
+h3 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+code { font: 0.86em var(--mono); background: var(--parchment-lo); padding: 0.1em 0.35em; border-radius: 2px; overflow-wrap: anywhere; }
+pre { background: var(--code); color: var(--code-ink); padding: 1rem 1.2rem; overflow-x: auto; line-height: 1.5; border: 2px solid var(--stone-lo); box-shadow: var(--bevel); }
+pre code { background: none; padding: 0; color: inherit; font-size: 0.82rem; overflow-wrap: normal; }
+table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 0.9rem; }
+th, td { border: 1px solid var(--ink-soft); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
+th { background: var(--parchment-lo); }
+blockquote { margin: 1.2rem 0; padding: 0.1rem 1.1rem; border-left: 4px solid var(--red); color: var(--ink-soft); }
+img { max-width: 100%; height: auto; }
+footer { padding: 0.5rem 0.4rem; color: #b5a888; font-size: 0.85rem; text-shadow: 1px 1px 0 #000; }
+footer a { color: var(--yellow); }
+
+/* The landing page is one long scroll of parchment. */
+.hero { padding: 2rem 0 2.5rem; max-width: 46rem; }
+.eyebrow { color: var(--red); font: 700 0.95rem var(--serif); letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 1rem; }
+.hero h1 { font-size: clamp(2.2rem, 5.2vw, 3.5rem); color: var(--ink); }
+.lede { font-size: 1.2rem; color: var(--ink-soft); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.8rem; }
+/* Buttons are carved stone, pressed in on click. */
+.button { background: var(--red); color: var(--yellow); padding: 0.6rem 1.3rem; text-decoration: none; font: 700 1.05rem var(--serif); letter-spacing: 0.03em; text-shadow: 1px 1px 0 #000; border: 2px solid var(--stone-lo); box-shadow: inset 2px 2px 0 var(--red-hi), inset -2px -2px 0 #4a120a; }
+.button:hover { color: #fff; }
+.button:active { box-shadow: inset -2px -2px 0 var(--red-hi), inset 2px 2px 0 #4a120a; }
+.button.quiet { background: var(--frame); box-shadow: var(--bevel); }
+.button.quiet:active { box-shadow: inset -2px -2px 0 var(--stone-hi), inset 2px 2px 0 var(--stone-lo); }
+figure { margin: 0 0 3rem; }
+figure img { display: block; border: 2px solid var(--stone-lo); box-shadow: 0 0 0 3px var(--frame); }
+figcaption { color: var(--ink-soft); font-size: 0.85rem; margin-top: 0.7rem; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: start; border-top: 2px solid var(--parchment-lo); padding-top: 2.5rem; }
+.split h2, .start h2 { border: 0; padding: 0; margin-top: 0; }
+.split pre { margin: 0; }
+.pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; margin: 3rem 0; }
+.pillars div { background: var(--parchment-lo); padding: 1.1rem 1.1rem 1.2rem; border: 2px solid var(--ink-soft); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35); }
+.pillars h3 { margin-top: 0; color: var(--red); }
+.pillars p { color: var(--ink-soft); font-size: 0.95rem; }
+.start { max-width: 40rem; }
+
+@media (max-width: 62rem) {
+    body { grid-template-columns: minmax(0, 48rem); }
+    aside { display: none; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    article ul.index { columns: 1; }
+}
+@media (max-width: 34rem) {
+    body { padding: 0 0.5rem 1.5rem; }
+    main { padding: 1.4rem 1.1rem 2rem; }
+    .pillars { grid-template-columns: minmax(0, 1fr); }
+    header nav a { margin-left: 0.9rem; }
+}
