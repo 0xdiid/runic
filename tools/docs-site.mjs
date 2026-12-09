@@ -95,6 +95,9 @@ await writeFile(`${out}docs.html`, page({
 <h2>Reviews and tracked work</h2>${list(by("reviews"))}</article>`,
 }));
 
+// The README holds the two prompts; the landing page offers them to copy.
+const prompts = [...(await readFile(`${root}README.md`, "utf8")).matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1].trim());
+const promptBox = (title, note, text) => `<div class="prompt"><h3>${title}</h3><p>${note}</p><pre><code>${escape(text)}</code></pre><button type="button" class="button copy">Copy prompt</button></div>`;
 const hello = await readFile(`${docs}HELLO-WORLD.md`, "utf8");
 const sample = /```ts\n([\s\S]*?)```/.exec(hello)?.[1] ?? "";
 const preview = existsSync(`${docs}site/preview.jpg`) ? `<figure><img src="preview.jpg" alt="The Hello sample game running in the browser client" width="800" height="500"><figcaption>The Hello sample game, running on the stock client.</figcaption></figure>` : "";
@@ -107,6 +110,13 @@ await writeFile(`${out}index.html`, page({
 <h1>Write a multiplayer RPG the way you write a React app.</h1>
 <p class="lede">Runic is a framework for tick-based online RPGs. Game content is declarative TypeScript, the world runs on a deterministic Rust server, and players join from a WebGL client in the browser.</p>
 <p class="actions"><a class="button" href="HELLO-WORLD.html">Build Hello World</a><a class="button quiet" href="${repo}">View on GitHub</a></p>
+</section>
+<section class="agent">
+<h2>Give this to your agent</h2>
+<p>Most games on Runic are built with a coding agent. Paste one of these into yours.</p>
+${promptBox("Build a game in one prompt", "A full first game: regions, gear, skills, shops, homes, bosses and quests.", prompts[0])}
+${promptBox("Ask what Runic can do", "A research brief. Your agent reads the docs and reports back.", prompts[1])}
+<p class="hint">Agents can read every document as plain text from <a href="llms.txt">llms.txt</a>.</p>
 </section>
 ${preview}
 <section class="split">
@@ -130,8 +140,47 @@ cd runic
 corepack yarn install
 corepack yarn dev</code></pre>
 <p>Needs Node.js 22.18 or later, Corepack and a Rust toolchain. Then <a href="HELLO-WORLD.html">start a game of your own</a> or browse <a href="docs.html">all ${entries.length} documents</a>.</p>
-</section>`,
+</section>
+<script>
+for (const button of document.querySelectorAll(".copy")) {
+    button.addEventListener("click", async () => {
+        const text = button.previousElementSibling;
+        try {
+            await navigator.clipboard.writeText(text.textContent);
+            button.textContent = "Copied";
+        } catch {
+            // No clipboard access: select the prompt so one key press copies it.
+            getSelection().selectAllChildren(text);
+            button.textContent = "Selected, now copy";
+        }
+        setTimeout(() => (button.textContent = "Copy prompt"), 2000);
+    });
+}
+</script>`,
 }));
+
+// Plain-text copies and an index of them, for agents (llmstxt.org).
+const site = "https://0xdiid.github.io/runic/";
+const line = (e) => `- [${e.title}](${site}${e.dir}${e.name}.md)`;
+for (const entry of entries.filter((e) => e.source)) await writeFile(`${out}${entry.dir}${entry.name}.md`, entry.source);
+await writeFile(`${out}llms.txt`, `# Runic
+
+> A framework for tick-based multiplayer RPGs: declarative TypeScript game content, a deterministic Rust simulation server and a WebGL browser client. Source: ${repo}
+
+A game is a directory under games/ with a game.json, a content pack and its own cache. Start with Hello World, then the design and cache authoring guides.
+
+## Guides
+
+${guides.map(line).join("\n")}
+
+## Reference
+
+${by("reference").map(line).join("\n")}
+
+## Optional
+
+${by("reviews").filter((e) => e.source).map(line).join("\n")}
+`);
 
 await cp(`${root}tools/docs-site.css`, `${out}site.css`);
 if (preview) await cp(`${docs}site/preview.jpg`, `${out}preview.jpg`);
