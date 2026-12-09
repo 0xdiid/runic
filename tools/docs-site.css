@@ -85,7 +85,7 @@ footer a { color: var(--yellow); }
 .button:active { box-shadow: inset -2px -2px 0 var(--red-hi), inset 2px 2px 0 #4a120a; }
 .button.quiet { background: var(--frame); box-shadow: var(--bevel); }
 .button.quiet:active { box-shadow: inset -2px -2px 0 var(--stone-hi), inset 2px 2px 0 var(--stone-lo); }
-figure { margin: 0 0 3rem; }
+figure { margin: 0 0 3rem; max-width: 800px; }
 figure img { display: block; border: 2px solid var(--stone-lo); box-shadow: 0 0 0 3px var(--frame); }
 figcaption { color: var(--ink-soft); font-size: 0.85rem; margin-top: 0.7rem; }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: start; border-top: 2px solid var(--parchment-lo); padding-top: 2.5rem; }

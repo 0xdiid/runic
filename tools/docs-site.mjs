@@ -97,7 +97,7 @@ await writeFile(`${out}docs.html`, page({
 
 const hello = await readFile(`${docs}HELLO-WORLD.md`, "utf8");
 const sample = /```ts\n([\s\S]*?)```/.exec(hello)?.[1] ?? "";
-const preview = existsSync(`${docs}site/preview.png`) ? `<figure><img src="preview.png" alt="The Hello sample game running in the browser client" width="1280" height="800"><figcaption>The Hello sample game, running on the stock client.</figcaption></figure>` : "";
+const preview = existsSync(`${docs}site/preview.jpg`) ? `<figure><img src="preview.jpg" alt="The Hello sample game running in the browser client" width="800" height="500"><figcaption>The Hello sample game, running on the stock client.</figcaption></figure>` : "";
 await writeFile(`${out}index.html`, page({
     title: "Runic: a framework for multiplayer RPGs",
     base: "",
@@ -134,6 +134,6 @@ corepack yarn dev</code></pre>
 }));
 
 await cp(`${root}tools/docs-site.css`, `${out}site.css`);
-if (preview) await cp(`${docs}site/preview.png`, `${out}preview.png`);
+if (preview) await cp(`${docs}site/preview.jpg`, `${out}preview.jpg`);
 await writeFile(`${out}.nojekyll`, "");
 console.log(`docs site: ${entries.length} documents in build/site`);
