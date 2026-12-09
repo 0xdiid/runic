@@ -1,0 +1,1 @@
+{ "schema": 1, "id": "plain", "ranges": { "s": [0, 7], "l": [0, 127] }, "maxTriangles": 400, "maxHeight": 240, "palette": { "stone": [10, 1, 60] } }

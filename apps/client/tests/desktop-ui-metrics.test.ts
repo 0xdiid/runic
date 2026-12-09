@@ -1,0 +1,22 @@
+// @test-environment: unit
+import assert from "node:assert/strict";
+import { computeDesktopUiMetrics } from "../ui/DesktopUiMetrics";
+const narrow = computeDesktopUiMetrics(1378, 1706, 689, 1);
+assert.equal(narrow.layoutW, 765);
+assert.equal(narrow.renderScaleX, narrow.renderScaleY);
+assert.equal(narrow.renderScaleX * 765, 1378);
+assert(narrow.layoutH >= 503);
+const wide = computeDesktopUiMetrics(2560, 1440, 1280, 1);
+assert.equal(wide.layoutW, 1280);
+assert.equal(wide.layoutH, 720);
+assert.equal(wide.renderScaleX, 2);
+const small = computeDesktopUiMetrics(1200, 600, 600, 1);
+assert.equal(small.layoutH, 503);
+assert(small.layoutW >= 765);
+const manual = computeDesktopUiMetrics(3840, 2160, 1920, 2);
+assert.equal(manual.renderScaleX, 4);
+assert.equal(manual.layoutW, 960);
+const fractional = computeDesktopUiMetrics(1600, 900, 1280, 1);
+assert.equal(fractional.renderScaleX, 1, "retain pixel-snapped DPR on a sufficiently large surface");
+assert.equal(fractional.layoutW, 1600);
+console.log("Desktop UI minimum layout, scaling, and pixel-snapping tests passed");

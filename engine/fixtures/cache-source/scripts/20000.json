@@ -1,0 +1,2 @@
+{ "name": "hello_add_one", "int_args": 1, "int_locals": 1,
+  "code": [["iload", 0], ["iconst", 1], ["add", 0], ["return", 0]] }

@@ -1,0 +1,9 @@
+{
+  "name": "@runic/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./*": "./*.ts"
+  },
+  "license": "BSD-2-Clause"
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "slug": "unclaimed-hall",
+  "name": "Hall of Unclaimed Titles",
+  "size": {
+    "w": 24,
+    "h": 22
+  },
+  "region": {
+    "mapX": 9,
+    "mapY": 11,
+    "originX": 20,
+    "originY": 21,
+    "level": 0
+  },
+  "floor": {
+    "default": "wood"
+  },
+  "shell": "drywall",
+  "placements": [],
+  "spawn": {
+    "x": 12,
+    "y": 1,
+    "facing": "north"
+  },
+  "specials": {},
+  "narration": {
+    "enter": [
+      "An empty hall up the steps from the hamlet."
+    ],
+    "look": [
+      "An empty hall up the steps from the hamlet."
+    ]
+  },
+  "exits": [
+    {"name":"hamlet steps","x":12,"y":0,"facing":"south","to":"hamlet","back":"castle steps"}
+  ],
+  "status": "draft",
+  "chain": {
+    "roomId": null,
+    "proposeTx": null,
+    "eta": null,
+    "liveBlock": null,
+    "pin": null
+  }
+}

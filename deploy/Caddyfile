@@ -1,0 +1,117 @@
+# Three sites on one VM. Caddy gets and renews the HTTPS certificates; SITE_DOMAIN, PLAY_DOMAIN and ADMIN_DOMAIN
+# come from /etc/runic/runic.env (deploy/systemd/caddy-env.conf).
+
+# Headers every site sends. Each site sets its own Content-Security-Policy.
+(secure) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+# The landing page: the game's static folder (game.json `deploy.site`); a game without one redirects to the game.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	import secure
+	header {
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report; report-to csp"
+		X-Frame-Options DENY
+		Reporting-Endpoints `csp="https://{$SITE_DOMAIN}/csp-report"`
+	}
+	# CSP violation reports go to the studio service, which logs them (journalctl -u runic-studio).
+	handle /csp-report {
+		reverse_proxy 127.0.0.1:{{studioPort}}
+	}
+	{{landing}}
+	# Token art for marketplaces, which fetch it from their own sites (docs/CONTRACTS.md).
+	{{tokenArt}}
+	@model path *.glb
+	header @model Content-Type model/gltf-binary
+	file_server
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$PLAY_DOMAIN} {
+	encode zstd gzip
+	import secure
+	# No cross-origin isolation (COOP/COEP) is set; the client keeps its cache in plain buffers.
+	# 'wasm-unsafe-eval' is for the client's WebAssembly module, 'unsafe-eval' because that module's embind glue
+	# (@foxglove/wasm-bz2) builds functions with new Function, blob: scripts for the music worklet. It connects to
+	# the game socket, the chain RPC (RUNIC_CLIENT_RPC_URL, else Base's own) and the studio's /auth/me. A browser
+	# wallet is an extension, which a page's policy does not govern.
+	header {
+		Cross-Origin-Resource-Policy same-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; connect-src 'self' wss://{$PLAY_DOMAIN} https://{$ADMIN_DOMAIN} {$RUNIC_CLIENT_RPC_URL} https://mainnet.base.org https://sepolia.base.org; worker-src 'self' blob:; manifest-src 'self'; report-uri /csp-report; report-to csp"
+		X-Frame-Options DENY
+		Reporting-Endpoints `csp="https://{$PLAY_DOMAIN}/csp-report"`
+	}
+
+	# The client opens wss://PLAY_DOMAIN/ for the game.
+	@game header Connection *Upgrade*
+	handle @game {
+		reverse_proxy 127.0.0.1:{{serverPort}} {
+			# kit-server rate-limits logins per player address; every socket it sees comes from Caddy.
+			# {client_ip} is the peer, or the forwarded address once trusted_proxies is set (Cloudflare).
+			header_up X-Real-IP {client_ip}
+		}
+	}
+	handle /csp-report {
+		reverse_proxy 127.0.0.1:{{studioPort}}
+	}
+	# Token metadata for marketplaces (docs/CONTRACTS.md).
+	handle /api/character/* {
+		reverse_proxy 127.0.0.1:{{serverPort}}
+	}
+	handle_path /caches/* {
+		root * {{cache}}
+		file_server
+	}
+	handle {
+		root * /srv/runic/apps/client/build
+		file_server
+	}
+}
+
+# The studio's room preview (Play in the editor): a second kit-server and the client dev server, started by the
+# studio service on demand. Needs a DNS record for preview.SITE_DOMAIN; until one exists Caddy cannot get its cert.
+preview.{$SITE_DOMAIN} {
+	encode zstd gzip
+	import secure
+	# Only the studio frames the preview; the Vite dev server behind it needs no other policy.
+	header Content-Security-Policy "frame-ancestors https://{$ADMIN_DOMAIN}"
+	@game header Connection *Upgrade*
+	handle @game {
+		reverse_proxy 127.0.0.1:{{previewServerPort}} {
+			header_up X-Real-IP {client_ip}
+		}
+	}
+	handle {
+		# Vite answers only its own host name.
+		reverse_proxy 127.0.0.1:{{previewClientPort}} {
+			header_up Host {upstream_hostport}
+		}
+	}
+}
+
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	import secure
+	# The studio's own socket, the chain RPC and the room preview it frames.
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src https://preview.{$SITE_DOMAIN}; connect-src 'self' wss://{$ADMIN_DOMAIN} {$RUNIC_CLIENT_RPC_URL} https://mainnet.base.org https://sepolia.base.org; worker-src 'self' blob:; manifest-src 'self'; report-uri /csp-report; report-to csp"
+		X-Frame-Options DENY
+		Reporting-Endpoints `csp="https://{$ADMIN_DOMAIN}/csp-report"`
+	}
+	@service path /api/* /auth/* /ws /ws/* /csp-report
+	handle @service {
+		reverse_proxy 127.0.0.1:{{studioPort}}
+	}
+	handle {
+		root * /srv/runic/apps/studio/dist
+		file_server
+	}
+}

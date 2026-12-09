@@ -1,0 +1,10 @@
+[
+  { "id": 0, "name": "Hello coin", "stackable": true, "cost": 1, "tradable": true, "examine": "A coin that says hello.",
+    "model": 65024, "zoom2d": 600, "xan2d": 300, "yan2d": 0 },
+  { "id": 1, "name": "Hello hat", "cost": 50, "tradable": true, "weight": 400, "wear_pos": [0, null, null],
+    "iops": [null, "Wear", null, null, "Drop"], "params": { "1": 7, "2": "Greeting" }, "cert_link": 2,
+    "model": 65025, "zoom2d": 700, "xan2d": 668, "yan2d": 0,
+    "zan2d": 64, "resize": [144, 144, 144], "ambient": 20, "contrast": 4 },
+  { "id": 2, "cert_link": 1, "cert_template": 3 },
+  { "id": 3, "name": "Paper", "stackable": true, "ops": [null, null, null, null, null] }
+]

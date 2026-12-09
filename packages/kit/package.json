@@ -1,0 +1,60 @@
+{
+  "name": "@runic/kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./actionSequence": "./src/actionSequence.ts",
+    "./chatbox": "./src/chatbox.ts",
+    "./adventureHud": "./src/adventureHud.ts",
+    "./CollisionFlag": "./src/CollisionFlag.ts",
+    "./conditions": "./src/conditions.ts",
+    "./depletion": "./src/depletion.ts",
+    "./Direction": "./src/Direction.ts",
+    "./exchange": "./src/exchange.ts",
+    "./gathering": "./src/gathering.ts",
+    "./itemRewards": "./src/itemRewards.ts",
+    "./locTarget": "./src/locTarget.ts",
+    "./npcDisposal": "./src/npcDisposal.ts",
+    "./npcTarget": "./src/npcTarget.ts",
+    "./periodicCountdown": "./src/periodicCountdown.ts",
+    "./production": "./src/production.ts",
+    "./productionMenu": "./src/productionMenu.ts",
+    "./progression": "./src/progression.ts",
+    "./resourceNode": "./src/resourceNode.ts",
+    "./runtime": "./src/runtime.ts",
+    "./stateTransactions": "./src/stateTransactions.ts",
+    "./timerTransactions": "./src/timerTransactions.ts",
+    "./transaction": "./src/transaction.ts",
+    "./wire": "./src/wire.ts",
+    "./worldTransactions": "./src/worldTransactions.ts",
+    "./xpGrants": "./src/xpGrants.ts"
+  },
+  "scripts": {
+    "check": "node --import tsx scripts/runtime-check.ts",
+    "host-methods": "node --import tsx scripts/host-methods.ts",
+    "build-pack": "node --import tsx scripts/pack.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.scripts.json && tsc --noEmit -p test/tsconfig.json"
+  },
+  "license": "BSD-2-Clause",
+  "dependencies": {
+    "@runic/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "tsx": "^4.22.4",
+    "typescript": "6.0.3"
+  },
+  "typesVersions": {
+    "*": {
+      "*": [
+        "src/*",
+        "*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "room": "hamlet",
+  "npcs": { "maud": { "npc": "elder-maud", "x": 9, "y": 8, "facing": "east", "wander": 2 } },
+  "objects": {
+    "dwarf-chest": { "menu": ["Open"], "ops": [{ "label": "Open", "run": { "start": "check", "nodes": {
+      "check": [
+        { "if": { "quest": "quiet-spring", "from": "fill-cup" }, "then": "empty" },
+        { "if": { "not": { "quest": "quiet-spring", "at": "find-cup" } }, "then": "locked" },
+        { "if": { "any": [{ "has": "maud-key" }, { "skill": "strength", "level": 10 }] }, "then": "open", "else": "locked" } ],
+      "open": [
+        { "message": "You slide open the bottom drawer. Inside is a dented tin cup." },
+        { "do": [{ "give": "tin-cup" }, { "stage": "quiet-spring", "to": "fill-cup" }] } ],
+      "locked": [{ "message": "The drawers are locked tight. Somebody in the hamlet must have the key." }],
+      "empty":  [{ "message": "The drawers are empty." }] } } }] },
+    "blue-spring": {
+      "menu": ["Drink"],
+      "ops": [{ "label": "Drink", "run": { "start": "try", "nodes": {
+        "try":     [{ "if": { "quest": "quiet-spring", "done": true }, "then": "flowing" },
+                    { "message": "You cup your hands under the spout. Nothing comes." }],
+        "flowing": [{ "message": "Cool, clear water. You feel refreshed." }] } } }],
+      "itemOn": [{ "item": "tin-cup", "if": { "quest": "quiet-spring", "at": "fill-cup" }, "otherwise": "Nothing happens.",
+        "run": { "start": "try", "nodes": {
+          "try":    [{ "if": { "flag": "quiet-spring.prayed" }, "then": "fill" },
+                     { "message": "The spring stays silent. Maybe it needs to know you first." }],
+          "fill":   [{ "message": "You hold the cup under the spout. The Blue Spring gurgles and fills it." },
+                     { "do": [{ "take": "tin-cup" }, { "give": "spring-water" }, { "stage": "quiet-spring", "to": "bring-water" }] }] } } }]
+    },
+    "grey-window": { "menu": ["Pray at"], "ops": [{ "label": "Pray at", "run": [
+      { "message": "You light a candle before the Grey Window. Its screen flickers, as if it remembers you." },
+      { "do": [{ "set": "quiet-spring.prayed", "to": true }] } ] }] }
+  },
+  "zones": { "square": { "x0": 6, "y0": 6, "x1": 13, "y1": 10 } },
+  "triggers": {
+    "wave": { "on": "enter", "zone": "square", "if": { "quest": "quiet-spring", "started": false }, "once": "quiet-spring.waved",
+              "run": [{ "message": "An old woman by the Blue Spring waves you over." }] }
+  }
+}

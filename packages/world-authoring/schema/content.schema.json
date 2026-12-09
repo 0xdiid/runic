@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runic.invalid/schemas/content.schema.json",
+  "title": "World format 2: rooms/<slug>/content.json and world/* (schema 1)",
+  "description": "ADR 0017, docs/mvd/WORLD-EDITOR-BEHAVIOUR-SPEC.md §4.3. The root validates rooms/<slug>/content.json; every other document kind is a $defs entry: WorldManifest (world/world.json), ItemFile (world/items/<id>.json), NpcFile (world/npcs/<id>.json), QuestFile (world/quests/<id>.json), DialogueFile (world/dialogue/<id>.json), VarsFile (world/vars.json), IdsLock (world/ids.lock.json), Transcript (world/tests/<name>.transcript.json). Structure only: the rules that need the room, the library or the rest of the world (references, menus, tiles, node graphs, text lengths, choice counts, budgets) are tools/cache-build `check` content rules (src/content/check.ts), each with a stable rule id.",
+  "$ref": "#/$defs/RoomContent",
+  "$defs": {
+    "Id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}$", "description": "A slug: items, people, quests, steps, nodes, placements, zones, triggers, spawns, conversations, skills." },
+    "VarId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}(\\.[a-z][a-z0-9-]{1,47})?$", "description": "An Id, optionally with one dotted segment: quiet-spring.prayed." },
+    "ObjectKey": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$", "description": "A library object key (assets/src/objects), e.g. drawerChest." },
+    "Hook": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9.:-]{1,63}$", "description": "A `call` hook name; it must be in world.json hooks." },
+    "Text": { "type": "string", "minLength": 1, "description": "Plain text; check holds a line to 200 characters (rule text)." },
+    "Lines": { "anyOf": [{ "$ref": "#/$defs/Text" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Text" } }] },
+    "Coord": { "type": "integer", "minimum": 0, "maximum": 63 },
+    "Tile": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y"],
+      "properties": { "x": { "$ref": "#/$defs/Coord" }, "y": { "$ref": "#/$defs/Coord" } }
+    },
+
+    "Condition": {
+      "description": "When something is allowed: a superset of Runic's Requirement (spec §4.3).",
+      "anyOf": [
+        { "$ref": "#/$defs/CondSkill" }, { "$ref": "#/$defs/CondHas" }, { "$ref": "#/$defs/CondQuest" }, { "$ref": "#/$defs/CondFlag" },
+        { "$ref": "#/$defs/CondVar" }, { "$ref": "#/$defs/CondQuestPoints" }, { "$ref": "#/$defs/CondAll" }, { "$ref": "#/$defs/CondAny" }, { "$ref": "#/$defs/CondNot" }
+      ]
+    },
+    "CondSkill": {
+      "type": "object", "additionalProperties": false, "required": ["skill", "level"],
+      "properties": { "skill": { "$ref": "#/$defs/Id" }, "level": { "type": "integer" }, "base": { "type": "boolean" } }
+    },
+    "CondHas": {
+      "type": "object", "additionalProperties": false, "required": ["has"],
+      "properties": { "has": { "$ref": "#/$defs/Id" }, "qty": { "type": "integer", "minimum": 1 }, "worn": { "type": "boolean" } }
+    },
+    "CondQuest": {
+      "type": "object", "additionalProperties": false, "required": ["quest"], "minProperties": 2, "maxProperties": 2,
+      "description": "Exactly one comparator: started, done (booleans) or at / from / before (a step id of that quest).",
+      "properties": {
+        "quest": { "$ref": "#/$defs/Id" }, "started": { "type": "boolean" }, "done": { "type": "boolean" },
+        "at": { "$ref": "#/$defs/Id" }, "from": { "$ref": "#/$defs/Id" }, "before": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "CondFlag": {
+      "type": "object", "additionalProperties": false, "required": ["flag"],
+      "properties": { "flag": { "$ref": "#/$defs/VarId" }, "is": { "type": "boolean" } }
+    },
+    "CondVar": {
+      "type": "object", "additionalProperties": false, "required": ["var"], "minProperties": 2,
+      "properties": { "var": { "$ref": "#/$defs/VarId" }, "min": { "type": "integer" }, "max": { "type": "integer" }, "eq": { "type": "integer" } }
+    },
+    "CondQuestPoints": {
+      "type": "object", "additionalProperties": false, "required": ["questPoints"],
+      "properties": { "questPoints": { "type": "integer", "minimum": 0 } }
+    },
+    "CondAll": {
+      "type": "object", "additionalProperties": false, "required": ["all"],
+      "properties": { "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Condition" } } }
+    },
+    "CondAny": {
+      "type": "object", "additionalProperties": false, "required": ["any"],
+      "properties": { "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Condition" } } }
+    },
+    "CondNot": {
+      "type": "object", "additionalProperties": false, "required": ["not"],
+      "properties": { "not": { "$ref": "#/$defs/Condition" } }
+    },
+
+    "Effect": {
+      "description": "The only things that change state; one `do` step is one transaction.",
+      "anyOf": [
+        { "$ref": "#/$defs/EffGive" }, { "$ref": "#/$defs/EffTake" }, { "$ref": "#/$defs/EffSet" }, { "$ref": "#/$defs/EffAdd" }, { "$ref": "#/$defs/EffStage" },
+        { "$ref": "#/$defs/EffComplete" }, { "$ref": "#/$defs/EffXp" }, { "$ref": "#/$defs/EffSwap" }, { "$ref": "#/$defs/EffSpawn" }, { "$ref": "#/$defs/EffCall" }
+      ]
+    },
+    "EffGive": { "type": "object", "additionalProperties": false, "required": ["give"], "properties": { "give": { "$ref": "#/$defs/Id" }, "qty": { "type": "integer", "minimum": 1 } } },
+    "EffTake": { "type": "object", "additionalProperties": false, "required": ["take"], "properties": { "take": { "$ref": "#/$defs/Id" }, "qty": { "type": "integer", "minimum": 1 } } },
+    "EffSet": { "type": "object", "additionalProperties": false, "required": ["set", "to"], "properties": { "set": { "$ref": "#/$defs/VarId" }, "to": { "type": ["integer", "boolean"] } } },
+    "EffAdd": { "type": "object", "additionalProperties": false, "required": ["add", "by"], "properties": { "add": { "$ref": "#/$defs/VarId" }, "by": { "type": "integer" } } },
+    "EffStage": { "type": "object", "additionalProperties": false, "required": ["stage", "to"], "properties": { "stage": { "$ref": "#/$defs/Id" }, "to": { "$ref": "#/$defs/Id" } } },
+    "EffComplete": { "type": "object", "additionalProperties": false, "required": ["complete"], "properties": { "complete": { "$ref": "#/$defs/Id" } } },
+    "EffXp": { "type": "object", "additionalProperties": false, "required": ["xp", "amount"], "properties": { "xp": { "$ref": "#/$defs/Id" }, "amount": { "type": "integer", "minimum": 1 } } },
+    "EffSwap": {
+      "type": "object", "additionalProperties": false, "required": ["swap", "to"],
+      "properties": { "swap": { "$ref": "#/$defs/Id" }, "to": { "type": ["string", "null"], "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$" }, "for": { "const": "player" } }
+    },
+    "EffSpawn": {
+      "type": "object", "additionalProperties": false, "required": ["spawn", "at"],
+      "properties": { "spawn": { "$ref": "#/$defs/Id" }, "at": { "$ref": "#/$defs/Tile" }, "qty": { "type": "integer", "minimum": 1 } }
+    },
+    "EffCall": {
+      "type": "object", "additionalProperties": false, "required": ["call"],
+      "properties": {
+        "call": { "$ref": "#/$defs/Hook" },
+        "args": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-zA-Z][a-zA-Z0-9_]{0,31}$": { "type": ["string", "number", "boolean"] } } }
+      }
+    },
+
+    "Step": {
+      "description": "What the player sees and does, in order.",
+      "anyOf": [
+        { "$ref": "#/$defs/StepSay" }, { "$ref": "#/$defs/StepMessage" }, { "$ref": "#/$defs/StepShow" }, { "$ref": "#/$defs/StepChoose" }, { "$ref": "#/$defs/StepDo" }, { "$ref": "#/$defs/StepProduce" },
+        { "$ref": "#/$defs/StepIf" }, { "$ref": "#/$defs/StepGoto" }, { "$ref": "#/$defs/StepPlay" }, { "$ref": "#/$defs/StepWait" }
+      ]
+    },
+    "StepSay": {
+      "type": "object", "additionalProperties": false, "required": ["say"],
+      "properties": { "say": { "$ref": "#/$defs/Lines" }, "who": { "$ref": "#/$defs/Id", "description": "\"npc\" (default in a conversation), \"player\", or a person id." } }
+    },
+    "StepMessage": { "type": "object", "additionalProperties": false, "required": ["message"], "properties": { "message": { "$ref": "#/$defs/Lines" } } },
+    "StepShow": { "type": "object", "additionalProperties": false, "required": ["show", "text"], "properties": { "show": { "$ref": "#/$defs/Id" }, "text": { "$ref": "#/$defs/Text" } } },
+    "StepChoose": {
+      "type": "object", "additionalProperties": false, "required": ["choose"],
+      "properties": { "choose": { "type": "array", "items": { "$ref": "#/$defs/Choice" } }, "title": { "$ref": "#/$defs/Text" } }
+    },
+    "Choice": {
+      "type": "object", "additionalProperties": false, "required": ["text"],
+      "properties": { "text": { "$ref": "#/$defs/Text" }, "goto": { "$ref": "#/$defs/Id" }, "if": { "$ref": "#/$defs/Condition" }, "echo": { "type": "boolean" } }
+    },
+    "StepDo": { "type": "object", "additionalProperties": false, "required": ["do"], "properties": { "do": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Effect" } } } },
+    "RecipeItem": { "type": "object", "additionalProperties": false, "required": ["item", "quantity"], "properties": {
+      "item": { "$ref": "#/$defs/Id" }, "quantity": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+    } },
+    "StepProduce": { "type": "object", "additionalProperties": false, "required": ["produce"], "properties": {
+      "produce": { "type": "object", "additionalProperties": false, "required": ["exchange"], "properties": {
+        "exchange": { "type": "object", "additionalProperties": false, "properties": {
+          "take": { "type": "array", "items": { "$ref": "#/$defs/RecipeItem" } },
+          "give": { "type": "array", "items": { "$ref": "#/$defs/RecipeItem" } }
+        } },
+        "requires": { "$ref": "#/$defs/Condition" },
+        "resource": { "type": "object", "additionalProperties": false, "required": ["id", "respawn"], "properties": {
+          "id": { "$ref": "#/$defs/Id" }, "respawn": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        } },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/Effect" } },
+        "xp": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["skill", "amount"], "properties": {
+          "skill": { "type": "string" }, "amount": { "type": "number", "minimum": 0 }
+        } } },
+        "count": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "interval": { "type": "integer", "minimum": 0, "maximum": 100 }
+      } }
+    } },
+    "StepIf": {
+      "type": "object", "additionalProperties": false, "required": ["if"],
+      "properties": { "if": { "$ref": "#/$defs/Condition" }, "then": { "$ref": "#/$defs/Id" }, "else": { "$ref": "#/$defs/Id" } }
+    },
+    "StepGoto": { "type": "object", "additionalProperties": false, "required": ["goto"], "properties": { "goto": { "$ref": "#/$defs/Id" } } },
+    "StepPlay": { "type": "object", "additionalProperties": false, "required": ["play"], "properties": { "play": { "$ref": "#/$defs/Id" } } },
+    "StepWait": { "type": "object", "additionalProperties": false, "required": ["wait"], "properties": { "wait": { "type": "integer", "minimum": 1, "maximum": 100 } } },
+
+    "Steps": { "type": "array", "items": { "$ref": "#/$defs/Step" } },
+    "Nodes": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/Steps" } }
+    },
+    "Script": {
+      "type": "object", "additionalProperties": false, "required": ["start", "nodes"],
+      "properties": { "start": { "$ref": "#/$defs/Id" }, "nodes": { "$ref": "#/$defs/Nodes" } }
+    },
+    "DialogueRef": {
+      "type": "object", "additionalProperties": false, "required": ["dialogue"],
+      "properties": { "dialogue": { "$ref": "#/$defs/Id" }, "node": { "$ref": "#/$defs/Id" } }
+    },
+    "Body": {
+      "description": "Step[] (shorthand for one node \"start\"), a Script, or a conversation to play.",
+      "anyOf": [{ "$ref": "#/$defs/Steps" }, { "$ref": "#/$defs/Script" }, { "$ref": "#/$defs/DialogueRef" }]
+    },
+
+    "Op": {
+      "type": "object", "additionalProperties": false, "required": ["label", "run"],
+      "properties": { "label": { "$ref": "#/$defs/Text" }, "if": { "$ref": "#/$defs/Condition" }, "otherwise": { "$ref": "#/$defs/Text" }, "run": { "$ref": "#/$defs/Body" } }
+    },
+    "ItemOn": {
+      "type": "object", "additionalProperties": false, "required": ["item", "run"],
+      "properties": { "item": { "$ref": "#/$defs/Id" }, "if": { "$ref": "#/$defs/Condition" }, "otherwise": { "$ref": "#/$defs/Text" }, "run": { "$ref": "#/$defs/Body" } }
+    },
+    "ObjectBehaviour": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/Text" },
+        "ops": { "type": "array", "items": { "$ref": "#/$defs/Op" } },
+        "itemOn": { "type": "array", "items": { "$ref": "#/$defs/ItemOn" } },
+        "examine": { "$ref": "#/$defs/Text" },
+        "menu": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Text" } }
+      }
+    },
+    "NpcSpawn": {
+      "type": "object", "additionalProperties": false, "required": ["npc", "x", "y"],
+      "properties": {
+        "npc": { "$ref": "#/$defs/Id" }, "x": { "$ref": "#/$defs/Coord" }, "y": { "$ref": "#/$defs/Coord" },
+        "facing": { "enum": ["north", "east", "south", "west"] },
+        "wander": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "if": { "$ref": "#/$defs/Condition" },
+        "talk": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "GroundItem": {
+      "type": "object", "additionalProperties": false, "required": ["item", "x", "y"],
+      "properties": {
+        "item": { "$ref": "#/$defs/Id" }, "x": { "$ref": "#/$defs/Coord" }, "y": { "$ref": "#/$defs/Coord" },
+        "qty": { "type": "integer", "minimum": 1 }, "if": { "$ref": "#/$defs/Condition" }
+      }
+    },
+    "Zone": {
+      "type": "object", "additionalProperties": false, "required": ["x0", "y0", "x1", "y1"],
+      "properties": { "x0": { "$ref": "#/$defs/Coord" }, "y0": { "$ref": "#/$defs/Coord" }, "x1": { "$ref": "#/$defs/Coord" }, "y1": { "$ref": "#/$defs/Coord" } }
+    },
+    "Trigger": {
+      "type": "object", "additionalProperties": false, "required": ["on", "run"],
+      "properties": {
+        "on": { "enum": ["enter", "leave", "arrive"] },
+        "zone": { "$ref": "#/$defs/Id" },
+        "if": { "$ref": "#/$defs/Condition" },
+        "once": { "$ref": "#/$defs/VarId" },
+        "run": { "$ref": "#/$defs/Body" }
+      }
+    },
+    "Conversation": {
+      "type": "object", "additionalProperties": false, "required": ["id", "start", "nodes"],
+      "properties": { "id": { "$ref": "#/$defs/Id" }, "speaker": { "$ref": "#/$defs/Id" }, "start": { "$ref": "#/$defs/Id" }, "nodes": { "$ref": "#/$defs/Nodes" } }
+    },
+
+    "RoomContent": {
+      "description": "rooms/<slug>/content.json: this room's behaviour.",
+      "type": "object", "additionalProperties": false, "required": ["schema", "room"],
+      "properties": {
+        "schema": { "const": 1 },
+        "room": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+        "objects": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/ObjectBehaviour" } } },
+        "npcs": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/NpcSpawn" } } },
+        "items": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/GroundItem" } } },
+        "zones": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/Zone" } } },
+        "triggers": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/Trigger" } } },
+        "dialogue": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "$ref": "#/$defs/Conversation" } } }
+      }
+    },
+    "WorldManifest": {
+      "description": "world/world.json: policy (spec §2.2): the skill set, the `call` hooks an engine must provide, limits.",
+      "type": "object", "additionalProperties": false, "required": ["schema", "format", "skills", "hooks", "limits"],
+      "properties": {
+        "schema": { "const": 1 },
+        "format": { "const": 2 },
+        "skills": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{1,47}$": {
+              "type": "object", "additionalProperties": false, "required": ["name", "runic"],
+              "properties": {
+                "name": { "$ref": "#/$defs/Text" },
+                "runic": { "type": "string", "pattern": "^[A-Z][A-Za-z]{1,31}$", "description": "Runic's SkillId member name." },
+                "chain": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]{0,30}$", "description": "The Skills contract key (bytes32), e.g. miningXp." },
+                "trainable": { "type": "boolean", "description": "Default true. false: the world has no way to train it yet, so a gate on it is a dead end (the completion search, B2)." }
+              }
+            }
+          }
+        },
+        "hooks": { "type": "array", "items": { "$ref": "#/$defs/Hook" } },
+        "limits": {
+          "type": "object", "additionalProperties": false, "required": ["nodesPerScript", "opsPerObject", "npcsPerRoom"],
+          "properties": {
+            "nodesPerScript": { "type": "integer", "minimum": 1 },
+            "opsPerObject": { "type": "integer", "minimum": 1 },
+            "npcsPerRoom": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "ItemFile": {
+      "description": "world/items/<id>.json: a thing a player can carry.",
+      "type": "object", "additionalProperties": false, "required": ["schema", "id", "name", "examine", "model"],
+      "properties": {
+        "schema": { "const": 1 },
+        "id": { "$ref": "#/$defs/Id" }, "name": { "$ref": "#/$defs/Text" }, "examine": { "$ref": "#/$defs/Text" },
+        "model": { "$ref": "#/$defs/ObjectKey" },
+        "stackable": { "type": "boolean" }, "droppable": { "type": "boolean" },
+        "ops": { "type": "array", "items": { "$ref": "#/$defs/Op" } },
+        "on": { "type": "array", "items": { "$ref": "#/$defs/ItemOn" } }
+      }
+    },
+    "NpcLookPreset": {
+      "description": "the original look: a base and a preset of the character pass",
+      "type": "object", "additionalProperties": false, "required": ["base", "preset"],
+      "properties": { "base": { "enum": ["humanoid", "creature"] }, "preset": { "$ref": "#/$defs/Id" } }
+    },
+    "NpcLookPsx": {
+      "description": "the PSX part-swap look the archived Armoury wrote (tag archive/pre-runic-handoff-2026-10-24): a body, a gear piece per body slot, held items, material overrides, a scale. Still accepted and carried as data; nothing in this repo draws it.",
+      "type": "object", "additionalProperties": false, "required": ["base", "body", "parts"],
+      "properties": {
+        "base": { "const": "psx" },
+        "body": { "type": "object", "additionalProperties": false, "required": ["type", "build"], "properties": { "type": { "enum": ["a", "b"] }, "build": { "type": "number", "minimum": -1, "maximum": 1 }, "species": { "$ref": "#/$defs/Id" } } },
+        "parts": { "type": "object", "additionalProperties": false, "required": ["helm", "chest", "arms", "hands", "legs", "boots"], "properties": { "helm": { "type": "string" }, "chest": { "type": "string" }, "arms": { "type": "string" }, "hands": { "type": "string" }, "legs": { "type": "string" }, "boots": { "type": "string" } } },
+        "held": { "type": "object", "additionalProperties": false, "properties": { "weapon": { "type": "string" }, "shield": { "type": "string" } } },
+        "accessories": { "type": "object", "additionalProperties": false, "properties": { "cape": { "type": "string" }, "neck": { "type": "string" } } },
+        "materials": { "type": "object" },
+        "params": { "type": "object", "description": "per slot, template params merged over the piece's own (CREATOR-SPEC)" },
+        "stamps": { "type": "object", "description": "per slot, panel paint layers appended to the piece's paint (CREATOR-SPEC section 3)" },
+        "light": { "type": "object", "additionalProperties": false, "required": ["ambient", "contrast"], "properties": { "ambient": { "type": "integer", "minimum": -128, "maximum": 127 }, "contrast": { "type": "integer", "minimum": 0, "maximum": 127 } } },
+        "scale": { "type": "object", "additionalProperties": false, "required": ["h", "w"], "properties": { "h": { "type": "number", "minimum": 0.5, "maximum": 2 }, "w": { "type": "number", "minimum": 0.5, "maximum": 2 } } },
+        "moves": { "enum": ["normal", "slow", "brisk"] },
+        "shading": { "enum": ["unlit", "gouraud", "flat", "hybrid"], "description": "the pieces' lighting (Outfit.light)" },
+        "creator": { "type": "object", "description": "the Creator studio's own record of the character (colourways, face, hand-drawn layers, and since Character V2 its class, armour and carried items), so the studio reopens a look losslessly; the game ignores it (apps/builder creator/model.ts CreatorRecord)" }
+      }
+    },
+    "NpcFile": {
+      "description": "world/npcs/<id>.json: a person, defined once and placed per room (content.json npcs).",
+      "type": "object", "additionalProperties": false, "required": ["schema", "id", "name", "examine", "look"],
+      "properties": {
+        "schema": { "const": 1 },
+        "id": { "$ref": "#/$defs/Id" }, "name": { "$ref": "#/$defs/Text" }, "examine": { "$ref": "#/$defs/Text" },
+        "look": { "anyOf": [{ "$ref": "#/$defs/NpcLookPreset" }, { "$ref": "#/$defs/NpcLookPsx" }] },
+        "talk": { "$ref": "#/$defs/Id" },
+        "ops": { "type": "array", "items": { "$ref": "#/$defs/Op" } },
+        "itemOn": { "type": "array", "items": { "$ref": "#/$defs/ItemOn" } },
+        "size": { "enum": [1, 2] }
+      }
+    },
+    "QuestFile": {
+      "description": "world/quests/<id>.json: steps in order with journal lines, the finish, rewards.",
+      "type": "object", "additionalProperties": false, "required": ["schema", "id", "name", "startHint", "steps", "done", "rewards"],
+      "properties": {
+        "schema": { "const": 1 },
+        "id": { "$ref": "#/$defs/Id" }, "name": { "$ref": "#/$defs/Text" }, "startHint": { "$ref": "#/$defs/Text" },
+        "requires": { "type": "array", "items": { "$ref": "#/$defs/Condition" } },
+        "steps": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "journal"],
+            "properties": { "id": { "$ref": "#/$defs/Id" }, "journal": { "type": "array", "items": { "$ref": "#/$defs/Text" } } }
+          }
+        },
+        "done": {
+          "type": "object", "additionalProperties": false, "required": ["journal"],
+          "properties": { "journal": { "type": "array", "items": { "$ref": "#/$defs/Text" } } }
+        },
+        "rewards": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "questPoints": { "type": "integer", "minimum": 0 },
+            "xp": {
+              "type": "array",
+              "items": { "type": "object", "additionalProperties": false, "required": ["skill", "amount"], "properties": { "skill": { "$ref": "#/$defs/Id" }, "amount": { "type": "integer", "minimum": 1 } } }
+            },
+            "items": {
+              "type": "array",
+              "items": { "type": "object", "additionalProperties": false, "required": ["item"], "properties": { "item": { "$ref": "#/$defs/Id" }, "qty": { "type": "integer", "minimum": 1 } } }
+            },
+            "text": { "type": "array", "items": { "$ref": "#/$defs/Text" } }
+          }
+        }
+      }
+    },
+    "DialogueFile": {
+      "description": "world/dialogue/<id>.json: a conversation used by more than one person or room.",
+      "type": "object", "additionalProperties": false, "required": ["schema", "id", "start", "nodes"],
+      "properties": {
+        "schema": { "const": 1 },
+        "id": { "$ref": "#/$defs/Id" }, "speaker": { "$ref": "#/$defs/Id" }, "start": { "$ref": "#/$defs/Id" }, "nodes": { "$ref": "#/$defs/Nodes" }
+      }
+    },
+    "VarsFile": {
+      "description": "world/vars.json: declared per-player memory beyond quest steps (format 2 has no world-shared vars).",
+      "type": "object", "additionalProperties": false, "required": ["schema", "vars"],
+      "properties": {
+        "schema": { "const": 1 },
+        "vars": {
+          "type": "object", "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{1,47}(\\.[a-z][a-z0-9-]{1,47})?$": {
+              "type": "object", "additionalProperties": false, "required": ["kind", "note"],
+              "properties": { "kind": { "enum": ["flag", "count"] }, "note": { "$ref": "#/$defs/Text" }, "max": { "type": "integer", "minimum": 1 } }
+            }
+          }
+        }
+      }
+    },
+    "IdsLock": {
+      "description": "world/ids.lock.json: engine ids for format ids, generated by the build, append-only, never hand-edited (spec §4.2; rule ids-lock). B1 allocates quest stage values; NPC, item, var and variant-loc ids come with the cache types (B6).",
+      "type": "object", "additionalProperties": false, "required": ["schema"],
+      "properties": {
+        "schema": { "const": 1 },
+        "npcs": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "type": "integer", "minimum": 0 } } },
+        "items": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "type": "integer", "minimum": 0 } } },
+        "vars": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}(\\.[a-z][a-z0-9-]{1,47})?$": { "type": "integer", "minimum": 0 } } },
+        "locVariants": {
+          "type": "object", "additionalProperties": false,
+          "description": "\"<object key>|<menu labels joined by |>\" -> loc id",
+          "patternProperties": { "^[a-zA-Z][a-zA-Z0-9_-]{0,31}\\|.+$": { "type": "integer", "minimum": 0 } }
+        },
+        "quests": {
+          "type": "object", "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{1,47}$": {
+              "type": "object", "additionalProperties": false, "required": ["stages", "done"],
+              "properties": {
+                "varp": { "type": "integer", "minimum": 0 },
+                "stages": { "type": "object", "additionalProperties": false, "patternProperties": { "^[a-z][a-z0-9-]{1,47}$": { "type": "integer", "minimum": 1 } } },
+                "done": { "type": "integer", "minimum": 1, "description": "the completion value (Runic QuestDefinition.completionValue)" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Target": {
+      "description": "What an op or item-on is aimed at, in the player's room: a placement id, a person (spawn id), a carried item, or a ground item (a spawn id, or a spawned key <room>/<item>@<x>,<y>).",
+      "type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,
+      "properties": { "placement": { "$ref": "#/$defs/Id" }, "npc": { "$ref": "#/$defs/Id" }, "item": { "$ref": "#/$defs/Id" }, "ground": { "type": "string", "minLength": 1 } }
+    },
+    "TranscriptInput": {
+      "anyOf": [
+        { "type": "object", "additionalProperties": false, "required": ["move"], "properties": { "move": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/Tile" }, "to": { "$ref": "#/$defs/Tile" } } } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "label"], "properties": { "op": { "$ref": "#/$defs/Target" }, "label": { "$ref": "#/$defs/Text" } } },
+        { "type": "object", "additionalProperties": false, "required": ["use", "on"], "properties": { "use": { "$ref": "#/$defs/Id" }, "on": { "$ref": "#/$defs/Target" } } },
+        { "type": "object", "additionalProperties": false, "required": ["choose"], "properties": { "choose": { "type": "integer", "minimum": 1, "maximum": 5 } } }
+      ]
+    },
+    "Transcript": {
+      "description": "world/tests/<name>.transcript.json: a conformance transcript (spec §8.4): a fresh player in `room` at `start`, the inputs, and the events the simulator (tools/cache-build src/content/sim.ts) produced for each. `check` replays it (rule transcript); every interpreter must reproduce it event for event. `text` is the one-line reading of a step, derived from its events. Re-record with `cache-build record-transcript <file>`.",
+      "type": "object", "additionalProperties": false, "required": ["schema", "quest", "room", "start", "steps"],
+      "properties": {
+        "schema": { "const": 1 },
+        "quest": { "$ref": "#/$defs/Id" },
+        "room": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}$" },
+        "start": { "$ref": "#/$defs/Tile" },
+        "note": { "type": "string" },
+        "steps": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["input", "text", "events"],
+            "properties": {
+              "input": { "$ref": "#/$defs/TranscriptInput" },
+              "text": { "type": "string" },
+              "events": { "type": "array", "items": { "type": "object", "required": ["kind"], "properties": { "kind": { "enum": ["say", "message", "show", "choose", "effects", "rejected", "trigger", "wait", "end"] } } } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

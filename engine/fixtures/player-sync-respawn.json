@@ -1,0 +1,387 @@
+{
+  "bob": 2,
+  "carol": 3,
+  "dave": 4,
+  "frames": [
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "f860d1e780860e3cf1860ebcf17fec04a800ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff03386361726f6c000300210000000000000000000000ffffffff0000000004a800ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338616c696365000300210000000000000000000000ffffffff0000000004aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000300210000000000000000000000ffffffff00000000"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "f864c192407ff404a900ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff033864617665000300210000000000000000000000ffffffff00000000"
+      },
+      "step": "fight"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "00cc7fec4c800200260100a80000ff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338616c696365002900970000000000000000000000ffffffff0000000004aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "attack"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "cc007fec04a80000ff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338616c696365002900970000000000000000000000ffffffff0000000020ff110100ff00000000"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "cc007fec40ffffff08c40300"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "c0007fec40ffffff"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "00217fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "227fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "227fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3101,
+        3900,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "227fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "dying"
+    },
+    {
+      "bob": [
+        3222,
+        3218,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "10007fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "0010c966492ffd800c7fff00aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "step": "respawned"
+    },
+    {
+      "bob": [
+        3222,
+        3218,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "217fec00"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "c07ff00c7fff00aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "step": "respawned"
+    },
+    {
+      "bob": [
+        3222,
+        3218,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "217ff0"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "c0007ff004aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "step": "respawned"
+    },
+    {
+      "bob": [
+        3100,
+        3902,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "21860e3cf97fec04aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "80007ff0"
+      },
+      "step": "to carol"
+    },
+    {
+      "bob": [
+        3100,
+        3902,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "18007fec04aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff000"
+      },
+      "step": "with carol"
+    },
+    {
+      "bob": [
+        3100,
+        3902,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "00217fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "007ff4"
+      },
+      "step": "with carol"
+    },
+    {
+      "bob": [
+        3223,
+        3219,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "10007fec"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "0010c97649affd8004aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "step": "to dave"
+    },
+    {
+      "bob": [
+        3223,
+        3219,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "217fec00"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "c07ff004aa00ffff00000000011200011a012401000121012a010a00000000011200011a012401000121012a010a0000000000032803370333ffffffffffff0338626f62000100180000000000000000000000ffffffff00000000"
+      },
+      "step": "with dave"
+    },
+    {
+      "bob": [
+        3223,
+        3219,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "217ff0"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "00007ff0"
+      },
+      "step": "with dave"
+    },
+    {
+      "bob": [
+        3223,
+        3219,
+        0
+      ],
+      "carol": {
+        "baseX": 3048,
+        "baseY": 3848,
+        "localIndex": 3,
+        "packet": "217ff0"
+      },
+      "dave": {
+        "baseX": 3176,
+        "baseY": 3168,
+        "localIndex": 4,
+        "packet": "217ff0"
+      },
+      "step": "with dave"
+    }
+  ]
+}

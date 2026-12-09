@@ -1,0 +1,32 @@
+[package]
+name = "hello-engine"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["chain"]
+# kit-server's anchor poster and on-chain characters.
+chain = ["kit-server/chain", "dep:alloy"]
+
+[dependencies]
+alloy = { version = "2.5", optional = true }
+kit-server = { path = "../../../engine/kit-server", default-features = false }
+kit-session = { path = "../../../engine/kit-session" }
+
+# kit-server with hello's runner minigame: what `corepack yarn dev` runs for this game.
+[[bin]]
+name = "kit-server-hello"
+path = "src/bin/kit-server-hello.rs"
+
+[dev-dependencies]
+flate2 = "1"
+kit-cache = { path = "../../../engine/kit-cache" }
+kit-cache-build = { path = "../../../engine/kit-cache-build" }
+kit-content = { path = "../../../engine/kit-content" }
+kit-protocol = { path = "../../../engine/kit-protocol" }
+kit-sim = { path = "../../../engine/kit-sim" }
+kit-world = { path = "../../../engine/kit-world" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync"] }

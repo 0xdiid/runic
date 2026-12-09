@@ -1,0 +1,1095 @@
+<title>The Ledger Road</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;500;600&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a night village. One 1120px column; the map is the hero and the stop panel sits under it; wide tables and SVG scroll in their own frames. Dark-first. */
+:root {
+  --bg: #0d1419;
+  --surface: #141e26;
+  --surface-2: #1a2732;
+  --fg: #e8eef2;
+  --muted: #92a6b4;
+  --line: #27394a;
+  --rune: #4fd8c4;          /* rune glow: the chain itself */
+  --rune-ink: #0b2b28;
+  --brass: #d9ad4f;         /* deeds and coin */
+  --brass-ink: #2b1f05;
+  --moss: #8bc46a;          /* do */
+  --sky: #78b4f0;           /* reframe */
+  --ember: #ec7a5c;         /* drop */
+  --code-bg: #0a1116;
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  --font-display: "Grenze Gotisch", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-body: "Alegreya Sans", "Gill Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f1ece1; --surface: #faf6ed; --surface-2: #ece5d6; --fg: #1d2731; --muted: #5d6c78; --line: #d5cbb8;
+    --rune: #0f8f80; --rune-ink: #d7f3ee; --brass: #9a6f12; --brass-ink: #fff2cf; --moss: #3f8a2a; --sky: #2a6fb0; --ember: #c2442b;
+    --code-bg: #e7e0d0; --shadow: 0 12px 34px rgba(50, 40, 20, 0.12); color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f1ece1; --surface: #faf6ed; --surface-2: #ece5d6; --fg: #1d2731; --muted: #5d6c78; --line: #d5cbb8;
+  --rune: #0f8f80; --rune-ink: #d7f3ee; --brass: #9a6f12; --brass-ink: #fff2cf; --moss: #3f8a2a; --sky: #2a6fb0; --ember: #c2442b;
+  --code-bg: #e7e0d0; --shadow: 0 12px 34px rgba(50, 40, 20, 0.12); color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.8rem, 7vw, 5rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin-bottom: 0.5rem; }
+h3 { font-size: 1.4rem; margin-top: 1.4rem; margin-bottom: 0.3rem; }
+h4 { font-size: 1.1rem; font-family: var(--font-body); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--muted); margin: 1.2rem 0 0.4rem; }
+p { margin: 0 0 1rem; max-width: 68ch; }
+a { color: var(--rune); }
+code { font-family: var(--font-mono); font-size: 0.84em; background: var(--code-bg); padding: 0.08em 0.4em; border-radius: 4px; white-space: nowrap; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7rem; }
+section { padding-block: 3rem 1rem; border-top: 1px solid var(--line); }
+section:first-of-type { border-top: 0; }
+.lead { font-size: 1.15rem; max-width: 64ch; }
+.muted { color: var(--muted); }
+ul { padding-left: 1.2rem; max-width: 74ch; }
+li { margin-bottom: 0.45rem; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--rune); outline-offset: 2px; }
+
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav.toc .wrap { display: flex; gap: 0.2rem 1.2rem; flex-wrap: wrap; padding-block: 0.55rem; font-family: var(--font-display); font-size: 1.05rem; }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); text-decoration: underline; }
+
+/* hero */
+.hero { padding-block: 3rem 1.5rem; }
+.hero .verdict-line { font-family: var(--font-display); font-size: 1.35rem; color: var(--brass); background: color-mix(in srgb, var(--brass) 12%, var(--surface)); border-left: 4px solid var(--brass); padding: 0.8rem 1.1rem; border-radius: 0 10px 10px 0; max-width: 62ch; margin: 1.2rem 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; margin-top: 1.4rem; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; }
+.fact b { display: block; font-family: var(--font-display); font-size: 1.7rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--rune); }
+.fact span { font-size: 0.86rem; color: var(--muted); }
+
+/* map */
+.map-frame { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 0.6rem; overflow: hidden; }
+.map-frame svg { width: 100%; height: auto; display: block; max-width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; font-size: 0.9rem; color: var(--muted); margin: 0.8rem 0.3rem 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }
+.stop { cursor: pointer; }
+.stop .ring { fill: var(--surface-2); stroke-width: 3; transition: stroke-width 120ms; }
+.stop:hover .ring, .stop:focus-visible .ring, .stop.active .ring { stroke-width: 6; }
+.stop:focus-visible { outline: none; }
+.stop.active .halo { opacity: 1; }
+.stop .halo { opacity: 0; fill: none; stroke-width: 10; transition: opacity 150ms; }
+.stop text { font-family: var(--font-body); fill: var(--fg); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.stop text.order { font-family: var(--font-mono); font-size: 13px; fill: var(--fg); stroke: none; }
+.stop .glyph { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stop.dropped .glyph { stroke: var(--muted); }
+.stop.dropped text { fill: var(--muted); }
+.road { fill: none; stroke: var(--brass); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
+.road-mid { fill: none; stroke: var(--bg); stroke-width: 2; stroke-dasharray: 8 10; stroke-linecap: round; opacity: 0.9; }
+.spur { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 5 7; opacity: 0.6; }
+.scenery { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+.water { fill: color-mix(in srgb, var(--sky) 22%, var(--surface)); stroke: none; }
+.maplabel { font-family: var(--font-display); fill: var(--muted); font-size: 16px; letter-spacing: 0.04em; }
+
+/* stop panel */
+.panel { margin-top: 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem clamp(1rem, 3vw, 2rem) 1.6rem; display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.2rem 2.2rem; }
+.panel > * { min-width: 0; }
+.panel .head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; }
+.panel .head h3 { margin: 0; font-size: 2rem; }
+.panel .head .cand { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.badge { display: inline-block; font-family: var(--font-body); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1.5px solid currentColor; }
+.badge.do { color: var(--moss); } .badge.reframe { color: var(--sky); } .badge.later { color: var(--brass); } .badge.drop { color: var(--ember); }
+.reading { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.3; color: var(--brass); border-left: 3px solid var(--brass); padding-left: 0.9rem; margin: 0.2rem 0 1rem; max-width: 56ch; }
+.reading small { display: block; font-family: var(--font-body); font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.6rem; }
+.chip { font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.5rem; white-space: nowrap; }
+.chip.port { border-color: var(--rune); color: var(--rune); }
+.chip.dep { cursor: pointer; }
+.chip.dep:hover { border-color: var(--fg); }
+.verdict-box { border: 1.5px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; margin-top: 0.4rem; }
+.verdict-box.do { border-color: var(--moss); } .verdict-box.reframe { border-color: var(--sky); } .verdict-box.later { border-color: var(--brass); } .verdict-box.drop { border-color: var(--ember); }
+.verdict-box p { margin: 0.4rem 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.table-frame table { min-width: 520px; }
+.panel .table-frame table { min-width: 0; }
+.panel td:first-child { width: 52%; }
+.panel td.num { white-space: normal; text-align: left; font-size: 0.86rem; }
+.panel ul { padding-left: 1.1rem; }
+.panel li { margin-bottom: 0.35rem; font-size: 0.97rem; }
+.stopnav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+.btn { font-family: var(--font-body); font-weight: 700; font-size: 0.9rem; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.8rem; cursor: pointer; }
+.btn:hover { border-color: var(--rune); }
+.btn.primary { background: var(--rune); color: var(--rune-ink); border-color: var(--rune); }
+
+/* calculator */
+.calc { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.4rem 2rem; }
+.calc > * { min-width: 0; }
+.controls { display: grid; gap: 0.75rem; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; }
+.ctl label { font-size: 0.92rem; font-weight: 700; }
+.ctl small { grid-column: 1 / -1; color: var(--muted); font-size: 0.8rem; }
+.ctl output { font-family: var(--font-mono); font-size: 0.9rem; color: var(--rune); min-width: 7ch; text-align: right; }
+.ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--rune); }
+.ctl select, .ctl input[type=number] { font-family: var(--font-mono); font-size: 0.9rem; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 0.25rem 0.5rem; }
+.results { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
+.mode { margin-bottom: 1rem; }
+.mode .name { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-weight: 700; }
+.mode .name .cost { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--rune); font-size: 1.15rem; }
+.mode .sub { font-size: 0.83rem; color: var(--muted); }
+.bar { display: flex; height: 16px; border-radius: 6px; overflow: hidden; background: var(--surface-2); margin: 0.35rem 0; }
+.bar i { display: block; height: 100%; }
+.bar .c { background: var(--rune); } .bar .d { background: var(--sky); } .bar .p { background: var(--brass); } .bar .v { background: var(--ember); }
+.keys { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
+.keys i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 0.35rem; vertical-align: -1px; }
+.callout { background: color-mix(in srgb, var(--rune) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--rune) 40%, var(--line)); border-radius: 12px; padding: 1rem 1.2rem; margin: 1.2rem 0; max-width: 72ch; }
+.callout.warn { background: color-mix(in srgb, var(--ember) 10%, var(--surface)); border-color: color-mix(in srgb, var(--ember) 45%, var(--line)); }
+.callout p:last-child { margin-bottom: 0; }
+
+/* order */
+.ladder { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.rung { display: grid; grid-template-columns: 3rem 1fr; gap: 0.2rem 1rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; cursor: pointer; }
+.rung:hover { border-color: var(--rune); }
+.rung .o { font-family: var(--font-display); font-size: 1.8rem; color: var(--brass); line-height: 1; }
+.rung .t { font-weight: 700; }
+.rung .d { color: var(--muted); font-size: 0.9rem; }
+.rung .d .badge { margin-left: 0.4rem; font-size: 0.68rem; }
+.rung.drop { opacity: 0.75; }
+
+/* timeline + beacon */
+.svgframe { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem; }
+.svgframe svg { display: block; min-width: 720px; width: 100%; height: auto; }
+.tl text { font-family: var(--font-body); font-size: 13px; fill: var(--fg); }
+.tl .axis { stroke: var(--line); stroke-width: 2; }
+.tl .tick { stroke: var(--line); stroke-width: 1; }
+.tl .month { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.tl .ruin { fill: var(--ember); } .tl .stand { fill: var(--rune); }
+.tl .lane { font-family: var(--font-display); font-size: 15px; fill: var(--muted); }
+.tl .stem { stroke: var(--line); stroke-width: 1.2; }
+.beacon text { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
+.beacon .tickmark { stroke: var(--fg); stroke-width: 2; }
+.beacon .round { fill: var(--rune); }
+.beacon .span { fill: none; stroke: var(--rune); stroke-width: 2; }
+.beacon .lbl { fill: var(--fg); font-family: var(--font-body); font-size: 14px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; }
+.grid2 > * { min-width: 0; }
+.src { columns: 2; column-gap: 2rem; font-size: 0.9rem; }
+.src li { break-inside: avoid; }
+@media (max-width: 760px) {
+  .panel, .calc, .grid2 { grid-template-columns: 1fr; }
+  .src { columns: 1; }
+  .stop text.name { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* day zero */
+.dz-lead { font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.25; color: var(--fg); max-width: 30ch; margin: 0.4rem 0 1.4rem; }
+.dz-lead em { font-style: normal; color: var(--rune); }
+.dz-board { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 0.8rem; overflow-x: auto; }
+.dz-board svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.dz-board .lane { font-family: var(--font-display); font-size: 20px; fill: var(--brass); }
+.dz-board .cap { font-family: var(--font-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.dz-board .box { fill: var(--surface-2); stroke-width: 2.5; }
+.dz-board .box.charter { stroke: var(--sky); } .dz-board .box.stone { stroke: var(--moss); } .dz-board .box.theirs { stroke: var(--brass); } .dz-board .box.server { stroke: var(--rune); } .dz-board .box.player { stroke: var(--muted); stroke-dasharray: 6 5; }
+.dz-board .t { font-family: var(--font-body); font-size: 15px; font-weight: 700; fill: var(--fg); }
+.dz-board .s { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.dz-board .k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.dz-board .k.charter { fill: var(--sky); } .dz-board .k.stone { fill: var(--moss); } .dz-board .k.theirs { fill: var(--brass); } .dz-board .k.server { fill: var(--rune); } .dz-board .k.player { fill: var(--muted); }
+.dz-board .arrow { fill: none; stroke: var(--muted); stroke-width: 2; }
+.dz-board .arrowhead { fill: var(--muted); }
+.dz-board .lanebg { fill: color-mix(in srgb, var(--rune) 5%, transparent); }
+.dz-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.8rem; margin-top: 1.2rem; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem 1rem; display: grid; grid-template-columns: 44px 1fr; gap: 0.2rem 0.8rem; align-items: start; }
+.tile svg { width: 44px; height: 44px; grid-row: span 3; }
+.tile svg * { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tile.charter svg * { stroke: var(--sky); } .tile.stone svg * { stroke: var(--moss); } .tile.theirs svg * { stroke: var(--brass); } .tile.server svg * { stroke: var(--rune); }
+.tile b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; line-height: 1.1; }
+.tile .badge { justify-self: start; margin-top: 0.15rem; }
+.tile p { font-size: 0.93rem; margin: 0.3rem 0 0; color: var(--muted); }
+.tile p strong { color: var(--fg); font-weight: 600; }
+.dz-split { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; margin-top: 1.4rem; }
+@media (max-width: 760px) { .dz-split { grid-template-columns: 1fr; } }
+.dz-col { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+.dz-col.open { border-color: var(--moss); }
+.dz-col h3 { margin-top: 0; }
+.dz-col .rung { margin-top: 0.5rem; }
+.dz-col .rung.shut { opacity: 0.72; }
+.dz-col .rung.shut .o { color: var(--muted); }
+.dz-nums { margin-top: 1.4rem; }
+.checklist { list-style: none; padding: 0; margin: 0.6rem 0 0; max-width: 80ch; display: grid; gap: 0.5rem; }
+.checklist li { display: grid; grid-template-columns: 28px 1fr; gap: 0.6rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0; }
+.checklist li::before { content: ""; width: 20px; height: 20px; border: 2px solid var(--moss); border-radius: 5px; margin-top: 0.15rem; }
+</style>
+
+<nav class="toc"><div class="wrap">
+  <a href="#road">The road</a>
+  <a href="#dayzero">Day zero</a>
+  <a href="#stops">The stops</a>
+  <a href="#stone">The Counting Stone</a>
+  <a href="#order">The order</a>
+  <a href="#charters">Stones and charters</a>
+  <a href="#quarry">The quarry</a>
+  <a href="#ruins">Ruins</a>
+  <a href="#sources">Sources</a>
+</div></nav>
+
+<div class="wrap">
+
+<section class="hero" id="road">
+  <div class="eyebrow">Runic on chain, read 2026-10-29 · a thought experiment, not a plan</div>
+  <h1>The Ledger Road</h1>
+  <p class="lead">The village already keeps a journal: every tick, every intent, every roll, sealed with a root. The road through it is a walk past the institutions that would carry that journal out to a shared ledger, one stop at a time, in the order the evidence says they should be built. Each stop is one of the eleven candidate stages, reframed where the record of 2025 and 2026 says the original framing is what killed the games that tried it.</p>
+  <div class="verdict-line">Anchor the journal first. Give every character a token and an empty purse second. Verify fights third. Let items leave the bank fourth. Build markets, deeds and a scriptorium after. Never mint tradeable gold, never carve chat into stone, never dig your own quarry.</div>
+  <p>The frame is the world rule: the chain shows up as in-world institutions, never as crypto branding. If a player can only tell a stage shipped by reading Basescan, it was infrastructure and probably worth it. If they can tell because a wallet popup, a gas error or a token price appeared in the game, it was the stage to cut.</p>
+  <div class="facts">
+    <div class="fact"><b>11</b><span>candidate stages</span></div>
+    <div class="fact"><b>9 kept</b><span>2 reframed, 1 last or never, 2 dropped, 1 added</span></div>
+    <div class="fact"><b>¢ / hour</b><span>to anchor every checkpoint on Base</span></div>
+    <div class="fact"><b>$2 to $24</b><span>per world-hour to prove every tick, unmeasured</span></div>
+    <div class="fact"><b>Base</b><span>the quarry, decided 2026-10-29</span></div>
+  </div>
+</section>
+
+<section id="dayzero">
+  <div class="eyebrow">Day zero</div>
+  <h2>What the village opens with</h2>
+  <p class="dz-lead">Two stops open on day zero: the Counting Stone and the Gatehouse. <em>A player sees one price and nothing else.</em> Everything else is a later amendment or a new stone, and nothing shipped on day zero is ever redeployed.</p>
+  <p>The test for the launch set is not "what is cheap" but "what cannot be retrofitted." The character contract's address is an input to every token-bound account address, so it must be the final address from the first mint. The account itself must exist from the first mint or the first players have a different kind of character from everyone after. The anchor log must start on day zero or the first epochs are never evidence. The council and its notice must exist before the first amendment is needed, because the first amendment is the one nobody planned. Everything else, including the drand seed, waits for the stop that needs it.</p>
+  <div class="dz-board">
+<svg viewBox="0 0 1000 520" role="img" aria-label="Day zero: a player arrives and gets a locked character token with an empty account in one server transaction; every hundred ticks the validator posts an epoch record to the Counting Stone; the council amends charters only after a forty-eight hour notice">
+<defs><marker id="dzhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="lanebg" x="0" y="22" width="1000" height="150" rx="12"/>
+<rect class="lanebg" x="0" y="192" width="1000" height="150" rx="12"/>
+<rect class="lanebg" x="0" y="362" width="1000" height="150" rx="12"/>
+<text class="lane" x="16" y="48">A player arrives</text>
+<rect class="box player" x="16" y="62" width="170" height="92" rx="10"/><text class="k player" x="28" y="80">player</text><text class="t" x="28" y="100">Privy sign-up, funding</text><text class="s" x="28" y="120">card or Apple Pay to USDC</text>
+<rect class="box player" x="213" y="62" width="170" height="92" rx="10"/><text class="k player" x="225" y="80">player · sponsored</text><text class="t" x="225" y="100">Wallet signs the mint</text><text class="s" x="225" y="120">pays USDC, no gas</text>
+<rect class="box charter" x="410" y="62" width="170" height="92" rx="10"/><text class="k charter" x="422" y="80">charter · ours</text><text class="t" x="422" y="100">Character token</text><text class="s" x="422" y="120">ERC-721, tradable</text>
+<rect class="box theirs" x="607" y="62" width="170" height="92" rx="10"/><text class="k theirs" x="619" y="80">theirs · canonical</text><text class="t" x="619" y="100">ERC-6551 registry</text><text class="s" x="619" y="120">createAccount, same tx</text>
+<rect class="box theirs" x="804" y="62" width="170" height="92" rx="10"/><text class="k theirs" x="816" y="80">theirs · Tokenbound</text><text class="t" x="816" y="100">An empty purse</text><text class="s" x="816" y="120">address known in advance</text>
+<path class="arrow" d="M186 108.0 H203" marker-end="url(#dzhead)"/>
+<path class="arrow" d="M383 108.0 H400" marker-end="url(#dzhead)"/>
+<path class="arrow" d="M580 108.0 H597" marker-end="url(#dzhead)"/>
+<path class="arrow" d="M777 108.0 H794" marker-end="url(#dzhead)"/>
+<text class="cap" x="16" y="180">One player-signed transaction, gas sponsored. auth.rs only records the result. The price is the one thing a player sees.</text>
+<text class="lane" x="16" y="218">Every hundred ticks</text>
+<rect class="box server" x="16" y="232" width="200" height="92" rx="10"/><text class="k server" x="28" y="250">server · exists today</text><text class="t" x="28" y="270">Validator checkpoint</text><text class="s" x="28" y="290">the sole writer of saves</text>
+<rect class="box server" x="262" y="232" width="200" height="92" rx="10"/><text class="k server" x="274" y="250">server · Journal port</text><text class="t" x="274" y="270">Epoch record</text><text class="s" x="274" y="290">ticks, roots, journal and pack hash</text>
+<rect class="box stone" x="508" y="232" width="200" height="92" rx="10"/><text class="k stone" x="520" y="250">stone · ours</text><text class="t" x="520" y="270">The Counting Stone</text><text class="s" x="520" y="290">append-only anchor log on Base</text>
+<rect class="box player" x="754" y="232" width="230" height="92" rx="10"/><text class="k player" x="766" y="250">outside the server</text><text class="t" x="766" y="270">Anyone, later</text><text class="s" x="766" y="290">replays the journal, matches the root</text>
+<path class="arrow" d="M216 278.0 H252" marker-end="url(#dzhead)"/>
+<path class="arrow" d="M462 278.0 H498" marker-end="url(#dzhead)"/>
+<path class="arrow" d="M708 278.0 H744" marker-end="url(#dzhead)"/>
+<text class="cap" x="16" y="350">About sixty a world-hour, about ten cents. Posting is asynchronous; the tick never waits.</text>
+<text class="lane" x="16" y="388">The council</text>
+<rect class="box theirs" x="16" y="402" width="280" height="92" rx="10"/><text class="k theirs" x="28" y="420">theirs · Safe</text><text class="t" x="28" y="440">Safe multisig</text><text class="s" x="28" y="460">the only holder of the seal</text>
+<rect class="box theirs" x="332" y="402" width="280" height="92" rx="10"/><text class="k theirs" x="344" y="420">theirs · OpenZeppelin</text><text class="t" x="344" y="440">48 hour notice</text><text class="s" x="344" y="460">TimelockController, pending changes public</text>
+<rect class="box charter" x="648" y="402" width="336" height="92" rx="10"/><text class="k charter" x="660" y="420">charter · ours</text><text class="t" x="660" y="440">Charters and the Directory</text><text class="s" x="660" y="460">amended, never redeployed</text>
+<path class="arrow" d="M296 448.0 H322" marker-end="url(#dzhead)"/>
+<path class="arrow" d="M612 448.0 H638" marker-end="url(#dzhead)"/>
+<text class="cap" x="16" y="520">Every later stop is an amendment to a charter or a new stone the Directory points at.</text>
+</svg>
+  </div>
+  <div class="legend"><span><i style="background:var(--sky)"></i>charter, ours, amendable</span><span><i style="background:var(--moss)"></i>stone, ours, immutable</span><span><i style="background:var(--brass)"></i>theirs, canonical on Base</span><span><i style="background:var(--rune)"></i>server, Runic code</span></div>
+
+  <h3>Eight things, in the order they are built</h3>
+  <div class="dz-tiles">
+<div class="tile stone"><svg viewBox="0 0 44 44"><path d="M10 36 L8 18 Q8 10 16 9 L30 8 Q36 8 36 15 L35 36 Z"/><path d="M17 20 h12 M17 27 h10"/></svg><b>The Counting Stone</b><span class="badge do">Stone</span><p>Append-only anchor log: one event and the latest epoch record per world. <strong>About 60 lines of Solidity.</strong> Never upgraded; a new format is a new stone.</p></div>
+<div class="tile stone"><svg viewBox="0 0 44 44"><rect x="8" y="9" width="28" height="26" rx="4"/><path d="M14 17 h8 M26 17 h4 M14 24 h8 M26 24 h4 M14 31 h8 M26 31 h4"/></svg><b>The Directory</b><span class="badge do">Stone, owned</span><p>Names to addresses, written only by the council, snapshotted into every epoch record. <strong>About 40 lines.</strong> It is what makes every other stone replaceable.</p></div>
+<div class="tile charter"><svg viewBox="0 0 44 44"><path d="M12 8 h20 a4 4 0 0 1 4 4 v20 l-6 4 l-6 -4 l-6 4 l-6 -4 V12 a4 4 0 0 1 4 -4 z"/><path d="M16 17 h12 M16 23 h12"/></svg><b>The character charter</b><span class="badge reframe">Charter</span><p>ERC-721, ERC-2981, ERC-4906, a mint paid in USDC that calls the registry, renderer and signer pointers. Tradable from day one. <strong>OpenZeppelin 5.x upgradeable, ERC-7201 storage, UUPS.</strong> The one address that can never move.</p></div>
+<div class="tile theirs"><svg viewBox="0 0 44 44"><path d="M14 16 Q22 6 30 16"/><path d="M10 16 h24 l-3 18 a4 4 0 0 1 -4 3 h-10 a4 4 0 0 1 -4 -3 z"/></svg><b>The empty purse</b><span class="badge later">Theirs</span><p>Canonical ERC-6551 registry and Tokenbound v3 proxy on Base. <strong>Zero lines of ours.</strong> Created in the mint transaction, holding nothing, address known in advance.</p></div>
+<div class="tile theirs"><svg viewBox="0 0 44 44"><circle cx="22" cy="18" r="9"/><path d="M15 25 l-4 12 l11 -5 l11 5 l-4 -12"/></svg><b>The council and the notice</b><span class="badge later">Theirs</span><p>A Safe multisig behind an OpenZeppelin TimelockController at 48 hours, owning the charters and the Directory. <strong>Configuration, not code.</strong> Rehearsed once on Base Sepolia before launch.</p></div>
+<div class="tile server"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="6"/><path d="M22 6 v5 M22 33 v5 M6 22 h5 M33 22 h5 M10.7 10.7 l3.5 3.5 M29.8 29.8 l3.5 3.5 M10.7 33.3 l3.5 -3.5 M29.8 14.2 l3.5 -3.5"/></svg><b>The anchor poster</b><span class="badge do">Server</span><p>A Journal port adapter in the validator: build the epoch record after each checkpoint, post it, retry from a local queue. <strong>Rust, a few hundred lines plus an RPC client.</strong> A KMS key of its own.</p></div>
+<div class="tile server"><svg viewBox="0 0 44 44"><path d="M8 36 V16 Q22 4 36 16 V36"/><path d="M15 36 V22 Q22 16 29 22 V36"/></svg><b>The purchase at the gate</b><span class="badge do">Server and client</span><p>Privy funding delivers USDC; the player's wallet signs the mint, sponsored; <code>auth.rs</code> records <code>character_token_id</code> and <code>character_account</code> beside <code>chain_address</code> and reads <code>ownerOf</code> at join with a cache and a Transfer listener. <strong>Rust, two columns, one hook, one price.</strong></p></div>
+<div class="tile stone"><svg viewBox="0 0 44 44"><rect x="9" y="7" width="26" height="30" rx="3"/><circle cx="22" cy="19" r="5"/><path d="M14 32 Q22 25 30 32"/></svg><b>Renderer v1</b><span class="badge do">Stone</span><p>Returns the off-chain <code>tokenURI</code>: a static portrait and the character name, so the token shows on OpenSea at all. <strong>About 30 lines.</strong> Equipment arrives at the Looking Slate by swapping this pointer.</p></div>
+  </div>
+
+  <div class="facts dz-nums">
+    <div class="fact"><b>1</b><span>thing a player sees on day zero: a price, inside Privy's screens</span></div>
+    <div class="fact"><b>4</b><span>contracts of ours: anchor, directory, charter, renderer v1</span></div>
+    <div class="fact"><b>2</b><span>server touch points: the Journal port and <code>auth.rs</code></span></div>
+    <div class="fact"><b>≈ 10¢ + 1¢</b><span>per world-hour, plus gas per mint; the onramp fee is the provider's</span></div>
+    <div class="fact"><b>48 h</b><span>notice before any charter changes</span></div>
+  </div>
+
+  <div class="dz-split">
+    <div class="dz-col open">
+      <h3>Open on day zero</h3>
+      <div id="dz-open"></div>
+      <p class="muted" style="margin-top:0.9rem;font-size:0.92rem">Not on day zero, on purpose: the drand seed. It changes the feel of high-stakes rolls by 3 to 6 s and is only needed before the Dueling Ring. Anchors posted before the swap still prove what the server committed to; they are just not replayable by outsiders until the seed is public.</p>
+    </div>
+    <div class="dz-col">
+      <h3>Shut, with the day it opens</h3>
+      <div id="dz-shut"></div>
+    </div>
+  </div>
+
+  <h3>Day zero is done when</h3>
+  <ul class="checklist">
+    <li>A player buys with a card inside the Privy modal, and the token and account appear under their wallet on Basescan with nothing in it.</li>
+    <li>Join reads <code>ownerOf</code> through the cache, and a transfer on Base ends the session within a minute.</li>
+    <li>Every epoch since launch has a record on the Counting Stone, and a replay from the journal plus the named packs reproduces the posted root.</li>
+    <li>One rehearsed amendment on Base Sepolia: proposed, 48 hours waited, executed, storage validated by the upgrades plugin, token ids and account addresses unchanged.</li>
+    <li>The mint transaction has been measured on Base Sepolia, so the per-player cost is a number and not a range.</li>
+    <li>No player has seen a wallet, a gas error or the word "chain"; the only thing they saw was a price.</li>
+  </ul>
+</section>
+
+<section id="stops">
+  <div class="eyebrow">Walk the road</div>
+  <h2>Twelve stops, two of them left unbuilt</h2>
+  <p>Click a stop. The road starts at the Counting Stone in the square and spirals outward in build order. Two roadside sites are drawn with dashed spurs: they are the stages the evidence says not to build.</p>
+  <div class="map-frame">
+    <svg id="map" viewBox="0 0 1000 600" role="group" aria-label="Village map of the Ledger Road with twelve stops"></svg>
+    <div class="legend">
+      <span><i style="background:var(--moss)"></i>Build</span>
+      <span><i style="background:var(--sky)"></i>Build, reframed</span>
+      <span><i style="background:var(--brass)"></i>Last or never</span>
+      <span><i style="background:var(--ember)"></i>Left unbuilt</span>
+      <span class="muted">Numbers are build order; the small tag is the candidate number from the original list.</span>
+    </div>
+  </div>
+  <div class="panel" id="panel" aria-live="polite"></div>
+</section>
+
+<section id="stone">
+  <div class="eyebrow">The Counting Stone</div>
+  <h2>What carving the journal costs</h2>
+  <p>The stone in the square is where the validator would post its commitments. This slate works the cost per world-hour for four ways of using it, from the researched prices. Every price is a dated vendor or aggregator figure and is editable; the two sliders marked "unmeasured" are the ones that gate the whole schedule and should be measured against the real engine before any date is set.</p>
+  <div class="calc">
+    <div class="controls" id="controls"></div>
+    <div>
+      <div class="results" id="results"></div>
+      <div class="callout" style="margin-top:1rem">
+        <p><b>Two measurements gate the schedule.</b> The zkVM cycle count of one tick (SP1's cycle tracker on <code>kit-sim</code>) decides whether proving the world is $2 or $24 an hour and whether one GPU keeps up. The compressed journal byte rate per active player decides whether session slices go to blobs, to alt-DA, or stay in object storage. Both are about a day against the existing engine.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>The beacon in the square</h3>
+  <p>Today's seed is <code>H(worldSecret, t, inputsRoot)</code>: unpredictable to players, unverifiable by anyone else, and the server could grind it by choosing when to include inputs. No EVM-verifiable beacon ticks at 600 ms. drand publishes every 3 s, so one round seeds five ticks, and the tick's inputs are sealed before the round is public. The price is a 3 to 6 s gap between an input and its authoritative roll, which the client hides with predicted outcomes for low-stakes rolls and a "pending" badge on drops and PvP hits.</p>
+  <div class="svgframe"><svg class="beacon" viewBox="0 0 1000 150" role="img" aria-label="Ticks every 600 milliseconds against drand rounds every 3 seconds; each round seeds the next five ticks"></svg></div>
+</section>
+
+<section id="order">
+  <div class="eyebrow">The order of works</div>
+  <h2>Commitments first, tokens second, economies third, gold last or never</h2>
+  <p>One principle sorts the list: anchoring is nearly free and makes every later stage verifiable, so it goes first. Tokens need the anchors to be trust-minimized rather than trust-the-server. Markets and land need tokens. The gold token needs a legal budget and evidence of in-world spend that nothing else on the road produces yet. Click a rung to open its stop.</p>
+  <div class="ladder" id="ladder"></div>
+  <div class="callout" style="margin-top:1.4rem">
+    <p><b>What this inverts.</b> The candidate list reads the chain as the place the game happens. The evidence says the chain is the place the game is witnessed. That removes the two stages that killed the most projects (a tradeable gold token and a dedicated chain), collapses three others (chat, exact location, zone custody) into one commitment the validator can emit today, and turns the ERC-6551 question from "is the player a wallet" into "the character has a purse from day one; which items leave the bank into it."</p>
+  </div>
+</section>
+
+<section id="charters">
+  <div class="eyebrow">Stones and charters</div>
+  <h2>What is carved, what is amended, and who holds the seal</h2>
+  <p>Every later stop must be reachable from stop 1 without redeploying anything a player holds. The village has two kinds of document for that. A <b>stone</b> is carved once and never changed; when the village needs a different one, it carves a new stone next to it and the Directory points at the new one. A <b>charter</b> is a UUPS proxy: its address is permanent, its text can be amended by the council after a posted notice. The rule for which is which is one sentence: <b>a contract gets a charter only when its address is something other contracts or players hold; everything else is a stone.</b> Three contracts pass that test. The character token passes it hardest: an ERC-6551 account address is derived from the token contract's address, so redeploying the character contract would move every character's account and everything in it.</p>
+  <div class="table-frame"><table>
+    <thead><tr><th>Contract</th><th>Stop</th><th>Kind</th><th>Why, and what the seal can change</th></tr></thead>
+    <tbody>
+      <tr><td><b>Character token</b> (ERC-721, ERC-2981, ERC-4906)</td><td>1</td><td><span class="badge reframe">Charter</span></td><td>Its address is an input to every token-bound account address, so it can never move. Transfers and royalties are there from day one. Amendments expected: ERC-7496 trait storage, a transfer-validator hook that locks a listed account, ERC-4907-style delegation. Renderer and signer key are pointers, changed without an amendment. OpenZeppelin 5.x upgradeable, ERC-7201 namespaced storage, <code>_disableInitializers</code> in the implementation constructor, <code>proxiableUUID</code> check on every upgrade.</td></tr>
+      <tr><td><b>Items</b> (ERC-721 uniques; ERC-1155 or ERC-6909 stacks)</td><td>4</td><td><span class="badge reframe">Charter</span></td><td>Held inside character accounts and listed on markets by address. Amendments expected: transfer-validator pointer, per-instance record schema, royalties, a second standard if ERC-6909 wins. New item kinds are data (new ids), not amendments.</td></tr>
+      <tr><td><b>Deeds</b> (ERC-721, ERC-4907 leases)</td><td>6</td><td><span class="badge reframe">Charter</span></td><td>Held by players, and a plot may get its own account for decorations, which binds the deed address the same way the character address is bound. Amendments expected: lease terms, manifest schema, zoning rules.</td></tr>
+      <tr><td><b>Token-bound accounts</b> (ERC-6551 registry, AccountProxy, AccountV3)</td><td>1</td><td><span class="badge later">Theirs</span></td><td>Not Runic's to amend. The registry is immutable at a Nick's-factory address. Each account is driven by the player's key: direct <code>execute</code>, ERC-4337 with a paymaster, or ERC-1271 orders. It is an ERC-1967 proxy its owner may upgrade only to implementations Tokenbound's Guardian marks trusted; <code>_authorizeUpgrade</code> checks the Guardian before the caller. Runic uses the canonical proxy so wallets and markets recognise the account, and keeps every game rule in the item charter's validator, never in the account.</td></tr>
+      <tr><td><b>Counting Stone</b> (anchor log)</td><td>0</td><td><span class="badge do">Stone</span></td><td>Append-only evidence. An upgradeable evidence log is not evidence. A new format is a new stone; each epoch record names which stone it was carved on.</td></tr>
+      <tr><td><b>Session roots</b> and <b>replay verifiers</b></td><td>3</td><td><span class="badge do">Stone</span></td><td>A verifier must be auditable as a fixed artifact. A new guest program is a new image id and a new stone. The RISC Zero router underneath is theirs, upgradeable by RISC Zero behind a timelock.</td></tr>
+      <tr><td><b>Renderer</b>, <b>appearance signer</b></td><td>2</td><td><span class="badge do">Stone</span></td><td>Swapped by writing one pointer on the character charter, followed by one <code>BatchMetadataUpdate</code>. Changes often, so it must never require an amendment.</td></tr>
+      <tr><td><b>Stall zone</b> (Seaport), <b>batch auction</b></td><td>5</td><td><span class="badge do">Stone</span></td><td>Seaport 1.6 is immutable; zones are versioned stones. The batch auction holds funds in flight, so a new version needs a drain window, which is a migration, not an upgrade.</td></tr>
+      <tr><td><b>Content registry</b></td><td>7</td><td><span class="badge do">Stone</span></td><td>Bonded optimistic listing; old and new registries can coexist while packs migrate.</td></tr>
+      <tr><td><b>Directory</b></td><td>0</td><td><span class="badge do">Stone, owned</span></td><td>A name-to-address table the server and clients resolve through, written only by the council. It is what makes stones replaceable, so it is not itself a proxy. Each epoch record snapshots it.</td></tr>
+      <tr><td><b>Attestations</b> (EAS)</td><td>2, 8</td><td><span class="badge later">Theirs</span></td><td>Base predeploy at <code>0x4200…0021</code>, upgraded by Optimism with the chain.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout" style="margin-top:1.4rem">
+    <p><b>Who signs.</b> The player's wallet drives the purse; Runic signs vouchers, never transactions. The Privy embedded wallet is the purse's owner, so it calls <code>execute</code> on the account with Privy's EIP-7702 sponsorship paying the gas; or the purse is the ERC-4337 sender, since Tokenbound's AccountV3 accepts the EntryPoint as an executor and validates the owner's signature, with the CDP paymaster paying; or the owner signs a Seaport order the purse validates through ERC-1271. Exports are minted by the player's wallet on a server-signed EIP-712 voucher, stall fills are submitted by the buyer against a server-signed presence voucher, and imports are player burns the server recreates from. None of it is in the tick. If Runic ever acts for a player it is through Privy session signers: approved in a Privy modal, policy-scoped, revocable, and still the player's key.</p>
+  </div>
+  <div class="callout" style="margin-top:1.4rem">
+    <p><b>The council and the notice.</b> All three charters and the Directory answer to one Safe multisig behind an OpenZeppelin TimelockController; 48 hours is the proposed notice, long enough to read a diff and short enough to fix a bug before the weekend. The timelock is the in-world notice board: a pending amendment is readable in the village before it takes effect. Each charter also carries the documented way to end its own amendability, an upgrade to a final implementation whose <code>_authorizeUpgrade</code> always reverts, for the day the council wants to turn a charter into a stone. ERC-6551 is still in Review; if the registry address or derivation ever changed, the character charter would be amended to point at the new registry and old accounts would stay where they are, which is the one migration the design cannot make free.</p>
+  </div>
+</section>
+
+<section id="quarry">
+  <div class="eyebrow">The quarry</div>
+  <h2>Where the stones come from: Base</h2>
+  <div class="grid2">
+    <div>
+      <p><b>Decided 2026-10-29.</b> Base, because everything each stop depends on is already there, and with the character account created at mint from stop 1 the canonical Tokenbound deployment is a day-one dependency. Privy's native EIP-7702 sponsorship keeps the embedded wallet's address and routes through a paymaster. The CDP paymaster is Base-only at gas plus 7% with up to $15K in credits. EAS is a predeploy. Tokenbound v3 sits at its canonical addresses. The RISC Zero verifier router is deployed. Seaport 1.6 is canonical. Chonks proved the account-per-body mint there at 80,000 in a day. Flashblocks give 200 ms pre-confirmations, measured at 300 to 500 ms from click. The median fee was <span class="num">$0.0016</span> in 2026 Q1.</p>
+      <div class="callout warn"><p><b>Never dig your own quarry.</b> Proof of Play paid about $60,000 a month per chain and shut both; the operators who closed say list prices understate the real cost by an order of magnitude. Chain id and contract addresses live only in config, as hygiene, not as a hedge.</p></div>
+    </div>
+    <div class="table-frame"><table>
+      <thead><tr><th>Dependency on Base</th><th>Used by</th></tr></thead>
+      <tbody>
+        <tr><td>Privy EIP-7702 sponsorship, CDP paymaster</td><td>Vault, Stall, Deeds</td></tr>
+        <tr><td>EAS and SchemaRegistry predeploys</td><td>Looking Slate, Waystones</td></tr>
+        <tr><td>ERC-6551 registry, Tokenbound v3 proxy and implementation</td><td>Gatehouse, Vault</td></tr>
+        <tr><td>RISC Zero verifier router</td><td>Dueling Ring</td></tr>
+        <tr><td>Seaport 1.6</td><td>Market Stall</td></tr>
+        <tr><td>Coinbase Verifications attestations (optional)</td><td>Gatehouse</td></tr>
+        <tr><td>Flashblocks 200 ms</td><td>Market Stall</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="ruins">
+  <div class="eyebrow">Ruins along the road</div>
+  <h2>What fell in 2025 and 2026, and what still stands</h2>
+  <p>Every stop above was checked against this record. The upper lane is the dedicated fully on-chain field closing; the lower lane is the shared infrastructure the road builds on, which kept shipping through the same months.</p>
+  <div class="svgframe"><svg class="tl" viewBox="0 0 1000 300" role="img" aria-label="Timeline from May 2025 to December 2026 of on-chain game shutdowns above the axis and surviving infrastructure launches below it"></svg></div>
+  <p class="muted" style="margin-top:0.8rem">Caladan counted more than 90% of web3 games dead after a $15B boom (April 2026). Every retention post-mortem says the same thing: verifiability and ownership did not keep players; the games that survived (Pixels, Loot Survivor, Gods Unchained) treat the chain as infrastructure.</p>
+</section>
+
+<section id="sources">
+  <div class="eyebrow">Sources</div>
+  <h2>Where the readings come from</h2>
+  <p>The full research report with every citation is <code>docs/reviews/onchain-stages-research.md</code>. The codebase grounding is <code>docs/ARCHITECTURE.md</code> (the ports and phase 5), <code>docs/DETERMINISM.md</code> (journal, seed, roots), <code>engine/kit-server/src/auth.rs</code> (Privy and <code>chain_address</code>), <code>engine/kit-session</code> (the replayed-session pattern) and the game's world rule. Key external sources, dated:</p>
+  <ul class="src">
+    <li><a href="https://eips.ethereum.org/EIPS/eip-6551">ERC-6551</a> (Review), <a href="https://ethereum-magicians.org/t/erc-6551-non-fungible-token-bound-accounts/13030?page=11">finalization on hold, Feb 2025</a>; <a href="https://docs.tokenbound.org/contracts/deployments">Tokenbound v3 deployments</a></li>
+    <li><a href="https://www.chonks.xyz/smart-contracts">Chonks contracts</a> and <a href="https://sourcify.dev/server/v2/contract/8453/0x07152bfde079b5319e5308c43fb1dbc9c76cb4f9?fields=sources,compilation">ChonksMain source</a> (Base, Dec 2024)</li>
+    <li><a href="https://eips.ethereum.org/EIPS/eip-5192">ERC-5192</a>, <a href="https://eips.ethereum.org/EIPS/eip-4906">ERC-4906</a>, <a href="https://eips.ethereum.org/EIPS/eip-7496">ERC-7496</a>, <a href="https://eips.ethereum.org/EIPS/eip-7401">ERC-7401</a>, <a href="https://eips.ethereum.org/EIPS/eip-4907">ERC-4907</a>, <a href="https://eips.ethereum.org/EIPS/eip-6909">ERC-6909</a>, <a href="https://eips.ethereum.org/EIPS/eip-7007">ERC-7007</a></li>
+    <li><a href="https://docs.privy.io/wallets/gas-and-asset-management/gas/overview">Privy gas sponsorship</a>; <a href="https://docs.cdp.coinbase.com/paymaster/introduction/welcome">CDP paymaster</a>; <a href="https://docs.pimlico.io/pricing">Pimlico pricing</a>; <a href="https://blog.ambire.com/erc-4337-gas-overhead-analysis/">Ambire 4337 overhead, Apr 2026</a></li>
+    <li><a href="https://docs.opensea.io/docs/dynamic-traits">OpenSea dynamic traits</a> (not on OS2, Aug 2026); <a href="https://1kx.capital/writing/exploring-the-design-space-for-dynamic-nfts">1kx on dynamic NFTs</a>; <a href="https://github.com/nounsDAO/nouns-tech/blob/main/descriptor-v2/README.md">Nouns descriptor v2</a></li>
+    <li><a href="https://boundlessfdn.org/blog/boundless-network-update">Boundless $0.04 per B cycles, Jan 2026</a>; <a href="https://blog.succinct.xyz/real-time-proving-16-gpus/">SP1 Hypercube real-time proving</a>; <a href="https://dev.risczero.com/api/blockchain-integration/contracts/verifier">RISC Zero verifier router</a>; <a href="https://forum.celo.org/t/op-succinct-sp1-hypercube-upgrade-live-on-celo-mainnet/13349">Celo OP Succinct Lite, May 2026</a></li>
+    <li><a href="https://docs.drand.love/developer/">drand quicknet and evmnet</a>; <a href="https://docs.chain.link/vrf/v2-5/billing">Chainlink VRF v2.5 billing</a>; <a href="https://eips.ethereum.org/EIPS/eip-4844">EIP-4844</a>; <a href="https://www.growthepie.com/answers/what-is-data-availability">growthepie DA prices, May 2026</a></li>
+    <li><a href="https://eips.ethereum.org/EIPS/eip-6551">ERC-6551 address derivation and counterfactual accounts</a>; <a href="https://raw.githubusercontent.com/tokenbound/contracts/main/src/AccountV3Upgradable.sol">AccountV3Upgradable _authorizeUpgrade</a>; <a href="https://raw.githubusercontent.com/tokenbound/contracts/main/src/AccountGuardian.sol">AccountGuardian</a>; <a href="https://docs.openzeppelin.com/contracts/5.x/api/proxy">OpenZeppelin 5.x proxies (UUPS recommended)</a>; <a href="https://docs.openzeppelin.com/upgrades-plugins/writing-upgradeable">writing upgradeable contracts, ERC-7201</a>; <a href="https://eips.ethereum.org/EIPS/eip-5192">ERC-5192</a> (Final); <a href="https://eips.ethereum.org/EIPS/eip-7496">ERC-7496</a> (Draft)</li>
+    <li><a href="https://docs.base.org/base-chain/flashblocks/overview">Base Flashblocks</a>; <a href="https://arxiv.org/html/2606.22206v1">L2 fee study (arXiv 2606.22206)</a></li>
+    <li><a href="https://raw.githubusercontent.com/ProjectOpenSea/SIPs/main/SIPS/sip-15.md">Seaport SIP-15</a>; <a href="https://oldschool.runescape.wiki/w/Grand_Exchange">OSRS Grand Exchange</a>; <a href="https://massivelyop.com/2026/09/15/old-school-runescape-takes-a-zero-tolerance-stance-on-crypto-fueled-market-manipulation/">Jagex zero tolerance, Sept 2026</a></li>
+    <li><a href="https://www.blockchaingamer.biz/?p=35334">Pixels moves coin off chain</a>; <a href="https://afkgaming.com/amp/story/blockchaingames/news/axie-infinitys-utility-currency-slp-is-down-an-astonishing-999-from-its-peak">SLP down 99.9%</a>; <a href="https://www.kucoin.com/news/flash/proof-of-play-shuts-down-pirate-nation-studio-open-sources-game-assets">Proof of Play closes, Aug 2026</a>; <a href="https://www.conduit.xyz/blog/conduit-proof-of-play">Conduit on Proof of Play's chains</a></li>
+    <li><a href="https://www.sheppard.com/insights/blogs/blockchain-game-developers-and-fincen-when-are-state-money-transmission-laws-applicable">FinCEN and game currency</a>; <a href="https://blockchaingamealliance.net/mica-gaming-in-web3/">MiCA for games</a>; <a href="https://cointelegraph.com/explained/secs-2025-guidance-what-tokens-are-and-arent-securities/">SEC April 2025</a></li>
+    <li><a href="https://lattice.xyz/winding-down">Lattice winding down</a>; <a href="https://dustproject.org/">DUST chain shutdown</a>; <a href="https://raw.githubusercontent.com/dustproject/dust/main/docs/pages/data-model.md">DUST data model</a>; <a href="https://mud.dev/guides/extending-a-world">MUD extending a world</a></li>
+    <li><a href="https://docs.decentraland.org/creator/development-guide/sdk7/publishing/">Decentraland publishing</a>; <a href="https://naavik.co/deep-dives/decentraland-ghost-town/">Naavik on Decentraland land</a>; <a href="https://docs.kleros.io/products/curate">Kleros Curate</a>; <a href="https://docs.farcaster.xyz/learn/what-is-farcaster/messages">Farcaster storage rent</a></li>
+    <li><a href="https://secureprivacy.ai/blog/blockchain-immutability-vs-gdpr-article-17-right-to-be-forgotten">EDPB April 2025 on blockchains and erasure</a>; <a href="https://www.coindesk.com/markets/2026/04/23/more-than-90-of-web3-games-failed-after-usd15-billion-boom-as-gamers-never-showed-up-caladan">Caladan, April 2026</a></li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+(function () {
+  // ---------- stop data ----------
+  const STOPS = [
+    { id: 'stone', order: 0, cand: 'new', name: 'The Counting Stone', verdict: 'do', verdictLabel: 'Build first',
+      x: 500, y: 315, glyph: 'stone',
+      reading: 'Every deed is carved here, and cannot be unmade.',
+      readingNote: 'The standing stone in the square. Villagers read the notches; nobody can add one out of order.',
+      what: 'Anchor commitments and swap the seed. The validator thread, which is already the only process that writes saves, posts <code>(epoch, startTick, endTick, prevRoot, newRoot, journalCommitment)</code> at every 100-tick checkpoint. The Seed port moves from <code>H(worldSecret, t, inputsRoot)</code> to <code>H(drand_sig(r(t)), t, inputsRoot)</code> so the seed is public and verifiable and nobody, server included, sees it before inputs are sealed. Chat-kind journal records are hashed before any slice is posted anywhere.',
+      runic: ['Journal port', 'Seed port', 'kit-server validate.rs', 'DETERMINISM.md §2'],
+      build: ['Commitment contract on Base', 'drand quicknet / evmnet', 'object storage + retrievability commitment', 'blobs or EigenDA only for dispute slices'],
+      numbers: [
+        ['Anchors per hour at 100-tick cadence', '60'],
+        ['Base median tx fee, 2026 Q1', '$0.0016'],
+        ['Commitment cost per world-hour', 'about $0.10'],
+        ['drand round interval; ticks per round', '3 s; 5'],
+        ['Input to authoritative roll', '3 to 6 s'],
+        ['Full journal upper bound', '50 KB/s = 180 MB/h, ~1,400 blobs/h, ~$30/h on blobs, $6 to $8 on Celestia/EigenDA (May 2026)'],
+      ],
+      precedents: [
+        'Paima: inputs posted to an EVM chain for ordering, nodes re-execute a packaged state machine, tick tied to 1 to 2 s blocks. Runic already has all of it and runs faster.',
+        'Argus World Engine: a 20 tick/s shard beside an async EVM base shard; structurally "Runic plus an asset chain", being rewritten from scratch.',
+        'drand evmnet on BN254 is verifiable with EVM precompiles; MegaETH ships a stateless Solidity verifier for quicknet.',
+      ],
+      gaps: [
+        'Measure the compressed journal byte rate per active player; 50 KB/s is likely 10 to 100x high.',
+        'Blob retention is about 18 days: fine for dispute windows of hours, not an archive. The archive stays in object storage with a commitment.',
+        'Chainlink VRF at ~210k gas plus a 20 to 24% premium per request is only sane per fight, never per tick.',
+      ],
+      depends: [],
+      verdictText: 'Do first. Tens of cents per world-hour regardless of player count, no change to the tick, and every later stop becomes verifiable instead of trust-the-server. The seed swap is the only engine change with real design weight, and DETERMINISM.md already promised it.' },
+
+    { id: 'gatehouse', order: 1, cand: '1', name: 'The Gatehouse', verdict: 'do', verdictLabel: 'Build',
+      x: 385, y: 245, glyph: 'gate',
+      reading: 'The warden sells you a name in the book and hands you an empty purse. The price is the only thing you see.',
+      readingNote: 'A character the player buys inside Privy and can sell, with an empty token-bound account from the same transaction.',
+      what: 'The character token with a naked token-bound account, decided 2026-10-29 and revised the same day from soulbound to tradable. The player pays inside Privy\'s own funding flow (card, Apple Pay or Google Pay through Stripe in the US and EU, Meld elsewhere, delivering USDC on Base), then the player\'s wallet signs the mint, paying in USDC with gas sponsored. The mint takes the price, mints the ERC-721 to the wallet, and calls the canonical ERC-6551 registry\'s <code>createAccount</code>, so every character has an account from the moment it exists, with nothing inside. The account address is pure arithmetic over <code>(registry, AccountProxy, salt, chainId, characterContract, tokenId)</code>, so it is known before the mint and never changes. No traits, no items, no renderer logic on day one. The Identity port lets an account hold zero or more characters, reads <code>ownerOf</code> at join with a cache, and ends a session when the character is sold. Where the price sits, decided 2026-10-29: at the first Privy sign-in, because Privy meters authenticated sessions (free to 499 MAU, $299 a month to 2,499, $499 to 9,999, then $0.05 per MAU; 50K signatures free, then $0.01). Visitors play anonymously with no Privy session; the purchase is sign-up, funding and mint in one flow, and guest progress binds then.',
+      runic: ['Identity port', 'kit-server auth.rs', 'accounts.chain_address', 'accounts.character_account (new column: the TBA address)'],
+      build: ['ERC-721 behind a UUPS charter (the one contract whose address must never change)', 'ERC-2981 royalties, transfers from day one', 'ERC-6551 registry createAccount in the mint tx, canonical Tokenbound v3 proxy', 'Privy funding (Stripe, Meld) to USDC', 'Privy 7702 sponsorship', 'EAS Coinbase Verifications, optional'],
+      numbers: [
+        ['Sponsored mint, 4337/7702 overhead included', '$0.005 to $0.05 per player (2026)'],
+        ['Tokenbound createAccount on top of the mint', '~80k gas (reference tests); measure on Base Sepolia'],
+        ['CDP paymaster surcharge; credits', 'gas + 7%; up to $15K'],
+        ['Pimlico per sponsored op', '$0.0105 or 10%'],
+        ['ERC-4337 overhead over an EOA transfer (Ambire, OP Stack, Apr 2026)', '~88k gas; 7702 avoids it'],
+        ['Coinbase KYC attestations on Base via EAS', '~634,000'],
+      ],
+      precedents: [
+        'Pirate Nation launched requiring a Founder\'s Pirate NFT to play, then added a free soulbound Gen1 pirate so new players could "jump straight into the game". The gate was the mistake it reversed.',
+        'Parallel, Pixels and Nifty Island are free to play with NFTs affecting rewards only; Sky Strife\'s Season Pass gated premium matches, not entry.',
+        'No sybil check is needed when the character has a price; <code>hasMinted</code> is dropped and an account may hold several characters.',
+        'Chonks (Base, Dec 2024) creates a Tokenbound v3 account per body in the mint transaction; 80,000 mints in a day on the canonical registry.',
+        'ERC-6551 accounts are counterfactual: the registry computes the address with CREATE2, so assets can be sent to it before <code>createAccount</code> runs. Deploying it at mint anyway costs about 80k sponsored gas and makes wallets and explorers show the account from day one.',
+      ],
+      gaps: [
+        'The word "before". Gating entry on a mint cuts the funnel; mint invisibly after onboarding instead.',
+        'Selling a character sells its purse and everything in it, so from the Guild Vault a listing must lock the purse (Tokenbound lock(), up to 365 days) or commit its contents as Chonks does.',
+        'The onramp\'s KYC and minimums sit where the funnel is thinnest. Stripe publishes no onramp fee; MoonPay charges partner-referred users up to 4.5% with a $3.99 minimum; Coinbase prices as a spread.',
+        'A guest path is new engine work: auth.rs requires a Privy token today, so the Identity port needs anonymous visitor accounts that bind to a Privy account at purchase.',
+        'Each account is an ERC-1967 proxy that its owner may upgrade only to implementations Tokenbound\'s Guardian trusts (<code>_authorizeUpgrade</code> checks the Guardian first, then the caller). The Guardian is Ownable2Step with no timelock. Runic inherits that trust and does not control it.',
+        'SIWE is only needed if players bypass Privy with an external wallet; then per-login nonces, domain binding and ERC-1271.',
+        'Base Verify Onchain is Sepolia-only; EAS attestations are the live sybil tool.',
+      ],
+      depends: ['stone'],
+      verdictText: 'Decided: a character the player buys inside Privy, owns, can sell, and drives with their own key, with an empty token-bound account from the same transaction. The account is naked on purpose; every later stop fills it or amends the charter behind it, and none of them redeploys it. The price is the one thing a player sees.' },
+
+    { id: 'slate', order: 2, cand: '2', name: 'The Looking Slate', verdict: 'do', verdictLabel: 'Build',
+      x: 320, y: 345, glyph: 'slate',
+      reading: 'Your likeness on the slate wears what you wear. It changes when you sleep, not when you blink.',
+      readingNote: 'The Grey Window of the tech-relic rule, used as a mirror: marketplaces see the equipped kit, a little late.',
+      what: 'Dynamic metadata. Nothing in the tick changes. The metadata endpoint reads the 14 equipment slots from the validator\'s latest validated snapshot and serves JSON with a pluggable image. The server signs an EIP-712 struct <code>(tokenId, slots[14], nonce, timestamp)</code> with a published key and stores <code>keccak256(appearance)</code> per token in a tiny updater contract, so anyone can check the served JSON against the commitment. <code>tokenURI</code> is wired to a swappable renderer from day one; a later renderer reads on-chain traits without changing a token id. The traits themselves (ERC-7496, one bytes32 per equipment slot) are added to the character charter by amendment when the standard and OpenSea are ready; the renderer swap is a pointer write, the trait storage is an upgrade.',
+      runic: ['Validator snapshot (sole writer of saves)', 'kit-items Equipment', 'metadata service (new)'],
+      build: ['ERC-4906 MetadataUpdate, debounced', 'EIP-712 signed appearance', 'EAS on Base (predeploy 0x4200…0021)', 'swappable IRenderer (Nouns, Chonks), a stone the charter points at', 'ERC-7496 traits later, as a charter amendment'],
+      numbers: [
+        ['MetadataUpdate transaction on Base', 'about $0.004 (median)'],
+        ['Appearance hash SSTORE', '~20k gas'],
+        ['OpenSea refresh after the event', 'undocumented; manual refresh can take hours'],
+        ['Fully on-chain pixel art (Nouns RLE in SSTORE2)', '~200 gas/byte, 24 KB chunks; descriptor v2 cut art deploy 79% to 13.8M gas'],
+      ],
+      precedents: [
+        'ERC-4906 is Final and OpenSea honors it; <code>BatchMetadataUpdate(0, max)</code> refreshes a collection once at a renderer swap.',
+        'ERC-7496 Dynamic Traits (one bytes32 key per slot) is Draft and OpenSea says it is not available on OS2 as of August 2026.',
+        'Chonks keeps equip state in <code>ChonksMain</code> (one slot per category) so rendering never enumerates the backpack; renderers are swappable and timelocked.',
+      ],
+      gaps: [
+        'Debounce: emit on logout, bank close or every N minutes. An OSRS player re-equips dozens of times a session and 1kx is right that event-per-change is not feasible for recurring changes.',
+        'The external audience is thinning: Magic Eden EVM, Reservoir and Nifty Gateway are gone. The slate is read by OpenSea and your own client.',
+        'No production game documents a merkle root of equipment state; the signed-struct pattern is an inference.',
+      ],
+      depends: ['gatehouse'],
+      verdictText: 'Worth doing right after the Gatehouse. It is the cheapest visible payoff and it costs the engine nothing. Do not promise real-time marketplace images.' },
+
+    { id: 'ring', order: 3, cand: '7', name: 'The Dueling Ring', verdict: 'reframe', verdictLabel: 'Build, reframed',
+      x: 415, y: 455, glyph: 'ring',
+      reading: 'Two fighters, a ring of witnesses, and a judge who only speaks when someone cries foul.',
+      readingNote: 'On-chain fights become verifiable sessions. Nothing in the netcode changes; the loot vests after a window.',
+      what: 'Verifiable sessions. <code>kit-session</code> already has the shape: a pure step function over one-byte inputs, played by the client, replayed by the server, which refuses a claimed score the replay does not reach. Promote it to fights. A fight starts at a known state root; all inputs are journaled; at the end the server posts <code>(startRoot, endRoot, journalHash, DA pointer, beacon rounds)</code>; loot and rating vest after a challenge window of minutes to hours; on dispute, a challenger or the server submits a zkVM proof of <code>replay(prevRoot, journalSlice, seeds) -> newRoot</code> to the verifier contract. This absorbs "exact location" (positions are in the area roots) and the commitment half of chat.',
+      runic: ['kit-session Minigame pattern', 'kit-sim root.rs area roots', 'Seed port (drand, prerequisite)', 'journal slice to DA'],
+      build: ['SP1 or RISC Zero guest', 'Groth16 wrapper + verifier router on Base', 'Boundless proof market', 'blobs for the dispute window'],
+      numbers: [
+        ['Groth16 verification', '210k to 300k gas, cents on Base'],
+        ['Proof market median (Boundless, Jan 2026)', '$0.04 per billion cycles'],
+        ['One fight of a few hundred ticks', 'cents to prove'],
+        ['Whole world, 6,000 ticks/h at 10M vs 100M cycles/tick', '$2.40 vs $24 per hour'],
+        ['SP1 Hypercube', '99.7% of Ethereum blocks under 12 s on 16 RTX 5090s'],
+        ['Commit-reveal duel', '2 tx and 2 blocks per round, 4 s+ on a 2 s L2, last-revealer griefing'],
+      ],
+      precedents: [
+        'Every shipped on-chain game slowed its clock to the chain: Sky Strife 15 s turns, Pirate Nation Combat v2 a turn-based card game, Loot Survivor one tx per action with VRF. None runs 600 ms combat on chain.',
+        'Celo moved its mainnet to "optimistic with zk on dispute" (OP Succinct Lite on SP1 Hypercube) in May 2026; Fluent launched on it in April 2026. The pattern is in production.',
+        'OP\'s original fault proofs took a six-person team; Cartesi\'s Dave dispute game is still alpha in 2026. Buy verification from a proof market and a deployed verifier, do not build a bisection game.',
+      ],
+      gaps: [
+        'Cycles per tick is the one number nobody can give you. Measure it with SP1\'s cycle tracker before scheduling anything that proves.',
+        'The guest must never hold the world secret, which is why the seed swap at the Counting Stone is a hard prerequisite.',
+        'State channels (ForceMove/Nitro) are the alternative only for consenting ranked 1v1 and need the fight step on Stylus or behind a zk verifier.',
+      ],
+      depends: ['stone'],
+      verdictText: 'Worth doing, reframed from "on-chain fights" to "verifiable sessions", and moved earlier than its place in the list because it is the same machinery as the Counting Stone and is what makes the Slate and the Vault trust-minimized. The client experience is today plus a pending badge on loot.' },
+
+    { id: 'vault', order: 4, cand: '3', name: 'The Guild Vault', verdict: 'do', verdictLabel: 'Build',
+      x: 565, y: 470, glyph: 'vault',
+      reading: 'What you carry is yours. What you leave at the bank can be struck into a deed and taken out of the village.',
+      readingNote: 'Items leave through an explicit export at the bank, into the purse the Gatehouse handed out. The player is not a wallet; the character has one.',
+      what: 'Exported items into the character\'s account. The live inventory stays server state: 28 slots, 14 equipment slots with charges, bank tabs, stacks and notes move every tick and a TBA cannot be that. The Assets port gets an export/import boundary at the bank: export burns the item in state and signs an EIP-712 voucher, and the player\'s wallet submits the mint into the character\'s token-bound account (the naked one from the Gatehouse, now no longer naked), gas sponsored; import is a player burn the server sees and recreates from; exported items are inert in-game. The server never submits a transaction. The server is the sole minter, mint and burn are nonce-bound and idempotent, and chain <code>ownerOf</code> is truth before every import. Unique items with charges go as ERC-721 (or 1155 id-per-instance); stackables as ERC-1155 or callback-free ERC-6909. ENG-84\'s deferred per-instance metadata becomes the on-chain item record.',
+      runic: ['Assets port', 'kit-items ItemState / Bank', 'ENG-84 (deferred per-instance metadata)', 'TradeManager escrow as the model'],
+      build: ['ERC-721 uniques and ERC-1155 or ERC-6909 stacks, each behind a UUPS charter', 'voucher-checked mint into the character account, submitted by the player', 'player burn for import', 'transfer-validator pointer for later rules', 'lock() during listing'],
+      numbers: [
+        ['ERC-721 transfer', '47k to 52k gas each'],
+        ['Moving 28 items between TBAs as ERC-721', '1.3M to 1.5M gas'],
+        ['Same as one ERC-1155 batch', 'about 0.5M gas'],
+        ['Tokenbound createAccount (reference tests)', '~80k gas'],
+        ['Tokenbound lock() maximum', '365 days'],
+      ],
+      precedents: [
+        'ERC-6551 has been in Review since 2023; its author said in Feb 2025 finalization waits on marketplace bait-and-switch (drain before the sale closes) and EOF compatibility.',
+        'Chonks (Base, Dec 2024): a Tokenbound backpack per body, traits transferable only to a backpack and never while equipped, the trait list committed into each listing, and a custom market because "leading marketplaces don\'t support the functionality we needed".',
+        'Lens shipped 6551 in v2 and dropped NFT-based identity in v3 (Nov 2024). Pirate Nation, the largest on-chain RPG, never used TBAs: ERC-721 pirates, ERC-1155 items.',
+        'Ronin\'s bridge losses were key management and an upgrade script, not matching logic. Dupe risk lives at exactly this boundary.',
+      ],
+      gaps: [
+        'A TBA has no on-chain enumeration of its contents; equip state has to live in the main contract as Chonks does.',
+        'Trustless exit needs the character NFT in the player\'s wallet or an escrow with unconditional withdraw, item transfer hooks that never depend on a live game contract, and equip state the holder can clear alone.',
+        'Tokenbound\'s Guardian is Ownable2Step with no timelock; <code>setPermissions</code> is an unscoped, non-expiring grant. Both are trust you inherit.',
+      ],
+      depends: ['gatehouse', 'ring'],
+      verdictText: 'Decided: exports land in the character\'s account, so a character and its exported gear are one thing that can be sold atomically once the charter unlocks transfers. Accept a Chonks-style custom market for that sale, because generic marketplaces neither show nor protect account contents. The research reservations about 6551 (Review status, Guardian trust, no enumeration) stand as risks to carry, not reasons to skip.' },
+
+    { id: 'stall', order: 5, cand: '4', name: 'The Market Stall', verdict: 'do', verdictLabel: 'Build',
+      x: 665, y: 390, glyph: 'stall',
+      reading: 'Stand at the counter to buy. The price board clears once a tick and the oldest offer sets the price.',
+      readingNote: 'An in-world stall for exported items, and a Grand Exchange modelled as a per-tick batch auction.',
+      what: 'The item market. Seaport 1.6 is the only general NFT settlement protocol still broadly alive on EVM. The seller\'s key signs a Seaport order from the character\'s account, validated through its ERC-1271; the buyer\'s wallet fills it, gas sponsored; a game-owned zone validates at fill a server-signed presence voucher for the buyer\'s character at the stall tile and that item traits (charges, degradation) match through SIP-15 trait pinning. Runic submits nothing. The Grand Exchange, not yet implemented beyond parity notes, is a per-tick batch auction with one uniform clearing price per item and older-offer-sets-price tiebreak: OSRS semantics without intra-tick front-running, and one settlement per item per tick. Player-signed offers rest in game state; only clearing touches the chain, and any keeper may submit it.',
+      runic: ['TradeManager (escrow inside the tick, one-call swap, journaled)', 'shop stock as world state', 'GE parity notes'],
+      build: ['Seaport 1.6', 'SIP-15 trait pinning', 'game-owned zone keyed to the stall tile', 'per-tick uniform-price batch'],
+      numbers: [
+        ['OSRS GE tax (since 2025-05-29)', '2%, capped at 5M gp; 8 slots; 4-hour buy limits'],
+        ['OpenSea OS2 fee (reported)', '0.5%'],
+        ['Wash trading on reward-paying venues vs OpenSea', '85 to 95% vs ~2.35%'],
+        ['Reservoir NFT API shut', '2025-10-15'],
+        ['Magic Eden EVM markets closed', '2026-03-09'],
+      ],
+      precedents: [
+        'ERC-721C transfer gating is honored only by OpenSea and Limit Break venues; Blur never did.',
+        'Continuous on-chain order books (Kuru, Clober, GTE) exist only on Monad and MegaETH and publish no fee or gas numbers.',
+        'Gnosis/CoW batch auctions are the documented answer to intra-batch MEV.',
+      ],
+      gaps: [
+        'The consideration side. If gold stays server state, fills are item-for-item or item-for-ETH/USDC, and the latter imports real-money pricing, which Jagex banned outright in Sept 2026 because outside money steers the economy.',
+        'Do not pay rewards on volume, or wash trading arrives.',
+        'An in-world tax above a few percent pushes trade off-world unless items are transfer-gated to in-world venues.',
+      ],
+      depends: ['vault'],
+      verdictText: 'Worth doing, scoped to exported items, with the only on-chain leg being the item transfer. The "market that exists in-world" is the zone, the stall tile and the buyer\'s own fill. Never build a Seaport venue for gold.' },
+
+    { id: 'deeds', order: 6, cand: '10', name: 'The Deed Office', verdict: 'do', verdictLabel: 'Build',
+      x: 690, y: 265, glyph: 'deed',
+      reading: 'The deed is carved. The furniture is a signed letter the warden reads at dawn.',
+      readingNote: 'Buy a plot, decorate it. The deed is on chain; the contents are a signed content-pack delta loaded at the next epoch.',
+      what: 'Location deeds. A location is an ERC-721 deed whose owner, or an ERC-4907 <code>user</code> with expiry for leasing, signs a content-pack delta for that location. The server verifies the signature against <code>ownerOf</code>/<code>userOf</code>, anchors the delta hash, and loads it at the next epoch through the existing <code>operator upgrade</code> path, which already hot-swaps a pack at a tick boundary and records which pack ran. Decorations are content state; never gas per decoration.',
+      runic: ['pack epochs (operator upgrade)', 'Studio room and object editing', 'build-pack determinism checks', 'QuickJS fuel budget'],
+      build: ['ERC-721 plots', 'ERC-4907 leases (or Decentraland-style rent escrow)', 'signed manifest, hash anchored', 'DUST force-field pattern for zone rules'],
+      numbers: [
+        ['Decentraland scene deploy', 'free signature, 15 MB per parcel'],
+        ['Decentraland LAND from peak; marketplace volume', '-75%; -96% (by 2022)'],
+        ['Decentraland Q4 2025 LAND sales; monthly web uniques claimed', '$4.2M; ~847,000'],
+        ['Sandbox staff cut Aug 2025; SAND from peak', '~50%; -96.6%'],
+        ['One decoration write on OP Stack if you insisted', '$0.001 to $0.005'],
+      ],
+      precedents: [
+        'Every surviving land platform keeps the deed on chain and the contents off chain (Decentraland content servers, Sandbox game servers, Otherside via Improbable).',
+        'Decentraland\'s post-mortem blames free teleportation (no location value) and speculation; it is the only one with rising usage in 2026, precisely because decorating never cost gas.',
+        'DUST force fields: an enclosing area\'s program must accept any program attached inside it, enforcement weakens when the owner stops paying energy, hostile programs are sandboxed at 1M gas.',
+      ],
+      gaps: [
+        'ERC-4907 lets the owner revoke the user at will, which is why Decentraland escrows rent with owner, operator and tenant roles.',
+        'Price plots cheaply and give locations a reason to matter in-world (no free teleport everywhere), or you get the Decentraland curve.',
+        'Otherside\'s land economy was still pre-deployment as of Sept 2026; there is no precedent for an in-world resource economy on deeds.',
+      ],
+      depends: ['gatehouse', 'stone'],
+      verdictText: 'Worth doing in the cheap form: deed on chain, signed manifest off chain, hash anchored, decorations as content state. Never as per-decoration gas.' },
+
+    { id: 'scriptorium', order: 7, cand: '11', name: 'The Scriptorium', verdict: 'do', verdictLabel: 'Build',
+      x: 590, y: 160, glyph: 'book',
+      reading: 'Anyone may write a page. A page enters the book after a season on the notice board with a coin on it that anyone may challenge.',
+      readingNote: 'Creatable items, NPCs and mobs, possibly from an AI pipeline, as a bonded optimistic registry of pack hashes.',
+      what: 'The content registry. A user-created item, NPC or mob is a pack delta. The chain holds a registry with MUD\'s shape: anyone may claim a namespace, only the namespace owner registers content there, root stays owner-only. The listing gate is Kleros Curate\'s bonded optimistic pattern: submitter stakes, anyone challenges with a deposit during a window, unchallenged entries are accepted, disputes go to arbitration and the loser pays. ERC-7007 gives provenance for AI-generated content (<code>prompt</code>, <code>aigc_data</code>, <code>proof_type</code>). The pipeline: generator emits TypeScript components, deterministic compile, automated checks (schema, stat-budget envelope, determinism replay in the Rust engine, moderation of names and art), bonded listing, epoch upgrade.',
+      runic: ['content pack (versioned, hashed)', 'build-pack module-state rejection', 'QuickJS sandbox fuel and memory caps', 'pack epochs'],
+      build: ['namespace registry (MUD shape)', 'Kleros Curate bonded listing', 'ERC-7007 provenance', 'Story Protocol PIL if items remix other IP'],
+      numbers: [
+        ['Roblox creator payout 2025', '>$1.5B through a 30% marketplace take'],
+        ['Parallel Colony Fabricator (global launch 2026-09-03)', 'cosmetics only; functional items through normal crafting'],
+        ['Loot derivatives in the first weeks', '80, then attention collapsed for later ones'],
+        ['DUST hostile-program sandbox', '1,000,000 gas cap'],
+      ],
+      precedents: [
+        'MUD\'s <code>registerNamespace</code> has no caller check; Sky Strife plugins and DUST programs were built by third parties on it.',
+        'Parallel\'s Fabricator is the only shipped AI-item pipeline found; it turns typed descriptions into cosmetic weapons and helmets.',
+        'Story Protocol (mainnet Feb 2025) carries minting fees and revenue shares in license terms; its fee defaults could not be verified.',
+      ],
+      gaps: [
+        'The chain contributes provenance and a spam bond; the engine contributes safety; neither contributes balance, which is the actual risk. Functional items and mobs stay behind a stat-budget envelope.',
+        'Moderation of generated names and art is a human-plus-automated pipeline, as Roblox runs it, not a contract.',
+        'Kleros deposit sizes and Story fees were not retrievable.',
+      ],
+      depends: ['deeds'],
+      verdictText: 'Worth doing, cosmetics and decorations first, functional content behind a balance envelope. Runic\'s pack model already does most of the work; the chain adds a bond and a provenance record.' },
+
+    { id: 'waystones', order: 8, cand: '6', name: 'The Waystones', verdict: 'reframe', verdictLabel: 'Only if someone reads them',
+      x: 430, y: 125, glyph: 'waystone',
+      reading: 'The forest does not hold you. The stone at its edge remembers that you passed.',
+      readingNote: 'General location as presence commitments or attestations, never as custody of the character token.',
+      what: 'Zone presence. The custody version is expressible: ERC-7401 lets a location token hold the character as an accepted child, or the character moves into the forest\'s TBA. But then the forest owner is the character\'s root owner with full signer rights, every zone change is a transfer with gas and latency, the zone contract is a honeypot holding every present player, and the player\'s zone is public. Runic already produces a world area root and a players area root every tick, so "player X is in zone Y at tick T" is a Merkle proof against a committed root, or an EAS attestation the server signs when a player crosses a zone boundary, at zero custody risk.',
+      runic: ['kit-sim root.rs world and players areas', 'zones.rs', 'Counting Stone commitments'],
+      build: ['Merkle proof against the posted root', 'EAS attestation on zone change', 'never ERC-6551 nesting or ERC-7401 custody'],
+      numbers: [
+        ['ERC-7401 pending-children cap', '128'],
+        ['ERC-6551 cycle guard in spec', 'depth 1 only; reference _rootTokenOwner has no depth cap'],
+        ['Shipped projects representing location as custody', '0'],
+      ],
+      precedents: [
+        'Chonks\' flat rule that a body can never enter any TBA is the conservative answer.',
+        'A Feb 2026 Magicians thread proposes a "Sealed" extension and a 5 to 10 hop recursion cap because deep ownership chains are a griefing vector.',
+      ],
+      gaps: [
+        'The idea names a mechanism without a consumer. Build it when a zone-level contract wants to react to presence (a guild hall that collects rent, a dungeon that mints a completion badge).',
+      ],
+      depends: ['stone'],
+      verdictText: 'Not worth doing as custody. Replace with zone-presence commitments or attestations once the Counting Stone exists, and only when something wants to read them.' },
+
+    { id: 'forge', order: 9, cand: '5', name: 'The Minting Forge', verdict: 'later', verdictLabel: 'Last or never',
+      x: 255, y: 185, glyph: 'anvil',
+      reading: 'Where the guild strikes its coins. The forge is cold, and the villagers prefer it that way.',
+      readingNote: 'Gold as a tradeable token with a DEX. Every named design that did this ended the same way.',
+      what: 'The gold token. If a token must exist, the surviving pattern is dual currency: coins from drops and shops stay server state and non-transferable; a separate on-chain token is minted only through a game-controlled exit with account-age and level gates, burned on re-entry, KYC at the exit, marketed as utility only, with liquidity in a Uniswap v4 pool whose hook routes a GE-style tax to a sink and enforces per-character cooldowns.',
+      runic: ['coins stay kit-items state', 'exit gate at the bank (new)', 'KYC at the exit'],
+      build: ['dual currency', 'Uniswap v4 hook with tax and cooldowns', 'legal budget'],
+      numbers: [
+        ['Axie SLP: minted vs burned; from peak', '~4x faster; -99.9%'],
+        ['Pixels BERRY daily inflation; replaced by off-chain coin', '~2%; Feb 2024, emissions cut ~84%'],
+        ['Pirate Nation PIRATE from peak; studio closed', '-99.7%; 2026-08-04'],
+        ['MiCA fully applicable', '2024-12-30'],
+        ['Jagex zero tolerance on crypto bets on item prices', '2026-09-14'],
+      ],
+      precedents: [
+        'Pixels\' CEO defined sustainability as "users spend more PIXEL in-game per month than the game distributes".',
+        'Pirate Nation gated new players on non-tradeable MARK until a "tradable level" before conversion to PGLD, and still shut.',
+        'FinCEN 2019: a publisher in player-to-player exchange of convertible virtual currency is "likely also subject to the Bank Secrecy Act"; SEC April 2025: utility tokens are securities when buyers expect appreciation; games now KYC claims and geo-block the US.',
+      ],
+      gaps: [
+        'The idea treats gold as one thing. OSRS gold\'s design value is that it is non-convertible; the moment it trades against ETH every bot farm has a cash-out and every drop table is a loot box with monetary value, the gambling trigger.',
+      ],
+      depends: ['stall'],
+      verdictText: 'Not worth doing as described, and not early in any form. The forge can be a ledger stone that records, not a token that trades. Revisit only after the Stall and the Deed Office show real in-world spend, with a legal budget attached.' },
+
+    { id: 'perch', order: null, cand: '8', name: 'The Crow Perch', verdict: 'drop', verdictLabel: 'Left unbuilt', dropped: true,
+      x: 215, y: 480, glyph: 'perch',
+      reading: 'The crows carry letters. Nobody carves a letter into stone, because stone cannot forget.',
+      readingNote: 'On-chain chat. The journal already commits every line; the text itself must stay off chain.',
+      what: 'Chat text on chain. The journal already contains every public line, friends-chat message, private message and <code>::</code> command as a journaled intent, so chat is committed the moment the Counting Stone exists. The question is only whether text should be posted, and no game found does it. XMTP, Farcaster, Push and Waku all store messages off chain and anchor identity or payment on chain.',
+      runic: ['social.rs (chat is already journaled)', 'journal slices: hash chat-kind records before posting'],
+      build: ['hash on chain, text off chain', 'XMTP as a product decision, not a stage'],
+      numbers: [
+        ['Farcaster storage rent', '$7 per unit per year for 5,000 casts, oldest pruned'],
+        ['OnChat on Base per message', '0.00001 to 0.00003 ETH, undeletable'],
+        ['Games with on-chain chat text found', '0'],
+      ],
+      precedents: [
+        'CNIL: erasure is technically impossible once data is on chain. EDPB April 2025: avoid on-chain personal data; hash on chain plus a mutable off-chain store is the endorsed pattern.',
+        'Illegal content is worse than GDPR: a node network replicates it forever.',
+      ],
+      gaps: [
+        'The gap runs the other way: when journal slices go to DA for a Dueling Ring dispute, chat-kind records must be replaced by their hashes or encrypted with a key the operator can destroy, so a challenger still verifies the inputs root while the text stays deletable.',
+      ],
+      depends: [],
+      verdictText: 'Do not ship. The commitment half is free at the Counting Stone; the text half is a liability nobody has taken on.' },
+
+    { id: 'surveyor', order: null, cand: '9', name: "The Surveyor's Table", verdict: 'drop', verdictLabel: 'Left unbuilt', dropped: true,
+      x: 810, y: 505, glyph: 'tripod',
+      reading: 'Every footstep already lies under the Counting Stone. The surveyor has nothing to add.',
+      readingNote: 'Exact tile location on chain, per move. Already achieved by the state root; per-move writes should never ship.',
+      what: 'Exact location. Every tile position is committed in the world area root every tick; a position proof is a Merkle proof against a posted root. DUST, the maximal version (int32 x,y,z in MUD tables, terrain in per-chunk bytecode, even movement a transaction), is the project whose chain shuts down on 2026-12-31. Dark Forest\'s hashed coordinates with zk reveals are the only privacy-preserving design, and its 2026 Aztec RFP admits the original never reached mainnet because of proof verification cost.',
+      runic: ['kit-sim world area root', 'kit-world movement (unchanged)'],
+      build: ['Merkle proof against the posted root', 'nothing per move'],
+      numbers: [
+        ['One position write on OP Stack, cheap period', '$0.001 to $0.003'],
+        ['Writes per second at 2,047 players moving on a 600 ms tick', 'thousands'],
+        ['DUST Chain shutdown', '2026-12-31'],
+      ],
+      precedents: [
+        'DUST stored EntityPosition in MUD tables on Redstone; Redstone shut 2026-05-15.',
+        'Dark Forest: MiMC commitments and Groth16 Init/Move/Reveal circuits; community rounds only, and a 2026 Aztec port RFP.',
+      ],
+      gaps: [],
+      depends: ['stone'],
+      verdictText: 'Already achieved by the Counting Stone. Per-move writes should never ship.' },
+  ];
+
+  const VERDICT_COLOR = { do: 'var(--moss)', reframe: 'var(--sky)', later: 'var(--brass)', drop: 'var(--ember)' };
+
+  // ---------- glyphs (centered at 0,0, about 24px) ----------
+  const GLYPHS = {
+    stone: '<rect x="-7" y="-13" width="14" height="24" rx="4"/><path d="M-3 -6h6M-3 -1h6M-3 4h6"/>',
+    gate: '<path d="M-11 11V-4M11 11V-4M-11 -4a11 11 0 0 1 22 0"/><path d="M-5 11V2M5 11V2"/>',
+    slate: '<rect x="-11" y="-9" width="22" height="18" rx="2"/><path d="M-6 -3h12M-6 2h8"/>',
+    ring: '<circle r="11"/><circle r="5"/>',
+    vault: '<rect x="-11" y="-10" width="22" height="20" rx="2"/><circle cy="-1" r="3.5"/><path d="M0 2.5v5"/>',
+    stall: '<path d="M-12 -2 L0 -11 L12 -2Z"/><path d="M-9 -2v12M9 -2v12M-9 4h18"/>',
+    deed: '<path d="M-8 -11h12l5 5v17h-17z"/><path d="M4 -11v5h5M-4 0h8M-4 5h8"/>',
+    book: '<path d="M-11 -9h9a3 3 0 0 1 3 3v15a3 3 0 0 0-3-3h-9zM11 -9h-9a3 3 0 0 0-3 3v15a3 3 0 0 1 3-3h9z"/>',
+    waystone: '<path d="M-7 11V-5L0 -13L7 -5V11Z"/><path d="M0 -3v8"/>',
+    anvil: '<path d="M-12 -6h18l5 -3v6h-7l-2 5h-6l-2 -5h-6z"/><path d="M-6 2h12v4l3 4h-18l3-4z"/>',
+    perch: '<path d="M0 12V-4M-10 -4h20"/><path d="M-9 -4a4 4 0 0 1 8 0M1 -4a4 4 0 0 1 8 0"/><path d="M5 -9l3-3"/>',
+    tripod: '<path d="M0 -10l-10 20M0 -10l10 20M0 -10v8"/><rect x="-6" y="-14" width="12" height="5" rx="1"/>',
+  };
+
+  // ---------- map ----------
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const map = document.getElementById('map');
+  function el(name, attrs, html) {
+    const n = document.createElementNS(svgNS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (html) n.innerHTML = html;
+    return n;
+  }
+  function catmull(points) {
+    let d = 'M' + points[0].x + ' ' + points[0].y;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[Math.max(i - 1, 0)], p1 = points[i], p2 = points[i + 1], p3 = points[Math.min(i + 2, points.length - 1)];
+      const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2.x + ' ' + p2.y;
+    }
+    return d;
+  }
+  function drawMap() {
+    // scenery
+    map.appendChild(el('path', { class: 'water', d: 'M880 0 C 930 120, 850 260, 920 380 S 960 560, 900 600 L 1000 600 L 1000 0 Z' }));
+    const trees = [[60, 60], [110, 40], [160, 70], [80, 120], [900, 130], [940, 220], [60, 400], [100, 450], [60, 520], [150, 560], [700, 560], [760, 580], [880, 470], [330, 40], [250, 290], [560, 560]];
+    trees.forEach(([x, y]) => map.appendChild(el('circle', { class: 'scenery', cx: x, cy: y, r: 13 })));
+    map.appendChild(el('text', { class: 'maplabel', x: 60, y: 170 }, 'the forest'));
+    map.appendChild(el('text', { class: 'maplabel', x: 905, y: 320 }, 'river'));
+    map.appendChild(el('text', { class: 'maplabel', x: 500, y: 278, 'text-anchor': 'middle' }, 'the square'));
+    // road through ordered stops
+    const ordered = STOPS.filter(s => s.order !== null).sort((a, b) => a.order - b.order);
+    const d = catmull(ordered.map(s => ({ x: s.x, y: s.y })));
+    map.appendChild(el('path', { class: 'road', d }));
+    map.appendChild(el('path', { class: 'road-mid', d }));
+    // spurs to dropped sites
+    STOPS.filter(s => s.dropped).forEach(s => {
+      const near = ordered.reduce((best, o) => (Math.hypot(o.x - s.x, o.y - s.y) < Math.hypot(best.x - s.x, best.y - s.y) ? o : best), ordered[0]);
+      map.appendChild(el('path', { class: 'spur', d: 'M' + near.x + ' ' + near.y + ' L' + s.x + ' ' + s.y }));
+    });
+    // stops
+    STOPS.forEach(s => {
+      const g = el('g', { class: 'stop' + (s.dropped ? ' dropped' : ''), transform: 'translate(' + s.x + ' ' + s.y + ')', tabindex: '0', role: 'button', 'aria-label': s.name + ', ' + s.verdictLabel, 'data-id': s.id });
+      g.appendChild(el('circle', { class: 'halo', r: 30, stroke: VERDICT_COLOR[s.verdict], opacity: 0 }));
+      g.appendChild(el('circle', { class: 'ring', r: 23, stroke: VERDICT_COLOR[s.verdict] }));
+      g.appendChild(el('g', { class: 'glyph' }, GLYPHS[s.glyph]));
+      const labelY = s.y > 300 ? 44 : -32;
+      g.appendChild(el('text', { class: 'name', x: 0, y: labelY, 'text-anchor': 'middle' }, s.name));
+      const tag = el('g', { transform: 'translate(20 -20)' });
+      tag.appendChild(el('circle', { r: 10, fill: s.dropped ? 'var(--ember)' : 'var(--brass)' }));
+      tag.appendChild(el('text', { class: 'order', x: 0, y: 4, 'text-anchor': 'middle', style: 'fill:' + (s.dropped ? 'var(--bg)' : 'var(--brass-ink)') }, s.dropped ? '×' : String(s.order)));
+      g.appendChild(tag);
+      g.addEventListener('click', () => select(s.id, true));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s.id, true); } });
+      map.appendChild(g);
+    });
+  }
+
+  // ---------- panel ----------
+  const panel = document.getElementById('panel');
+  function esc(s) { return s; }
+  function render(s) {
+    const ordered = STOPS.filter(x => x.order !== null).sort((a, b) => a.order - b.order);
+    const idx = ordered.findIndex(x => x.id === s.id);
+    const prev = idx > 0 ? ordered[idx - 1] : null;
+    const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+    const deps = s.depends.map(id => STOPS.find(x => x.id === id)).filter(Boolean);
+    panel.innerHTML =
+      '<div class="head"><h3>' + s.name + '</h3>' +
+      '<span class="badge ' + s.verdict + '">' + s.verdictLabel + '</span>' +
+      '<span class="cand">' + (s.order === null ? 'not on the road' : 'build order ' + s.order) + ' · candidate stage ' + s.cand + '</span></div>' +
+      '<div>' +
+        '<div class="reading">“' + s.reading + '”<small>' + s.readingNote + '</small></div>' +
+        '<h4>What it actually is</h4><p>' + s.what + '</p>' +
+        '<h4>What changes in Runic</h4><div class="chips">' + s.runic.map(c => '<span class="chip port">' + c + '</span>').join('') + '</div>' +
+        '<h4>Build with</h4><div class="chips">' + s.build.map(c => '<span class="chip">' + c + '</span>').join('') + '</div>' +
+        '<h4>Precedents</h4><ul>' + s.precedents.map(p => '<li>' + p + '</li>').join('') + '</ul>' +
+      '</div>' +
+      '<div>' +
+        '<h4 style="margin-top:0.2rem">Numbers</h4><div class="table-frame"><table><tbody>' +
+          s.numbers.map(([k, v]) => '<tr><td>' + k + '</td><td class="num">' + v + '</td></tr>').join('') +
+        '</tbody></table></div>' +
+        (s.gaps.length ? '<h4>Gaps and how to close them</h4><ul>' + s.gaps.map(g => '<li>' + g + '</li>').join('') + '</ul>' : '') +
+        '<h4>Depends on</h4><div class="chips">' + (deps.length ? deps.map(d => '<span class="chip dep" data-id="' + d.id + '" tabindex="0" role="button">' + d.name + '</span>').join('') : '<span class="chip">nothing</span>') + '</div>' +
+        '<div class="verdict-box ' + s.verdict + '"><span class="badge ' + s.verdict + '">Verdict</span><p>' + s.verdictText + '</p></div>' +
+        '<div class="stopnav">' +
+          (prev ? '<button class="btn" data-id="' + prev.id + '">← ' + prev.order + ' ' + prev.name + '</button>' : '') +
+          (next ? '<button class="btn primary" data-id="' + next.id + '">' + next.order + ' ' + next.name + ' →</button>' : '') +
+        '</div>' +
+      '</div>';
+    panel.querySelectorAll('[data-id]').forEach(b => {
+      b.addEventListener('click', () => select(b.dataset.id, true));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(b.dataset.id, true); } });
+    });
+  }
+  let current = null;
+  function select(id, scroll) {
+    const s = STOPS.find(x => x.id === id);
+    if (!s) return;
+    current = id;
+    map.querySelectorAll('.stop').forEach(g => g.classList.toggle('active', g.dataset.id === id));
+    render(s);
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    if (scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---------- ladder ----------
+  function drawLadder() {
+    const host = document.getElementById('ladder');
+    const ordered = STOPS.filter(x => x.order !== null).sort((a, b) => a.order - b.order).concat(STOPS.filter(x => x.dropped));
+    host.innerHTML = ordered.map(s => {
+      const deps = s.depends.map(id => STOPS.find(x => x.id === id)).filter(Boolean).map(d => d.name).join(', ');
+      return '<div class="rung' + (s.dropped ? ' drop' : '') + '" data-id="' + s.id + '" tabindex="0" role="button">' +
+        '<div class="o">' + (s.dropped ? '×' : s.order) + '</div>' +
+        '<div><div class="t">' + s.name + ' <span class="muted" style="font-weight:400">· candidate ' + s.cand + '</span></div>' +
+        '<div class="d">' + (deps ? 'after ' + deps : 'no prerequisite') + '<span class="badge ' + s.verdict + '">' + s.verdictLabel + '</span></div></div></div>';
+    }).join('');
+    host.querySelectorAll('.rung').forEach(r => {
+      r.addEventListener('click', () => select(r.dataset.id, true));
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(r.dataset.id, true); } });
+    });
+  }
+
+  // ---------- day zero ----------
+  function drawDayZero() {
+    const rung = (s, shut) => '<div class="rung' + (shut ? ' shut' : '') + '" data-id="' + s.id + '" tabindex="0" role="button">' +
+      '<div class="o">' + s.order + '</div><div><div class="t">' + s.name + '</div><div class="d">' + (shut ? 'opens at stop ' + s.order : 'opens on day zero') + '</div></div></div>';
+    const ordered = STOPS.filter(x => x.order !== null && !x.dropped).sort((a, b) => a.order - b.order);
+    document.getElementById('dz-open').innerHTML = ordered.filter(s => s.order <= 1).map(s => rung(s, false)).join('');
+    document.getElementById('dz-shut').innerHTML = ordered.filter(s => s.order > 1).map(s => rung(s, true)).join('');
+    document.querySelectorAll('#dayzero .rung').forEach(r => {
+      r.addEventListener('click', () => select(r.dataset.id, true));
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(r.dataset.id, true); } });
+    });
+  }
+
+  // ---------- calculator ----------
+  const CTL = [
+    { id: 'players', label: 'Active players', min: 10, max: 2047, step: 1, val: 200, fmt: v => v, note: 'The engine caps at 2,047; a 200-player tick measured 26 ms of the 600 ms budget.' },
+    { id: 'bytes', label: 'Journal bytes per player per tick', min: 2, max: 200, step: 1, val: 16, fmt: v => v + ' B', note: 'Unmeasured. 50 KB/s across 2,047 players is about 15 B; compressed deltas are likely 10 to 100x smaller.', warn: true },
+    { id: 'cadence', label: 'Ticks per anchor', min: 10, max: 1000, step: 10, val: 100, fmt: v => v + ' (' + (v * 0.6).toFixed(0) + ' s)', note: 'The validator writes a checkpoint every 100 ticks today.' },
+    { id: 'cycles', label: 'zkVM cycles per tick (millions)', min: 1, max: 200, step: 1, val: 10, fmt: v => v + ' M', note: 'Unmeasured. Run SP1\'s cycle tracker on one tick of kit-sim before trusting this.', warn: true },
+    { id: 'price', label: 'Proving price, $ per billion cycles', min: 0.01, max: 0.5, step: 0.01, val: 0.04, fmt: v => '$' + v.toFixed(2), note: 'Boundless median, January 2026.' },
+    { id: 'tx', label: 'Commitment transaction, $', min: 0.0005, max: 0.05, step: 0.0005, val: 0.0016, fmt: v => '$' + v.toFixed(4), note: 'Base median fee 2026 Q1 ($0.0016).' },
+    { id: 'verify', label: 'Proof verification transaction, $', min: 0.005, max: 0.5, step: 0.005, val: 0.02, fmt: v => '$' + v.toFixed(3), note: 'Groth16 at 210k to 300k gas; cents on Base, more if L1 data is dear.' },
+    { id: 'da', label: 'Data availability, $ per MB', min: 0.01, max: 0.5, step: 0.005, val: 0.169, fmt: v => '$' + v.toFixed(3), note: 'Ethereum blobs $0.169, EigenDA $0.046, Celestia $0.035 (30-day averages, May 2026).' },
+    { id: 'disputes', label: 'Disputed sessions per day', min: 0, max: 50, step: 1, val: 2, fmt: v => v, note: 'Each dispute proves one session slice.' },
+    { id: 'session', label: 'Ticks per disputed session', min: 50, max: 3000, step: 50, val: 300, fmt: v => v, note: 'A fight of a few minutes.' },
+  ];
+  const state = {};
+  function buildControls() {
+    const host = document.getElementById('controls');
+    host.innerHTML = CTL.map(c => '<div class="ctl"><label for="c-' + c.id + '">' + c.label + (c.warn ? ' <span class="badge later" style="font-size:0.62rem">unmeasured</span>' : '') + '</label><output id="o-' + c.id + '"></output>' +
+      '<input type="range" id="c-' + c.id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.val + '"><small>' + c.note + '</small></div>').join('');
+    CTL.forEach(c => {
+      state[c.id] = c.val;
+      const inp = document.getElementById('c-' + c.id);
+      inp.addEventListener('input', () => { state[c.id] = parseFloat(inp.value); compute(); });
+    });
+  }
+  function money(v) {
+    if (v >= 100) return '$' + Math.round(v).toLocaleString();
+    if (v >= 1) return '$' + v.toFixed(2);
+    if (v >= 0.01) return '$' + v.toFixed(3);
+    return (v * 100).toFixed(2) + '¢';
+  }
+  function compute() {
+    CTL.forEach(c => { document.getElementById('o-' + c.id).textContent = c.fmt(state[c.id]); });
+    const ticksPerHour = 6000;
+    const anchors = ticksPerHour / state.cadence;
+    const commit = anchors * state.tx;
+    const mbPerHour = state.players * state.bytes * ticksPerHour / 1e6;
+    const da = mbPerHour * state.da;
+    const prove = ticksPerHour * state.cycles * 1e6 / 1e9 * state.price;
+    const verify = anchors * state.verify;
+    const sessionProve = state.session * state.cycles * 1e6 / 1e9 * state.price;
+    const disputeHourly = (state.disputes / 24) * (sessionProve + state.verify);
+    const sessionMB = state.session * state.players * state.bytes / 1e6;
+    const modes = [
+      { name: 'Commitments only', sub: 'Roots and a journal hash every anchor; the journal stays in object storage.', parts: { c: commit } },
+      { name: 'Commitments + journal to DA', sub: 'Every input byte posted so anyone can replay; chat records hashed first.', parts: { c: commit, d: da } },
+      { name: 'Optimistic, prove on dispute', sub: state.disputes + ' disputed sessions a day, each ' + state.session + ' ticks (' + sessionMB.toFixed(2) + ' MB of inputs) proved and verified. Slices go to DA only for the window.', parts: { c: commit, d: da * 0.1, p: disputeHourly } },
+      { name: 'Prove every anchor', sub: 'The whole world as a validity rollup: a proof per anchor, verified on chain.', parts: { c: commit, d: da, p: prove, v: verify } },
+    ];
+    const totals = modes.map(m => Object.values(m.parts).reduce((a, b) => a + b, 0));
+    const max = Math.max.apply(null, totals) || 1;
+    document.getElementById('results').innerHTML =
+      '<div class="eyebrow">Cost per world-hour · ' + anchors.toFixed(0) + ' anchors/h · ' + mbPerHour.toFixed(1) + ' MB/h of inputs · ' + (ticksPerHour * state.cycles / 1000).toFixed(0) + ' B cycles/h</div>' +
+      modes.map((m, i) => '<div class="mode"><div class="name"><span>' + m.name + '</span><span class="cost">' + money(totals[i]) + '/h</span></div>' +
+        '<div class="bar">' + Object.entries(m.parts).map(([k, v]) => '<i class="' + k + '" style="width:' + (v / max * 100).toFixed(2) + '%"></i>').join('') + '</div>' +
+        '<div class="sub">' + m.sub + ' · ' + money(totals[i] / state.players) + ' per player-hour</div></div>').join('') +
+      '<div class="keys"><span><i style="background:var(--rune)"></i>commitments</span><span><i style="background:var(--sky)"></i>data availability</span><span><i style="background:var(--brass)"></i>proving</span><span><i style="background:var(--ember)"></i>verification</span></div>';
+  }
+
+  // ---------- beacon strip ----------
+  function drawBeacon() {
+    const svg = document.querySelector('svg.beacon');
+    const x0 = 60, x1 = 960, secs = 9;
+    const sx = s => x0 + (x1 - x0) * s / secs;
+    let h = '<line x1="' + x0 + '" y1="70" x2="' + x1 + '" y2="70" stroke="var(--line)" stroke-width="2"/>';
+    for (let t = 0; t * 0.6 <= secs + 0.01; t++) {
+      const x = sx(t * 0.6);
+      h += '<line class="tickmark" x1="' + x.toFixed(1) + '" y1="62" x2="' + x.toFixed(1) + '" y2="78"/>';
+      if (t % 5 === 0) h += '<text x="' + x.toFixed(1) + '" y="96" text-anchor="middle">t+' + t + '</text>';
+    }
+    for (let r = 0; r * 3 <= secs; r++) {
+      const x = sx(r * 3);
+      h += '<circle class="round" cx="' + x.toFixed(1) + '" cy="34" r="7"/>';
+      h += '<text x="' + x.toFixed(1) + '" y="20" text-anchor="middle">round r+' + r + '</text>';
+      if (r < 3) {
+        const xa = sx(r * 3 + 0.6), xb = sx(r * 3 + 3);
+        h += '<path class="span" d="M' + xa.toFixed(1) + ' 48 L' + xa.toFixed(1) + ' 54 L' + xb.toFixed(1) + ' 54 L' + xb.toFixed(1) + ' 48"/>';
+        h += '<text class="lbl" x="' + ((xa + xb) / 2).toFixed(1) + '" y="120" text-anchor="middle">round r+' + r + ' seeds these five ticks</text>';
+      }
+    }
+    h += '<text class="lbl" x="' + x0 + '" y="142">ticks every 600 ms; drand rounds every 3 s; a tick\'s inputs are sealed before its round is published</text>';
+    svg.innerHTML = h;
+  }
+
+  // ---------- timeline ----------
+  function drawTimeline() {
+    const svg = document.querySelector('svg.tl');
+    const start = new Date('2025-05-01'), end = new Date('2027-01-01');
+    const x0 = 40, x1 = 960, axisY = 160;
+    const sx = d => x0 + (x1 - x0) * (new Date(d) - start) / (end - start);
+    const ruins = [
+      ['2025-05-30', 'Treasure Chain shut'],
+      ['2025-08-15', 'Pirate Nation on-chain game shut'],
+      ['2025-10-15', 'Reservoir NFT API shut'],
+      ['2026-03-09', 'Magic Eden EVM markets closed'],
+      ['2026-04-15', 'Lattice winds down'],
+      ['2026-05-15', 'Redstone shut'],
+      ['2026-06-15', 'Immutable cuts game teams'],
+      ['2026-08-04', 'Proof of Play closes'],
+      ['2026-12-15', 'Abstract shuts'],
+      ['2026-12-31', 'DUST Chain shuts'],
+    ];
+    const stands = [
+      ['2025-07-15', 'Base Flashblocks 200 ms'],
+      ['2025-11-24', 'Monad mainnet'],
+      ['2026-02-09', 'MegaETH mainnet'],
+      ['2026-04-15', 'Fluent on OP Succinct Lite'],
+      ['2026-05-15', 'Celo: zk on dispute, mainnet'],
+      ['2026-09-03', 'Parallel Colony Fabricator'],
+    ];
+    let h = '<text class="lane" x="' + x0 + '" y="22">what fell</text><text class="lane" x="' + x0 + '" y="292">what stands</text>';
+    h += '<line class="axis" x1="' + x0 + '" y1="' + axisY + '" x2="' + x1 + '" y2="' + axisY + '"/>';
+    for (let m = 0; m < 21; m++) {
+      const d = new Date(2025, 4 + m, 1);
+      if (d > end) break;
+      const x = sx(d);
+      h += '<line class="tick" x1="' + x.toFixed(1) + '" y1="' + (axisY - 5) + '" x2="' + x.toFixed(1) + '" y2="' + (axisY + 5) + '"/>';
+      if (m % 2 === 0) h += '<text class="month" x="' + x.toFixed(1) + '" y="' + (axisY + 20) + '" text-anchor="middle">' + d.toLocaleString('en', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2) + '</text>';
+    }
+    const label = (x, y, text) => x > 800
+      ? '<text x="' + (x - 9).toFixed(1) + '" y="' + (y + 4) + '" text-anchor="end">' + text + '</text>'
+      : '<text x="' + (x + 9).toFixed(1) + '" y="' + (y + 4) + '">' + text + '</text>';
+    ruins.forEach(([d, text], i) => {
+      const x = sx(d), y = axisY - 28 - (i % 4) * 28;
+      h += '<line class="stem" x1="' + x.toFixed(1) + '" y1="' + axisY + '" x2="' + x.toFixed(1) + '" y2="' + y + '"/>';
+      h += '<circle class="ruin" cx="' + x.toFixed(1) + '" cy="' + y + '" r="5"/>' + label(x, y, text);
+    });
+    stands.forEach(([d, text], i) => {
+      const x = sx(d), y = axisY + 46 + (i % 3) * 28;
+      h += '<line class="stem" x1="' + x.toFixed(1) + '" y1="' + axisY + '" x2="' + x.toFixed(1) + '" y2="' + y + '"/>';
+      h += '<circle class="stand" cx="' + x.toFixed(1) + '" cy="' + y + '" r="5"/>' + label(x, y, text);
+    });
+    svg.innerHTML = h;
+  }
+
+  drawMap();
+  drawLadder();
+  drawDayZero();
+  buildControls();
+  compute();
+  drawBeacon();
+  drawTimeline();
+  const initial = (location.hash || '').replace('#', '');
+  select(STOPS.some(s => s.id === initial) ? initial : 'stone', false);
+})();
+</script>

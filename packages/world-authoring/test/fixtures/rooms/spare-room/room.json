@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "slug": "spare-room",
+  "name": "The Spare Room",
+  "size": {
+    "w": 16,
+    "h": 14
+  },
+  "region": {
+    "mapX": 8,
+    "mapY": 11,
+    "originX": 24,
+    "originY": 25,
+    "level": 0
+  },
+  "floor": {
+    "default": "wood"
+  },
+  "shell": "drywall",
+  "placements": [],
+  "spawn": {
+    "x": 13,
+    "y": 7,
+    "facing": "west"
+  },
+  "specials": {},
+  "narration": {
+    "enter": [
+      "A bare room off the hamlet."
+    ],
+    "look": [
+      "A bare room off the hamlet."
+    ]
+  },
+  "exits": [
+    {"name":"hamlet door","x":15,"y":7,"facing":"east","to":"hamlet","back":"spare room"}
+  ],
+  "status": "draft",
+  "chain": {
+    "roomId": null,
+    "proposeTx": null,
+    "eta": null,
+    "liveBlock": null,
+    "pin": null
+  }
+}

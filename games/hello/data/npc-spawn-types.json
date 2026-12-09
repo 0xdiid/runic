@@ -1,0 +1,15 @@
+{
+  "0": {
+    "aggressionSearchDelay": 5,
+    "aggressive": false,
+    "healthBarDef": 0,
+    "healthBarWidth": 30,
+    "hp": 10,
+    "hpMax": 10,
+    "respawnDelay": 17,
+    "size": 1,
+    "stationary": false,
+    "turnSpeed": 32,
+    "rot": 1024
+  }
+}

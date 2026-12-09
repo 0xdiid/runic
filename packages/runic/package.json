@@ -1,0 +1,26 @@
+{
+  "name": "@runic/runic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p test/tsconfig.json"
+  },
+  "license": "BSD-2-Clause",
+  "dependencies": {
+    "@runic/kit": "workspace:*",
+    "@runic/protocol": "workspace:*",
+    "react": "^19.3.1",
+    "react-reconciler": "^0.34.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-reconciler": "^0.34.1",
+    "typescript": "6.0.3"
+  }
+}

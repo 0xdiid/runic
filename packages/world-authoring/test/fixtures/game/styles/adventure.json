@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "adventure",
+  "palette": {},
+  "vista": {
+    "depth": 40,
+    "continueEdge": 3,
+    "path": "path",
+    "biomes": {
+      "forest": { "name": "Forest", "ground": "meadow", "height": { "curve": [[0, 0], [40, 8]], "noise": 4, "scale": 6 }, "scatter": [{ "objects": ["oakTree", "pineTree"], "density": [[1, 0.5], [40, 0.4]] }] },
+      "meadow": { "name": "Meadow", "ground": "meadow", "edge": { "object": "fence" }, "scatter": [{ "objects": ["flowers", "rock"], "density": [[2, 0.05], [40, 0.05]] }] },
+      "hills": { "name": "Hills", "ground": "meadow", "patches": [{ "floor": "dirt", "above": 0.7, "scale": 4 }], "height": { "curve": [[0, 0], [10, 40], [40, 100]], "noise": 10, "scale": 6 }, "scatter": [{ "objects": ["rock", "pineTree"], "density": [[1, 0.2], [40, 0.1]] }] },
+      "coast": { "name": "Coast", "ground": "sand", "bands": [{ "from": 4, "floor": "water", "wobble": 2 }] },
+      "river": { "name": "River", "ground": "meadow", "bands": [{ "from": 1, "to": 3, "floor": "mud", "wobble": 1 }, { "from": 3, "to": 11, "floor": "water", "wobble": 1.5 }], "scatter": [{ "objects": ["oakTree"], "density": [[12, 0], [13, 0.3], [40, 0.4]] }] }
+    }
+  }
+}

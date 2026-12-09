@@ -1,0 +1,21 @@
+[package]
+name = "kit-ground"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["json"]
+# Content data from JSON: drop tables, nested-table rules, item rules, static spawns.
+json = ["dep:serde_json"]
+# Deserialize the ground timers from a pack's rules JSON.
+serde = ["dep:serde", "kit-core/serde"]
+
+[dependencies]
+kit-core = { path = "../kit-core" }
+kit-items = { path = "../kit-items", default-features = false }
+serde_json = { version = "1", optional = true, default-features = false, features = ["alloc"] }
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "alloc"] }
+
+[dev-dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }

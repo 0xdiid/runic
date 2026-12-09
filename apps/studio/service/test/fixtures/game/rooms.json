@@ -1,0 +1,4 @@
+[
+  { "slug": "glade", "name": "The Glade", "origin": { "x": 3200, "y": 3200 }, "size": { "w": 4, "h": 3 }, "spawn": { "x": 3201, "y": 3201, "level": 0 }, "exits": [{ "name": "into the hollow", "x": 3, "y": 1, "facing": "east", "to": "hollow", "back": "back to the glade" }] },
+  { "slug": "hollow", "name": "The Hollow", "origin": { "x": 3300, "y": 3200 }, "size": { "w": 2, "h": 2 }, "spawn": { "x": 3300, "y": 3200, "level": 0 }, "exits": [] }
+]

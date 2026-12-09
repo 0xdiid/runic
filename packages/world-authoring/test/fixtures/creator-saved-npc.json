@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "acceptance-goblin",
+  "name": "Acceptance goblin",
+  "examine": "Drawn in the Creator.",
+  "look": {
+    "base": "psx",
+    "body": { "type": "a", "build": 0.15, "species": "goblin" },
+    "parts": { "helm": "s-head", "chest": "s-hoodie", "arms": "s-arms-long", "hands": "s-mitts", "legs": "s-cargo", "boots": "s-boots" },
+    "materials": { "skin": { "colour": "#6a8c3a" }, "skinShade": { "colour": "#4e6a2a" }, "hair": { "colour": "#3b2a1a" } },
+    "creator": {
+      "v": 1, "name": "Acceptance goblin", "skin": "moss", "hair": "umber", "colours": { "chest.cloth1": "coral" }, "face": "grumpy",
+      "layers": { "chest": [{ "op": "stamp", "on": "torso.front", "stamp": "moo-wordmark", "at": [0.5, 0.45], "scale": 2 }] },
+      "classId": "sre", "armour": {}, "styles": {}
+    },
+    "accessories": { "neck": "bead-necklace", "cape": "hooded-cape" },
+    "held": { "weapon": "longsword", "shield": "buckler" },
+    "shading": "hybrid",
+    "stamps": { "chest": [{ "op": "stamp", "on": "torso.front", "stamp": "moo-wordmark", "at": [0.5, 0.45], "scale": 2 }] },
+    "params": { "helm": { "horns": "short" } }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "format": 2,
+  "skills": {
+    "attack": {"name": "Attack", "runic": "Attack", "chain": "attackXp", "trainable": false},
+    "defence": {"name": "Defence", "runic": "Defence", "chain": "defenceXp", "trainable": false},
+    "strength": {"name": "Strength", "runic": "Strength", "chain": "strengthXp", "trainable": false},
+    "hitpoints": {"name": "Hitpoints", "runic": "Hitpoints", "chain": "hitpointsXp", "trainable": false},
+    "ranged": {"name": "Ranged", "runic": "Ranged", "chain": "rangedXp", "trainable": false},
+    "prayer": {"name": "Prayer", "runic": "Prayer", "chain": "prayerXp"},
+    "magic": {"name": "Magic", "runic": "Magic", "chain": "magicXp", "trainable": false},
+    "cooking": {"name": "Cooking", "runic": "Cooking", "chain": "cookingXp"},
+    "woodcutting": {"name": "Woodcutting", "runic": "Woodcutting", "chain": "woodcuttingXp"},
+    "fletching": {"name": "Fletching", "runic": "Fletching", "chain": "fletchingXp", "trainable": false},
+    "fishing": {"name": "Fishing", "runic": "Fishing", "chain": "fishingXp"},
+    "firemaking": {"name": "Firemaking", "runic": "Firemaking", "chain": "firemakingXp", "trainable": false},
+    "crafting": {"name": "Crafting", "runic": "Crafting", "chain": "craftingXp"},
+    "smithing": {"name": "Smithing", "runic": "Smithing", "chain": "smithingXp"},
+    "mining": {"name": "Mining", "runic": "Mining", "chain": "miningXp"},
+    "herblore": {"name": "Herblore", "runic": "Herblore", "chain": "herbloreXp", "trainable": false},
+    "agility": {"name": "Agility", "runic": "Agility", "chain": "agilityXp", "trainable": false},
+    "thieving": {"name": "Thieving", "runic": "Thieving", "chain": "thievingXp", "trainable": false},
+    "slayer": {"name": "Slayer", "runic": "Slayer", "chain": "slayerXp", "trainable": false},
+    "farming": {"name": "Farming", "runic": "Farming", "chain": "farmingXp", "trainable": false},
+    "runecraft": {"name": "Runecraft", "runic": "Runecraft", "chain": "runecraftXp", "trainable": false},
+    "hunter": {"name": "Hunter", "runic": "Hunter", "chain": "hunterXp", "trainable": false},
+    "construction": {"name": "Construction", "runic": "Construction", "chain": "constructionXp", "trainable": false},
+    "sailing": {"name": "Sailing", "runic": "Sailing", "chain": "sailingXp", "trainable": false}
+  },
+  "hooks": [],
+  "limits": { "nodesPerScript": 40, "opsPerObject": 5, "npcsPerRoom": 12 },
+  "notes": "Policy for world format 2 (ADR 0017, behaviour spec \u00a72.2, \u00a713 decision 9): the OSRS-shaped 24 skills by Runic SkillId name, each with its Skills contract key; trainable: false where the world has no content that trains it yet, so a gate on it is a dead end for the completion search (B2). No call hooks are registered yet."
+}

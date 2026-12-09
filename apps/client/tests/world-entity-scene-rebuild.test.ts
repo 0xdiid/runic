@@ -1,0 +1,26 @@
+// @test-environment: unit
+import assert from "node:assert/strict";
+import { WorldViewManager } from "../game/worldview/WorldViewManager";
+const manager = new WorldViewManager();
+const view = manager.createWorldView(425, 104, 104, { configId: 8 });
+view.playerIds.add(7);view.npcIds.add(9);view.plane = 1;
+const entity = manager.getWorldEntity(425)!;
+entity.actionMask = 0;entity.sequenceAnimationId = 50;entity.sequenceFrame = 4;entity.drawMode = 1;
+entity.setPosition({ x: 400, y: 0, z: 500, orientation: 512 });
+entity.queuePosition({ x: 600, y: 0, z: 700, orientation: 1024 });
+entity.interpolatePath(10, 0.5);
+const position = { ...entity.position };
+const pending = entity.pendingPathStepCount;
+const rebuilt = manager.createWorldView(425, 104, 104, { configId: 8, extraLocs: [{ id: 1, x: 2, y: 3, level: 0, shape: 10, rotation: 0 }] }, true);
+assert.equal(manager.getWorldEntity(425), entity, "scenery replacement preserves live interpolation and masks");
+assert.equal(entity.isActionEnabledAt(0), false);
+assert.deepEqual(entity.position, position);assert.equal(entity.pendingPathStepCount, pending);
+assert.equal(entity.sequenceAnimationId, 50);assert.equal(entity.sequenceFrame, 4);
+assert.deepEqual([...rebuilt.playerIds], [7]);assert.deepEqual([...rebuilt.npcIds], [9]);assert.equal(rebuilt.plane, 1);
+assert.equal(rebuilt.extraLocs.length, 1);assert.notEqual(rebuilt.collisionFlags, view.collisionFlags);
+manager.createWorldView(425, 104, 104, { configId: 99 }, true);
+assert.notEqual(manager.getWorldEntity(425), entity, "different entity config must not inherit state");
+manager.removeWorldView(425);
+manager.createWorldView(425, 104, 104, { configId: 8 }, true);
+assert.equal(manager.getWorldEntity(425)!.actionMask, 31, "despawn and ID reuse create fresh permissions");
+console.log("World scenery rebuild preserves live entity and membership; config replacement and despawn reset state");

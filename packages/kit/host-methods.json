@@ -1,0 +1,2204 @@
+{
+ "hostApiVersion": 4,
+ "sandbox": [
+  "register",
+  "unregister",
+  "find",
+  "runtime.random",
+  "runtime.randomInt",
+  "runtime.now"
+ ],
+ "registerKinds": [
+  "registerNpcInteraction",
+  "registerNpcScript",
+  "registerNpcAction",
+  "registerLocInteraction",
+  "registerLocScript",
+  "registerLocAction",
+  "registerItemOnItem",
+  "registerItemOnLoc",
+  "registerItemOnNpc",
+  "registerItemOnPlayer",
+  "registerGroundItemInteraction",
+  "registerItemOnGround",
+  "registerItemAction",
+  "registerEquipmentAction",
+  "registerEquipmentOption",
+  "registerWidgetAction",
+  "onButton",
+  "registerNpcPreDeath",
+  "registerNpcMagicHit",
+  "registerNpcAttack",
+  "registerZone",
+  "registerRegionHandler",
+  "registerTickHandler",
+  "registerCommand",
+  "registerCustomIntent",
+  "registerDragHandler",
+  "registerActionHandler"
+ ],
+ "findKinds": [
+  "findNpcInteraction",
+  "findNpcInteractionDirect",
+  "findNpcAction",
+  "findLocInteraction",
+  "findItemOnItem",
+  "findItemOnLoc",
+  "findItemOnNpc",
+  "findItemOnPlayer",
+  "findGroundItemInteraction",
+  "findItemOnGround",
+  "findItemAction",
+  "findEquipmentAction",
+  "findWidgetAction",
+  "findButton",
+  "findNpcPreDeath",
+  "findNpcMagicHit",
+  "findNpcAttack",
+  "findZoneHandler",
+  "findCommand",
+  "findDragHandler",
+  "findActionHandler"
+ ],
+ "gamemodeHooks": [
+  "getCombatTargetRunEnergyDrain",
+  "getCombatTargetSkillDrain",
+  "getCombatLifeLeech",
+  "getCombatAttackDelayProc",
+  "getCombatAccuracyProc",
+  "getCombatDamageBonusPercent",
+  "getCombatMaxHitAdjustment",
+  "getCombatDamageRange",
+  "getCombatLaunchContext",
+  "getCombatAttackRollAdjustment",
+  "getCombatDefenceLevel",
+  "getCombatDamageRollAdjustment",
+  "getCombatHitAdjustment",
+  "shouldNpcEvadeAttack",
+  "getSkillXpAward",
+  "getMinimumCombatHitpoints",
+  "interceptInventoryInput",
+  "transformDropItemId",
+  "planNpcDrops",
+  "getNpcDropFeedback",
+  "getGroundItemPickupFailure",
+  "getGroundItemPickupLimit",
+  "getGroundItemPickupPlan",
+  "getNpcTypeForPlayer",
+  "getLocInteractionApproachRange",
+  "getItemOnLocApproachRange",
+  "getNpcInteractionApproachRange",
+  "getItemOnNpcApproachRange",
+  "tryCastSupportSpell",
+  "canNpcTargetPlayer",
+  "canPlayerRun",
+  "getPlayerMovementEnergyDelta",
+  "getNpcAttackFailure",
+  "canAttackPlayer",
+  "allowsBuiltInSpellPvp",
+  "promptSpellQuantity",
+  "getEquipmentUnlockFailure",
+  "onPlayerRespawn",
+  "getPlayerDeathRecoveryPlan",
+  "onPlayerTick",
+  "onAppearanceSet",
+  "onPreference",
+  "onWalk",
+  "onResumePauseButton",
+  "getPlayerTypes",
+  "onPublicChat",
+  "resolveChatPhrase"
+ ],
+ "engineStateKeys": {
+  "pendingXpGrants": "runic.pendingXpGrants"
+ },
+ "limits": {
+  "keyUnits": 256
+ },
+ "methods": [
+  {
+   "method": "player.name",
+   "kind": "get"
+  },
+  {
+   "method": "player.guest",
+   "kind": "get"
+  },
+  {
+   "method": "player.rank",
+   "kind": "get"
+  },
+  {
+   "method": "player.accountKey",
+   "kind": "get"
+  },
+  {
+   "method": "player.sessionIdentity",
+   "kind": "get"
+  },
+  {
+   "method": "player.gamemodeId",
+   "kind": "get"
+  },
+  {
+   "method": "player.position.x",
+   "kind": "hot-get"
+  },
+  {
+   "method": "player.position.y",
+   "kind": "hot-get"
+  },
+  {
+   "method": "player.position.level",
+   "kind": "hot-get"
+  },
+  {
+   "method": "player.position.worldViewId",
+   "kind": "hot-set"
+  },
+  {
+   "method": "player.position.worldViewId=",
+   "kind": "hot-set"
+  },
+  {
+   "method": "player.position.rotation",
+   "kind": "get"
+  },
+  {
+   "method": "player.position.tile",
+   "kind": "hot"
+  },
+  {
+   "method": "player.movement.canMove",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.canTeleport",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.isMovementLocked",
+   "kind": "hot"
+  },
+  {
+   "method": "player.movement.hasPath",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.setPath",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.setPathPreservingWalkDestination",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.clearPath",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.getWalkDestination",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.setWalkDestination",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.clearWalkDestination",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.holdMovementUntil",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.releaseMovementHold",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.teleport",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.wasTeleported",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.teleportGeneration",
+   "kind": "get"
+  },
+  {
+   "method": "player.movement.travelGenerations",
+   "kind": "get"
+  },
+  {
+   "method": "player.movement.faceTile",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.setForcedOrientation",
+   "kind": "call"
+  },
+  {
+   "method": "player.movement.pendingFaceTile",
+   "kind": "set"
+  },
+  {
+   "method": "player.movement.pendingFaceTile=",
+   "kind": "set"
+  },
+  {
+   "method": "player.runEnergy.units",
+   "kind": "get"
+  },
+  {
+   "method": "player.runEnergy.adjustPercent",
+   "kind": "call"
+  },
+  {
+   "method": "player.runEnergy.setPercent",
+   "kind": "call"
+  },
+  {
+   "method": "player.runEnergy.setUnits",
+   "kind": "call"
+  },
+  {
+   "method": "player.runEnergy.drainEnabled",
+   "kind": "set"
+  },
+  {
+   "method": "player.runEnergy.drainEnabled=",
+   "kind": "set"
+  },
+  {
+   "method": "player.runEnergy.resolveRequestedRun",
+   "kind": "call"
+  },
+  {
+   "method": "player.runEnergy.wantsToRun",
+   "kind": "call"
+  },
+  {
+   "method": "player.vars.getVarp",
+   "kind": "hot"
+  },
+  {
+   "method": "player.vars.getVarbit",
+   "kind": "hot"
+  },
+  {
+   "method": "player.vars.setVarp",
+   "kind": "call"
+  },
+  {
+   "method": "player.vars.setVarbit",
+   "kind": "call"
+  },
+  {
+   "method": "player.vars.hasVarp",
+   "kind": "call"
+  },
+  {
+   "method": "player.vars.hasVarbit",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.entries",
+   "kind": "hot"
+  },
+  {
+   "method": "player.inventory.setSlot",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.add",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.remove",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.has",
+   "kind": "hot"
+  },
+  {
+   "method": "player.inventory.count",
+   "kind": "hot"
+  },
+  {
+   "method": "player.inventory.freeSlots",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.isFull",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.markDirty",
+   "kind": "call"
+  },
+  {
+   "method": "player.inventory.bankDirty",
+   "kind": "set"
+  },
+  {
+   "method": "player.inventory.bankDirty=",
+   "kind": "set"
+  },
+  {
+   "method": "player.inventory.snapshot",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.entries",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setEntry",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setEntries",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.createTab",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.snapshot",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.loadSnapshot",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getCapacity",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setCapacity",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getCurrentTab",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setCurrentTab",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getTabDisplayMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setTabDisplayMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getCustomQuantity",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setCustomQuantity",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getQuantityMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setQuantityMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getInsertMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setInsertMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getPlaceholderMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setPlaceholderMode",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getWithdrawNotes",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.setWithdrawNotes",
+   "kind": "call"
+  },
+  {
+   "method": "player.bank.getServerSlotForClientSlot",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.ids",
+   "kind": "hot-set"
+  },
+  {
+   "method": "player.equipment.ids=",
+   "kind": "hot-set"
+  },
+  {
+   "method": "player.equipment.quantities",
+   "kind": "set"
+  },
+  {
+   "method": "player.equipment.quantities=",
+   "kind": "set"
+  },
+  {
+   "method": "player.equipment.setSlot",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.hasEquipped",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.getItemState",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.setItemState",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.clearItemStates",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.getCharges",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.setCharges",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.loadCharges",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.markDirty",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.bonuses",
+   "kind": "call"
+  },
+  {
+   "method": "player.equipment.attackSpeed",
+   "kind": "call"
+  },
+  {
+   "method": "player.appearance.gender",
+   "kind": "get"
+  },
+  {
+   "method": "player.appearance.npcTypeId",
+   "kind": "get"
+  },
+  {
+   "method": "player.appearance.setNpcType",
+   "kind": "call"
+  },
+  {
+   "method": "player.appearance.markDirty",
+   "kind": "call"
+  },
+  {
+   "method": "player.skills.get",
+   "kind": "hot"
+  },
+  {
+   "method": "player.skills.setBoost",
+   "kind": "call"
+  },
+  {
+   "method": "player.skills.adjustBoost",
+   "kind": "call"
+  },
+  {
+   "method": "player.skills.syncState",
+   "kind": "call"
+  },
+  {
+   "method": "player.skills.combatLevel",
+   "kind": "get"
+  },
+  {
+   "method": "player.skills.hitpoints",
+   "kind": "hot"
+  },
+  {
+   "method": "player.skills.setHitpoints",
+   "kind": "call"
+  },
+  {
+   "method": "player.skills.heal",
+   "kind": "call"
+  },
+  {
+   "method": "player.skills.overheal",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.planPeriodicEffects",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.planResources",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.commitResources",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.commitPeriodicEffects",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.periodicEffects",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.protectVenom",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.preventStatusApplications",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.downgradeVenom",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.reducePoison",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.recentTicksRemaining",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.canAttack",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.isAttacking",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.isBeingAttacked",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.target",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.setTarget",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.generation",
+   "kind": "get"
+  },
+  {
+   "method": "player.combat.lifeIdentity",
+   "kind": "get"
+  },
+  {
+   "method": "player.combat.attribute",
+   "kind": "call"
+  },
+  {
+   "method": "player.combat.spellId",
+   "kind": "get"
+  },
+  {
+   "method": "player.combat.weaponCategory",
+   "kind": "get"
+  },
+  {
+   "method": "player.combat.weaponItemId",
+   "kind": "set"
+  },
+  {
+   "method": "player.combat.weaponItemId=",
+   "kind": "set"
+  },
+  {
+   "method": "player.combat.autoRetaliate",
+   "kind": "set"
+  },
+  {
+   "method": "player.combat.autoRetaliate=",
+   "kind": "set"
+  },
+  {
+   "method": "player.statuses.activationToken",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.active",
+   "kind": "hot"
+  },
+  {
+   "method": "player.statuses.setActive",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.clearActive",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.quick",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.setQuick",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.quickEnabled",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.setQuickEnabled",
+   "kind": "call"
+  },
+  {
+   "method": "player.statuses.resetDrainAccumulator",
+   "kind": "call"
+  },
+  {
+   "method": "player.resource.percent",
+   "kind": "call"
+  },
+  {
+   "method": "player.resource.units",
+   "kind": "call"
+  },
+  {
+   "method": "player.resource.setPercent",
+   "kind": "call"
+  },
+  {
+   "method": "player.resource.consume",
+   "kind": "call"
+  },
+  {
+   "method": "player.resource.isActivated",
+   "kind": "call"
+  },
+  {
+   "method": "player.resource.setActivated",
+   "kind": "call"
+  },
+  {
+   "method": "player.queue.weak",
+   "kind": "script"
+  },
+  {
+   "method": "player.queue.standard",
+   "kind": "script"
+  },
+  {
+   "method": "player.queue.strong",
+   "kind": "script"
+  },
+  {
+   "method": "player.queue.run",
+   "kind": "script"
+  },
+  {
+   "method": "player.queue.interruptWeak",
+   "kind": "call"
+  },
+  {
+   "method": "player.animation.queueOneShot",
+   "kind": "call"
+  },
+  {
+   "method": "player.animation.clearPending",
+   "kind": "call"
+  },
+  {
+   "method": "player.interaction.reset",
+   "kind": "call"
+  },
+  {
+   "method": "player.interaction.hasRecentInput",
+   "kind": "call"
+  },
+  {
+   "method": "player.interaction.clearAll",
+   "kind": "call"
+  },
+  {
+   "method": "player.interaction.approachPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "player.interaction.approachTile",
+   "kind": "call"
+  },
+  {
+   "method": "player.interaction.approachLoc",
+   "kind": "call"
+  },
+  {
+   "method": "player.locks.state",
+   "kind": "hot-set"
+  },
+  {
+   "method": "player.locks.state=",
+   "kind": "hot-set"
+  },
+  {
+   "method": "player.locks.acquire",
+   "kind": "call"
+  },
+  {
+   "method": "player.locks.owned",
+   "kind": "call"
+  },
+  {
+   "method": "player.locks.owns",
+   "kind": "call"
+  },
+  {
+   "method": "player.locks.release",
+   "kind": "call"
+  },
+  {
+   "method": "player.timers.remaining",
+   "kind": "call"
+  },
+  {
+   "method": "player.timers.has",
+   "kind": "call"
+  },
+  {
+   "method": "player.timers.set",
+   "kind": "call"
+  },
+  {
+   "method": "player.timers.remove",
+   "kind": "call"
+  },
+  {
+   "method": "player.timers.wake",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.isOpen",
+   "kind": "hot"
+  },
+  {
+   "method": "player.widgets.open",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.close",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.closeAll",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.closeByTargetUid",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.getByScope",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.triggerDialogAbort",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.hasMenuOpen",
+   "kind": "call"
+  },
+  {
+   "method": "player.widgets.displayMode",
+   "kind": "set"
+  },
+  {
+   "method": "player.widgets.displayMode=",
+   "kind": "set"
+  },
+  {
+   "method": "player.account.accountStage",
+   "kind": "set"
+  },
+  {
+   "method": "player.account.accountStage=",
+   "kind": "set"
+  },
+  {
+   "method": "player.account.preferredMode",
+   "kind": "set"
+  },
+  {
+   "method": "player.account.preferredMode=",
+   "kind": "set"
+  },
+  {
+   "method": "player.account.onlineTimeMs",
+   "kind": "call"
+  },
+  {
+   "method": "player.account.ignores",
+   "kind": "call"
+  },
+  {
+   "method": "player.state.get",
+   "kind": "call"
+  },
+  {
+   "method": "player.state.set",
+   "kind": "call"
+  },
+  {
+   "method": "player.state.has",
+   "kind": "call"
+  },
+  {
+   "method": "player.state.delete",
+   "kind": "call"
+  },
+  {
+   "method": "player.heldLosses.get",
+   "kind": "call"
+  },
+  {
+   "method": "player.heldLosses.set",
+   "kind": "call"
+  },
+  {
+   "method": "player.companion.npcId",
+   "kind": "call"
+  },
+  {
+   "method": "player.companion.pause",
+   "kind": "call"
+  },
+  {
+   "method": "player.instance.npcIds",
+   "kind": "call"
+  },
+  {
+   "method": "npc.typeId",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.sourceKey",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.createdTick",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.lifetimeToken",
+   "kind": "get"
+  },
+  {
+   "method": "npc.name",
+   "kind": "get"
+  },
+  {
+   "method": "npc.size",
+   "kind": "get"
+  },
+  {
+   "method": "npc.interactionGeneration",
+   "kind": "get"
+  },
+  {
+   "method": "npc.ownerPlayerId",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.position.x",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.position.y",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.position.level",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.position.worldViewId",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.position.tile",
+   "kind": "hot"
+  },
+  {
+   "method": "npc.spawn.x",
+   "kind": "get"
+  },
+  {
+   "method": "npc.spawn.y",
+   "kind": "get"
+  },
+  {
+   "method": "npc.spawn.level",
+   "kind": "get"
+  },
+  {
+   "method": "npc.spawn.wanderRadius",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.hp.current",
+   "kind": "call"
+  },
+  {
+   "method": "npc.hp.max",
+   "kind": "call"
+  },
+  {
+   "method": "npc.hp.damage",
+   "kind": "call"
+  },
+  {
+   "method": "npc.hp.heal",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.species",
+   "kind": "get"
+  },
+  {
+   "method": "npc.combat.isDying",
+   "kind": "get"
+  },
+  {
+   "method": "npc.combat.isDead",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.isInCombat",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.engage",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.targetPlayerId",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.stat",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.drainStat",
+   "kind": "call"
+  },
+  {
+   "method": "npc.combat.attribute",
+   "kind": "call"
+  },
+  {
+   "method": "npc.movement.policy",
+   "kind": "hot-get"
+  },
+  {
+   "method": "npc.movement.setPath",
+   "kind": "call"
+  },
+  {
+   "method": "npc.movement.forceStep",
+   "kind": "call"
+  },
+  {
+   "method": "npc.movement.scriptedStep",
+   "kind": "call"
+  },
+  {
+   "method": "npc.movement.teleport",
+   "kind": "call"
+  },
+  {
+   "method": "npc.movement.isBeyondRetreatInteractionRange",
+   "kind": "call"
+  },
+  {
+   "method": "npc.follower.state",
+   "kind": "call"
+  },
+  {
+   "method": "npc.follower.isPlayerFollower",
+   "kind": "call"
+  },
+  {
+   "method": "world.tick",
+   "kind": "hot"
+  },
+  {
+   "method": "world.players",
+   "kind": "hot"
+  },
+  {
+   "method": "world.player",
+   "kind": "call"
+  },
+  {
+   "method": "world.gamemodeId",
+   "kind": "call"
+  },
+  {
+   "method": "world.hasFlag",
+   "kind": "call"
+  },
+  {
+   "method": "world.isMultiCombat",
+   "kind": "call"
+  },
+  {
+   "method": "world.pvpLevel",
+   "kind": "call"
+  },
+  {
+   "method": "world.inPvpLevelArea",
+   "kind": "call"
+  },
+  {
+   "method": "world.hasAreaFlag",
+   "kind": "call"
+  },
+  {
+   "method": "world.inPvpArea",
+   "kind": "call"
+  },
+  {
+   "method": "world.allowsPvpSupplies",
+   "kind": "call"
+  },
+  {
+   "method": "world.state.get",
+   "kind": "call"
+  },
+  {
+   "method": "world.state.set",
+   "kind": "call"
+  },
+  {
+   "method": "world.state.has",
+   "kind": "call"
+  },
+  {
+   "method": "world.state.delete",
+   "kind": "call"
+  },
+  {
+   "method": "log.debug",
+   "kind": "call"
+  },
+  {
+   "method": "log.info",
+   "kind": "call"
+  },
+  {
+   "method": "log.warn",
+   "kind": "call"
+  },
+  {
+   "method": "log.error",
+   "kind": "call"
+  },
+  {
+   "method": "log.notify",
+   "kind": "call"
+  },
+  {
+   "method": "events.on",
+   "kind": "call"
+  },
+  {
+   "method": "events.emit",
+   "kind": "call"
+  },
+  {
+   "method": "messages.game",
+   "kind": "hot"
+  },
+  {
+   "method": "messages.forcedChat",
+   "kind": "call"
+  },
+  {
+   "method": "messages.notify",
+   "kind": "call"
+  },
+  {
+   "method": "messages.chat",
+   "kind": "call"
+  },
+  {
+   "method": "vars.sendVarp",
+   "kind": "call"
+  },
+  {
+   "method": "vars.sendVarbit",
+   "kind": "call"
+  },
+  {
+   "method": "vars.queueVarp",
+   "kind": "call"
+  },
+  {
+   "method": "vars.queueVarbit",
+   "kind": "call"
+  },
+  {
+   "method": "vars.sendSaved",
+   "kind": "call"
+  },
+  {
+   "method": "skills.addXp",
+   "kind": "call"
+  },
+  {
+   "method": "skills.grantXpTotal",
+   "kind": "call"
+  },
+  {
+   "method": "skills.get",
+   "kind": "hot"
+  },
+  {
+   "method": "skills.projected",
+   "kind": "hot"
+  },
+  {
+   "method": "data.obj",
+   "kind": "hot"
+  },
+  {
+   "method": "data.objsWithParam",
+   "kind": "call"
+  },
+  {
+   "method": "data.loc",
+   "kind": "call"
+  },
+  {
+   "method": "data.item",
+   "kind": "call"
+  },
+  {
+   "method": "data.guidePrice",
+   "kind": "call"
+  },
+  {
+   "method": "data.packFile",
+   "kind": "call"
+  },
+  {
+   "method": "data.objs.load",
+   "kind": "call"
+  },
+  {
+   "method": "data.locs.load",
+   "kind": "call"
+  },
+  {
+   "method": "data.npcs.load",
+   "kind": "call"
+  },
+  {
+   "method": "data.enums.load",
+   "kind": "call"
+  },
+  {
+   "method": "data.structs.load",
+   "kind": "call"
+  },
+  {
+   "method": "data.db.getRows",
+   "kind": "call"
+  },
+  {
+   "method": "data.db.getTables",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.invokeOption",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.commit",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.items",
+   "kind": "hot"
+  },
+  {
+   "method": "inventory.add",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.setSlot",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.consumeSlot",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.has",
+   "kind": "hot"
+  },
+  {
+   "method": "inventory.findSlot",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.findOwned",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.ownedCounts",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.hasFreeSlot",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.canStore",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.carriedItemIds",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.takeItems",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.sync",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.syncNow",
+   "kind": "call"
+  },
+  {
+   "method": "inventory.sendContainer",
+   "kind": "call"
+  },
+  {
+   "method": "equipment.ids",
+   "kind": "call"
+  },
+  {
+   "method": "equipment.item",
+   "kind": "call"
+  },
+  {
+   "method": "equipment.unequip",
+   "kind": "call"
+  },
+  {
+   "method": "equipment.performAction",
+   "kind": "call"
+  },
+  {
+   "method": "equipment.refreshAfterTutorialDeparture",
+   "kind": "call"
+  },
+  {
+   "method": "equipment.refreshWeapon",
+   "kind": "call"
+  },
+  {
+   "method": "animation.playerHitsplat",
+   "kind": "call"
+  },
+  {
+   "method": "animation.playerSeq",
+   "kind": "call"
+  },
+  {
+   "method": "animation.playerSeqNow",
+   "kind": "call"
+  },
+  {
+   "method": "animation.stopPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "animation.playerSpot",
+   "kind": "call"
+  },
+  {
+   "method": "animation.locAnimation",
+   "kind": "call"
+  },
+  {
+   "method": "animation.locGraphic",
+   "kind": "call"
+  },
+  {
+   "method": "animation.spotAnimation",
+   "kind": "call"
+  },
+  {
+   "method": "sound.play",
+   "kind": "call"
+  },
+  {
+   "method": "sound.area",
+   "kind": "call"
+  },
+  {
+   "method": "sound.loc",
+   "kind": "call"
+  },
+  {
+   "method": "sound.broadcast",
+   "kind": "call"
+  },
+  {
+   "method": "sound.jingle",
+   "kind": "call"
+  },
+  {
+   "method": "sound.song",
+   "kind": "call"
+  },
+  {
+   "method": "persistence.save",
+   "kind": "call"
+  },
+  {
+   "method": "persistence.trySave",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.open",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.options",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.close",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.closeModal",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.closeInterruptible",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.interruptSkillActions",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.openSubInterface",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.closeSubInterface",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.setMinimapState",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.getMinimapState",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.claimMinimapState",
+   "kind": "call"
+  },
+  {
+   "method": "dialog.releaseMinimapState",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.openRoot",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.openModal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.closeModal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.currentModal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.isModalOpen",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.openChatboxModal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.closeChatboxModal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.currentChatboxModal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.chatboxModalData",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.isChatboxModalOpen",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.openSidemodal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.closeSidemodal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.currentSidemodal",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.openInventorySidePanel",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.restoreNormalInventory",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.focusTab",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.runScript",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.setVarbit",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.setWidgetFlags",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.setWidgetText",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.onClose",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.onOpen",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.triggerCloseHooks",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.queueWidgetEvent",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.queueClientScript",
+   "kind": "call"
+  },
+  {
+   "method": "interfaces.isGroupOpen",
+   "kind": "call"
+  },
+  {
+   "method": "viewport.mainmodalUid",
+   "kind": "call"
+  },
+  {
+   "method": "viewport.sidemodalUid",
+   "kind": "call"
+  },
+  {
+   "method": "viewport.trackerFrontUid",
+   "kind": "call"
+  },
+  {
+   "method": "viewport.popoutUid",
+   "kind": "call"
+  },
+  {
+   "method": "viewport.uid",
+   "kind": "call"
+  },
+  {
+   "method": "viewport.rootInterfaceId",
+   "kind": "call"
+  },
+  {
+   "method": "client.queueGamemodeSnapshot",
+   "kind": "call"
+  },
+  {
+   "method": "client.registerSnapshotEncoder",
+   "kind": "call"
+  },
+  {
+   "method": "client.send",
+   "kind": "call"
+  },
+  {
+   "method": "client.queueSpellResult",
+   "kind": "call"
+  },
+  {
+   "method": "movement.teleport",
+   "kind": "call"
+  },
+  {
+   "method": "movement.requestTeleport",
+   "kind": "call"
+  },
+  {
+   "method": "movement.forcedMovement",
+   "kind": "call"
+  },
+  {
+   "method": "movement.faceTile",
+   "kind": "call"
+  },
+  {
+   "method": "movement.walkStep",
+   "kind": "call"
+  },
+  {
+   "method": "movement.setTemporaryAnimations",
+   "kind": "call"
+  },
+  {
+   "method": "movement.registerTransientSceneExit",
+   "kind": "call"
+  },
+  {
+   "method": "movement.transientSceneExit",
+   "kind": "call"
+  },
+  {
+   "method": "movement.releaseTransientSceneExit",
+   "kind": "call"
+  },
+  {
+   "method": "pathing.findPath",
+   "kind": "call"
+  },
+  {
+   "method": "pathing.findPathSteps",
+   "kind": "call"
+  },
+  {
+   "method": "pathing.canActorStep",
+   "kind": "call"
+  },
+  {
+   "method": "pathing.canNpcStep",
+   "kind": "call"
+  },
+  {
+   "method": "pathing.collisionFlagAt",
+   "kind": "call"
+  },
+  {
+   "method": "pathing.projectileRaycast",
+   "kind": "call"
+  },
+  {
+   "method": "camera.reset",
+   "kind": "call"
+  },
+  {
+   "method": "camera.lookAt",
+   "kind": "call"
+  },
+  {
+   "method": "camera.move",
+   "kind": "call"
+  },
+  {
+   "method": "camera.shake",
+   "kind": "call"
+  },
+  {
+   "method": "projectiles.launch",
+   "kind": "call"
+  },
+  {
+   "method": "projectiles.launchForViewers",
+   "kind": "call"
+  },
+  {
+   "method": "projectiles.buildSpellLaunch",
+   "kind": "call"
+  },
+  {
+   "method": "scheduler.after",
+   "kind": "call"
+  },
+  {
+   "method": "scheduler.repeat",
+   "kind": "call"
+  },
+  {
+   "method": "scheduler.at",
+   "kind": "call"
+  },
+  {
+   "method": "scheduler.cancel",
+   "kind": "call"
+  },
+  {
+   "method": "scripts.run",
+   "kind": "script"
+  },
+  {
+   "method": "instances.spawnNpc",
+   "kind": "call"
+  },
+  {
+   "method": "instances.buildTemplate",
+   "kind": "call"
+  },
+  {
+   "method": "instances.create",
+   "kind": "call"
+  },
+  {
+   "method": "instances.createShared",
+   "kind": "call"
+  },
+  {
+   "method": "instances.get",
+   "kind": "call"
+  },
+  {
+   "method": "instances.dispose",
+   "kind": "call"
+  },
+  {
+   "method": "scenes.define",
+   "kind": "call"
+  },
+  {
+   "method": "scenes.placeLoc",
+   "kind": "call"
+  },
+  {
+   "method": "scenes.removeLoc",
+   "kind": "call"
+  },
+  {
+   "method": "scenes.setAccess",
+   "kind": "call"
+  },
+  {
+   "method": "scenes.enter",
+   "kind": "call"
+  },
+  {
+   "method": "groups.define",
+   "kind": "call"
+  },
+  {
+   "method": "groups.addMember",
+   "kind": "call"
+  },
+  {
+   "method": "groups.removeMember",
+   "kind": "call"
+  },
+  {
+   "method": "groups.members",
+   "kind": "call"
+  },
+  {
+   "method": "locs.commitChanges",
+   "kind": "call"
+  },
+  {
+   "method": "locs.emitChange",
+   "kind": "call"
+  },
+  {
+   "method": "locs.sendChangeToPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "locs.spawnForPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "locs.replaceTemporary",
+   "kind": "call"
+  },
+  {
+   "method": "locs.removeTemporary",
+   "kind": "call"
+  },
+  {
+   "method": "locs.clearTemporary",
+   "kind": "call"
+  },
+  {
+   "method": "locs.isAdjacentToLoc",
+   "kind": "call"
+  },
+  {
+   "method": "locs.isAdjacentToNpc",
+   "kind": "call"
+  },
+  {
+   "method": "locs.isWithinNpcRange",
+   "kind": "call"
+  },
+  {
+   "method": "locs.resolveTransformId",
+   "kind": "call"
+  },
+  {
+   "method": "locs.placement",
+   "kind": "call"
+  },
+  {
+   "method": "locs.livePlacement",
+   "kind": "call"
+  },
+  {
+   "method": "combat.isPlayerInCombat",
+   "kind": "call"
+  },
+  {
+   "method": "combat.isPlayerStunned",
+   "kind": "call"
+  },
+  {
+   "method": "combat.stunPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "combat.applySelfDamage",
+   "kind": "call"
+  },
+  {
+   "method": "combat.applyPlayerHitsplat",
+   "kind": "call"
+  },
+  {
+   "method": "combat.applyNpcDamageToPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "combat.applyStatuses",
+   "kind": "call"
+  },
+  {
+   "method": "combat.clearPlayerFaceTarget",
+   "kind": "call"
+  },
+  {
+   "method": "combat.queueCombatState",
+   "kind": "call"
+  },
+  {
+   "method": "combat.setAttackDelay",
+   "kind": "call"
+  },
+  {
+   "method": "combat.resolvePlayerAttackType",
+   "kind": "call"
+  },
+  {
+   "method": "combat.hasRecentPvpCombat",
+   "kind": "call"
+  },
+  {
+   "method": "combat.queueInstantSpecial",
+   "kind": "call"
+  },
+  {
+   "method": "actions.request",
+   "kind": "call"
+  },
+  {
+   "method": "actions.schedule",
+   "kind": "call"
+  },
+  {
+   "method": "actions.pending",
+   "kind": "call"
+  },
+  {
+   "method": "actions.cancel",
+   "kind": "call"
+  },
+  {
+   "method": "actions.cancelSequence",
+   "kind": "call"
+  },
+  {
+   "method": "magic.checkCost",
+   "kind": "call"
+  },
+  {
+   "method": "magic.maxCasts",
+   "kind": "call"
+  },
+  {
+   "method": "magic.validateCast",
+   "kind": "call"
+  },
+  {
+   "method": "magic.beginLocSpell",
+   "kind": "call"
+  },
+  {
+   "method": "magic.unmetUnlockRequirement",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.watchDeath",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.deathReceipt",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.commitDeathReceipt",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.get",
+   "kind": "hot"
+  },
+  {
+   "method": "npcs.spawn",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.findBySource",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.setMovementPolicy",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.claimSource",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.setRoaming",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.remove",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.replace",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.despawnForRespawn",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.findNearby",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.nearby",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.nearbyAt",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.moveTo",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.stop",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.teleport",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.relocate",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.faceTile",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.facePlayer",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.hasLineOfSightToPlayer",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.engageCombat",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.forcedChat",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.seq",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.spotAnim",
+   "kind": "call"
+  },
+  {
+   "method": "npcs.isVisibleTo",
+   "kind": "call"
+  },
+  {
+   "method": "rewards.grant",
+   "kind": "call"
+  },
+  {
+   "method": "rewards.getGrant",
+   "kind": "call"
+  },
+  {
+   "method": "itemInstances.issue",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.drop",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.collect",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.isOwnedBy",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.grant",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.getGrant",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.spawn",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.remove",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.query",
+   "kind": "call"
+  },
+  {
+   "method": "groundItems.registerStatic",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.registerTracker",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.unregisterTracker",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.stopInteraction",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tileKey",
+   "kind": "call"
+  },
+  {
+   "method": "secrets.hash",
+   "kind": "call"
+  },
+  {
+   "method": "secrets.verify",
+   "kind": "call"
+  },
+  {
+   "method": "sessions.open",
+   "kind": "call"
+  },
+  {
+   "method": "sessions.close",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.spawn",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.board",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.move",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.position",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.view",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.worldTile",
+   "kind": "call"
+  },
+  {
+   "method": "worldEntities.remove",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.add",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.addWithRandomDuration",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.get",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.getByTile",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.has",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.hasTile",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.remove",
+   "kind": "call"
+  },
+  {
+   "method": "gathering.tracker.setExpiry",
+   "kind": "call"
+  },
+  {
+   "method": "registry.invokeEngine",
+   "kind": "call"
+  },
+  {
+   "method": "events.off",
+   "kind": "call"
+  },
+  {
+   "method": "script.terminate",
+   "kind": "call"
+  },
+  {
+   "method": "script.onTerminate",
+   "kind": "call"
+  },
+  {
+   "method": "movement.walkStep.completed",
+   "kind": "call"
+  },
+  {
+   "method": "movement.walkStep.cancel",
+   "kind": "call"
+  },
+  {
+   "method": "hooks.provider",
+   "kind": "call"
+  },
+  {
+   "method": "hooks.widgetClose",
+   "kind": "call"
+  },
+  {
+   "method": "hooks.gamemode",
+   "kind": "call"
+  }
+ ]
+}

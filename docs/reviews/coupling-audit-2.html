@@ -1,0 +1,736 @@
+<title>Runic Coupling Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (72ch) with full-width figure bands for the diagram, heatmap and matrix. */
+:root {
+  --bg: #f2f4f5;
+  --surface: #ffffff;
+  --surface-2: #e9edee;
+  --fg: #16201f;
+  --muted: #5a6866;
+  --line: #d3dad9;
+  --accent: #a8532a;
+  --gen: #1f8a7a;
+  --param: #4f6d8f;
+  --osrs: #b5442f;
+  --design: #b07a1f;
+  --heat-0: #e9eeec; --heat-1: #f2d9cf; --heat-2: #e3a78f; --heat-3: #c9674a; --heat-4: #8f3a22;
+  --heat-ink-hi: #fff7f3;
+  --display: "Bricolage Grotesque", "Avenir Next", "Helvetica Neue", sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121716; --surface: #1a2120; --surface-2: #222b29; --fg: #e8ecea; --muted: #9aa8a5; --line: #2d3836;
+    --accent: #d9814f; --gen: #3fb39f; --param: #85a4c6; --osrs: #e0674f; --design: #d3a04a;
+    --heat-0: #202827; --heat-1: #4a2e26; --heat-2: #7a4030; --heat-3: #b9563c; --heat-4: #e8785a;
+    --heat-ink-hi: #1a0f0b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121716; --surface: #1a2120; --surface-2: #222b29; --fg: #e8ecea; --muted: #9aa8a5; --line: #2d3836;
+  --accent: #d9814f; --gen: #3fb39f; --param: #85a4c6; --osrs: #e0674f; --design: #d3a04a;
+  --heat-0: #202827; --heat-1: #4a2e26; --heat-2: #7a4030; --heat-3: #b9563c; --heat-4: #e8785a;
+  --heat-ink-hi: #1a0f0b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; margin: 0;
+}
+.col { max-width: 76ch; margin: 0 auto; }
+.wide { max-width: 1100px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.01em; margin-top: 64px; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+.col > p, .col > ul { margin-top: 14px; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 3px; word-break: break-word; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { padding-top: 56px; display: grid; gap: 18px; }
+.lede { font-size: 1.18rem; line-height: 1.5; max-width: 62ch; }
+.verdict { border-left: 4px solid var(--accent); padding: 4px 0 4px 18px; margin-top: 28px; display: grid; gap: 10px; }
+.verdict p { max-width: 66ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px 22px; font-size: 0.85rem; color: var(--muted); margin-top: 18px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; background: var(--sw); }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 36px; }
+.numbers div { background: var(--surface); padding: 16px 14px; display: grid; gap: 4px; align-content: start; }
+.numbers b { font-family: var(--display); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.numbers small { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+figure { margin: 24px 0 0; }
+figure svg { display: block; width: 100%; height: auto; max-width: 100%; }
+figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; max-width: 72ch; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin-top: 18px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); }
+th { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td:last-child, th:last-child { padding-right: 0; }
+.chip { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 2px 7px; border-radius: 3px; white-space: nowrap; color: var(--fg); background: var(--surface-2); }
+.chip.ok { background: color-mix(in srgb, var(--gen) 18%, var(--surface)); color: var(--gen); }
+.chip.part { background: color-mix(in srgb, var(--design) 20%, var(--surface)); color: var(--design); }
+.chip.no { background: color-mix(in srgb, var(--osrs) 18%, var(--surface)); color: var(--osrs); }
+.chip.s, .chip.m, .chip.l { font-weight: 600; }
+/* heatmap */
+.heat { display: grid; grid-template-columns: minmax(130px, 1.3fr) repeat(5, minmax(64px, 1fr)) minmax(72px, 0.8fr); gap: 2px; font-size: 0.86rem; margin-top: 22px; min-width: 620px; }
+.heat .h { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; align-self: end; line-height: 1.25; }
+.heat .r { padding: 8px 8px; background: var(--surface); display: flex; align-items: center; gap: 8px; min-width: 0; }
+.heat .r b { font-weight: 600; }
+.heat .r small { color: var(--muted); font-family: var(--mono); font-size: 0.7rem; }
+.heat .c { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; min-height: 38px; border-radius: 2px; }
+.heat .c.l0 { background: var(--heat-0); color: var(--muted); }
+.heat .c.l1 { background: var(--heat-1); color: var(--fg); }
+.heat .c.l2 { background: var(--heat-2); color: #1a0f0b; }
+.heat .c.l3 { background: var(--heat-3); color: var(--heat-ink-hi); }
+.heat .c.l4 { background: var(--heat-4); color: var(--heat-ink-hi); }
+.heat .c.d { background: repeating-linear-gradient(135deg, var(--heat-0) 0 4px, var(--surface-2) 4px 8px); color: var(--muted); font-weight: 400; }
+.heat .t { font-family: var(--display); font-weight: 700; font-size: 1rem; display: flex; align-items: center; justify-content: center; background: var(--surface); }
+.heatkey { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.8rem; color: var(--muted); margin-top: 12px; align-items: center; }
+.heatkey i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; }
+/* findings */
+.finding { border-top: 1px solid var(--line); padding: 26px 0 8px; display: grid; grid-template-columns: 56px 1fr; gap: 6px 18px; }
+.finding .n { font-family: var(--display); font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -0.03em; }
+.finding h3 { grid-column: 2; }
+.finding .meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.finding .body { grid-column: 2; display: grid; gap: 10px; margin-top: 8px; }
+.finding .body p { max-width: 70ch; }
+.finding .ev { font-size: 0.86rem; display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.finding .ev li { padding-left: 14px; text-indent: -14px; }
+.finding .ev li::before { content: "›"; color: var(--accent); margin-right: 6px; }
+.finding .lab { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 2px; }
+.tag { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; }
+.tag.osrs { color: var(--osrs); } .tag.param { color: var(--param); } .tag.gen { color: var(--gen); } .tag.design { color: var(--design); }
+/* walkthrough */
+.steps { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 22px; }
+.step { background: var(--surface); padding: 14px 16px; display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; align-items: start; }
+.step .k { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 3px; }
+.step .k.fork { color: var(--osrs); } .step .k.rewrite { color: var(--design); } .step .k.reuse { color: var(--gen); } .step .k.config { color: var(--param); }
+.step p { font-size: 0.95rem; max-width: 70ch; }
+.step b { font-weight: 600; }
+pre { background: var(--surface-2); padding: 14px 16px; border-radius: 4px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; margin: 16px 0 0; }
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+.twocol > div { min-width: 0; }
+.twocol h3 { margin-bottom: 8px; }
+.twocol ul { margin: 0; padding-left: 18px; font-size: 0.95rem; display: grid; gap: 6px; }
+/* roadmap */
+.road { margin-top: 18px; width: 100%; border-collapse: collapse; }
+.road td:first-child { font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: var(--accent); width: 36px; }
+.dont { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.dont li { padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); font-size: 0.95rem; }
+.dont b { font-weight: 600; }
+footer { margin-top: 64px; font-size: 0.82rem; color: var(--muted); max-width: 72ch; }
+@media (max-width: 640px) {
+  .finding { grid-template-columns: 1fr; }
+  .finding h3, .finding .meta, .finding .body { grid-column: 1; }
+  .twocol { grid-template-columns: 1fr; }
+  .step { grid-template-columns: 1fr; }
+  header { padding-top: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) { a { transition: color 120ms; } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="col">
+<header>
+  <div class="eyebrow">Engineering report · branch claude/runic-generalize · PR #8 · read at d6cf82d0 · 2026-10-23</div>
+  <h1>Runic Coupling Audit</h1>
+  <p class="lede">The second look at what in Runic is still Old School RuneScape, what the generalization refactor actually moved, and what a game with its own IP would still have to fork. Line numbers are from the tree at <code>d6cf82d0</code>.</p>
+  <div class="legend">
+    <span style="--sw: var(--gen)">Generic</span>
+    <span style="--sw: var(--param)">Parameterized (OSRS defaults in data)</span>
+    <span style="--sw: var(--osrs)">OSRS-coupled in code</span>
+    <span style="--sw: var(--design)">OSRS by design (the example game)</span>
+  </div>
+</header>
+
+<div class="verdict">
+  <p><b>Verdict.</b> The refactor did what the first review asked, and the code backs the status table in <code>GENERALIZATION-REVIEW.md</code> on eight of nine phases. The engine now reads ids, constants, prayers, spell tables and assets from data, and the per-hit OSRS rules sit behind a <code>Ruleset</code> trait in their own crate. The parity work that landed afterwards (prayer drain, conflicts, PvP, specials, ammo, trade, friends) mostly kept to the pattern.</p>
+  <p>What is left is a different kind of coupling. It is no longer numbers in the wrong file. It is the <em>shape</em> of the seams: a ruleset with 17 mandatory methods and no defaults, a provider contract of 16 undocumented string pairs named after the retired TypeScript server, a boot path that refuses any gamemode but <code>vanilla</code> and <code>leagues-v</code>, a pack build that hardwires one entry file and one data directory, and 256 content imports that reach into the OSRS client port for skill ids and varps. None of these would block the OSRS clone. All of them block a second game.</p>
+</div>
+
+<div class="numbers">
+  <div><b>43,185</b><small>Rust lines across 12 engine crates</small></div>
+  <div><b>50.7%</b><small>of that is kit-sim (21,919 lines, 31 files)</small></div>
+  <div><b>1,499</b><small>lines moved behind the Ruleset into the OSRS ruleset crate</small></div>
+  <div><b>17 / 0</b><small>Ruleset methods / default impls</small></div>
+  <div><b>148</b><small>ids in 17 groups in rules.json (was scattered consts)</small></div>
+  <div><b>16</b><small>string-named provider members the engine expects</small></div>
+  <div><b>501</b><small>host methods on @runic/kit (498 at the split)</small></div>
+  <div><b>256</b><small>content import sites reaching into apps/client</small></div>
+  <div><b>150k</b><small>client TS lines; 7,640 in OsrsClient.ts</small></div>
+</div>
+</div>
+
+<div class="wide">
+<h2 style="max-width: 76ch; margin-left: auto; margin-right: auto;">Where the OSRS knowledge lives now</h2>
+<figure>
+<svg viewBox="0 0 980 560" role="img" aria-label="Layer diagram of Runic from client to cache, colour coded generic, parameterized, OSRS-coupled and OSRS by design, with numbered coupling hotspots">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    <marker id="arrhot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--osrs)"/></marker>
+  </defs>
+  <g font-family="var(--mono)" font-size="11" fill="currentColor">
+    <!-- layer labels -->
+    <text x="12" y="38" font-size="10" letter-spacing="1" fill="var(--muted)">CLIENT · apps/client · 150k lines</text>
+    <text x="12" y="158" font-size="10" letter-spacing="1" fill="var(--muted)">CONTENT · content/ · 135.7k lines</text>
+    <text x="12" y="262" font-size="10" letter-spacing="1" fill="var(--muted)">KIT · packages/ · 7.6k lines</text>
+    <text x="12" y="366" font-size="10" letter-spacing="1" fill="var(--muted)">ENGINE · engine/ · 43.2k lines</text>
+    <text x="12" y="514" font-size="10" letter-spacing="1" fill="var(--muted)">ASSETS</text>
+
+    <!-- client row -->
+    <rect x="12" y="48" width="200" height="60" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="22" y="70" fill="#fff" font-weight="600">rs/ Java port · 55.7k</text>
+    <text x="22" y="88" fill="#fff" font-size="10">dat2 + CS2 decoders, VM</text>
+    <rect x="222" y="48" width="200" height="60" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="232" y="70" fill="#fff" font-weight="600">widgets/ + ui/ · 29.7k</text>
+    <text x="232" y="88" fill="#fff" font-size="10">IF renderer, React shell</text>
+    <rect x="432" y="48" width="220" height="60" rx="3" fill="var(--osrs)"/>
+    <text x="442" y="70" fill="#fff" font-weight="600">game/ · 55.5k</text>
+    <text x="442" y="88" fill="#fff" font-size="10">OsrsClient.ts 7,640, title screen</text>
+    <rect x="662" y="48" width="150" height="60" rx="3" fill="var(--osrs)"/>
+    <text x="672" y="70" fill="#fff" font-weight="600">common/vars + ui</text>
+    <text x="672" y="88" fill="#fff" font-size="10">135 varp consts, league ids</text>
+    <rect x="822" y="48" width="146" height="60" rx="3" fill="var(--param)"/>
+    <text x="832" y="70" fill="#fff" font-weight="600">ClientLayout.ts</text>
+    <text x="832" y="88" fill="#fff" font-size="10">from the entry frame</text>
+
+    <!-- content row -->
+    <rect x="12" y="168" width="150" height="60" rx="3" fill="var(--osrs)"/>
+    <text x="22" y="190" fill="#fff" font-weight="600">pack.ts (entry)</text>
+    <text x="22" y="208" fill="#fff" font-size="10">hardwired to vanilla</text>
+    <rect x="172" y="168" width="300" height="60" rx="3" fill="var(--design)"/>
+    <text x="182" y="190" fill="#fff" font-weight="600">gamemodes/vanilla · 105.8k · 808 files</text>
+    <text x="182" y="208" fill="#fff" font-size="10">quests, skills, UI, data providers</text>
+    <rect x="482" y="168" width="170" height="60" rx="3" fill="var(--design)"/>
+    <text x="492" y="190" fill="#fff" font-weight="600">leagues-v · 29.6k</text>
+    <text x="492" y="208" fill="#fff" font-size="10">a layer on vanilla, not a game</text>
+    <rect x="662" y="168" width="306" height="60" rx="3" fill="var(--design)"/>
+    <text x="672" y="190" fill="#fff" font-weight="600">content/data + data/engine</text>
+    <text x="672" y="208" fill="#fff" font-size="10">rules.json, 6.6 MB item-rules, drop tables</text>
+
+    <!-- kit row -->
+    <rect x="12" y="272" width="240" height="60" rx="3" fill="var(--param)"/>
+    <text x="22" y="294" fill="#fff" font-weight="600">@runic/kit · 4,076</text>
+    <text x="22" y="312" fill="#fff" font-size="10">501 host methods, 37 gamemode hooks</text>
+    <rect x="262" y="272" width="170" height="60" rx="3" fill="var(--design)"/>
+    <text x="272" y="294" fill="#fff" font-weight="600">the OSRS kit · 473</text>
+    <text x="272" y="312" fill="#fff" font-size="10">gameframe, MakeX, timers</text>
+    <rect x="442" y="272" width="210" height="60" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="452" y="294" fill="#fff" font-weight="600">runic · 2,606</text>
+    <text x="452" y="312" fill="#fff" font-size="10">reconciler, dialogue, widgets</text>
+    <rect x="662" y="272" width="306" height="60" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="672" y="294" fill="#fff" font-weight="600">protocol · 459 (generated)</text>
+    <text x="672" y="312" fill="#fff" font-size="10">wire.ts from kit-protocol build.rs</text>
+
+    <!-- engine row 1 -->
+    <rect x="12" y="376" width="150" height="58" rx="3" fill="var(--param)"/>
+    <text x="22" y="397" fill="#fff" font-weight="600">kit-server · 2,140</text>
+    <text x="22" y="414" fill="#fff" font-size="10">boot, gateway, validator</text>
+    <rect x="172" y="376" width="300" height="58" rx="3" fill="var(--param)"/>
+    <text x="182" y="397" fill="#fff" font-weight="600">kit-sim · 21,919 · 31 files</text>
+    <text x="182" y="414" fill="#fff" font-size="10">tick, combat, magic, trade, social, dialog</text>
+    <rect x="482" y="376" width="170" height="58" rx="3" fill="var(--design)"/>
+    <text x="492" y="397" fill="#fff" font-weight="600">OSRS ruleset crate · 1,499</text>
+    <text x="492" y="414" fill="#fff" font-size="10">impl Ruleset (17 methods)</text>
+    <rect x="662" y="376" width="146" height="58" rx="3" fill="var(--param)"/>
+    <text x="672" y="397" fill="#fff" font-weight="600">kit-combat · 2,707</text>
+    <text x="672" y="414" fill="#fff" font-size="10">RSMod formulas</text>
+    <rect x="818" y="376" width="150" height="58" rx="3" fill="var(--param)"/>
+    <text x="828" y="397" fill="#fff" font-weight="600">kit-protocol · 3,957</text>
+    <text x="828" y="414" fill="#fff" font-size="10">39 msgs, 21 intents</text>
+    <!-- engine row 2 -->
+    <rect x="12" y="442" width="130" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="22" y="460" fill="#fff" font-weight="600">kit-world 2,986</text>
+    <text x="22" y="476" fill="#fff" font-size="10">collision, routes</text>
+    <rect x="152" y="442" width="130" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="162" y="460" fill="#fff" font-weight="600">kit-items 2,316</text>
+    <text x="162" y="476" fill="#fff" font-size="10">inv, bank, skills</text>
+    <rect x="292" y="442" width="130" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="302" y="460" fill="#fff" font-weight="600">kit-ground 1,582</text>
+    <text x="302" y="476" fill="#fff" font-size="10">drops (nested tables)</text>
+    <rect x="432" y="442" width="130" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="442" y="460" fill="#fff" font-weight="600">kit-tasks 942</text>
+    <text x="442" y="476" fill="#fff" font-size="10">queues, timers</text>
+    <rect x="572" y="442" width="130" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="582" y="460" fill="#fff" font-weight="600">kit-content 1,268</text>
+    <text x="582" y="476" fill="#fff" font-size="10">QuickJS sandbox</text>
+    <rect x="712" y="442" width="130" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="722" y="460" fill="#fff" font-weight="600">kit-cache 1,446</text>
+    <text x="722" y="476" fill="#fff" font-size="10">dat2, Definitions</text>
+    <rect x="852" y="442" width="116" height="44" rx="3" fill="var(--gen)" opacity="0.9"/>
+    <text x="862" y="460" fill="#fff" font-weight="600">kit-core 423</text>
+    <text x="862" y="476" fill="#fff" font-size="10">tick, RNG, roots</text>
+
+    <!-- assets -->
+    <rect x="12" y="520" width="300" height="32" rx="3" fill="var(--design)"/>
+    <text x="22" y="541" fill="#fff" font-weight="600">caches/osrs-237_2026-03-25 · 195 MB · pinned</text>
+    <rect x="322" y="520" width="646" height="32" rx="3" fill="none" stroke="var(--gen)" stroke-dasharray="4 3"/>
+    <text x="332" y="541" fill="var(--gen)" font-weight="600">a second game ships its own dat2 cache: same format, no tooling in this repo to author one</text>
+
+    <!-- arrows -->
+    <!-- content imports client: hotspot -->
+    <line x1="322" y1="168" x2="520" y2="110" stroke="var(--osrs)" stroke-width="2" marker-end="url(#arrhot)"/>
+    <text x="400" y="128" fill="var(--osrs)" font-size="10" font-weight="600">256 imports (rs/skill 166, vars 42)</text>
+    <!-- content -> kit -->
+    <line x1="322" y1="228" x2="140" y2="272" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="196" y="256" font-size="10" fill="var(--muted)">typed against</text>
+    <!-- kit-server -> rules-osrs hotspot -->
+    <path d="M162,386 C300,340 460,340 560,376" fill="none" stroke="var(--osrs)" stroke-width="2" marker-end="url(#arrhot)"/>
+    <text x="320" y="352" fill="var(--osrs)" font-size="10" font-weight="600">for_gamemode("vanilla" | "leagues-v") else refuse to boot</text>
+    <!-- sim -> content providers hotspot -->
+    <path d="M322,376 C330,340 380,300 420,232" fill="none" stroke="var(--osrs)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrhot)"/>
+    <text x="398" y="255" fill="var(--osrs)" font-size="10" font-weight="600" transform="rotate(-62 398 255)">16 providers by string</text>
+    <!-- engine -> cache -->
+    <line x1="777" y1="486" x2="200" y2="520" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="520" y="508" font-size="10" fill="var(--muted)">Definitions over dyn AssetSource (done)</text>
+
+    <!-- hotspot badges -->
+    <g font-weight="700" font-size="11">
+      <circle cx="640" cy="48" r="10" fill="var(--osrs)"/><text x="640" y="52" text-anchor="middle" fill="#fff">11</text>
+      <circle cx="800" cy="48" r="10" fill="var(--osrs)"/><text x="800" y="52" text-anchor="middle" fill="#fff">5</text>
+      <circle cx="150" cy="168" r="10" fill="var(--osrs)"/><text x="150" y="172" text-anchor="middle" fill="#fff">4</text>
+      <circle cx="240" cy="272" r="10" fill="var(--osrs)"/><text x="240" y="276" text-anchor="middle" fill="#fff">3</text>
+      <circle cx="150" cy="376" r="10" fill="var(--osrs)"/><text x="150" y="380" text-anchor="middle" fill="#fff">1</text>
+      <circle cx="460" cy="376" r="10" fill="var(--osrs)"/><text x="460" y="380" text-anchor="middle" fill="#fff">2</text>
+      <circle cx="430" cy="434" r="10" fill="var(--osrs)"/><text x="430" y="438" text-anchor="middle" fill="#fff">7</text>
+      <circle cx="796" cy="376" r="10" fill="var(--osrs)"/><text x="796" y="380" text-anchor="middle" fill="#fff">12</text>
+      <circle cx="956" cy="376" r="10" fill="var(--osrs)"/><text x="956" y="380" text-anchor="middle" fill="#fff">13</text>
+    </g>
+  </g>
+</svg>
+<figcaption>Each box is one crate, package or directory with its line count. Fill colour is the audit's reading of the whole unit; the numbered badges are the findings below, placed where the coupling is. The two red arrows are dependencies pointing the wrong way: content importing the client, and the server importing one ruleset crate by name.</figcaption>
+</figure>
+</div>
+
+<div class="col">
+<h2>What the refactor achieved, checked against the code</h2>
+<p>The status table in <code>GENERALIZATION-REVIEW.md</code> section 7 claims nine phases done. Each was checked against the tree, not the doc.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Phase</th><th>Claim</th><th>Verified</th><th>What the code still shows</th></tr></thead>
+  <tbody>
+    <tr><td>0 Guardrail</td><td>CI fails on new numeric consts in kit-sim</td><td><span class="chip part">partly</span></td><td><code>tools/check-sim-consts.mjs:55</code> matches only <code>const NAME: &lt;numeric&gt; =</code>. Inline literals, <code>&amp;str</code> tables and every other crate are invisible to it (finding 6).</td></tr>
+    <tr><td>1 Ids table</td><td>One <code>Ids</code> struct, 148 values</td><td><span class="chip ok">yes</span></td><td>The schema itself still names items: <code>ids.json</code> carries <code>ringOfRecoil</code>, <code>tumekensShadow</code>, <code>slayerStaff</code>, <code>slayerStaffE</code>, <code>magicDart</code>, <code>retribution</code>. kit-sim reads <code>tumekens_shadow</code> at <code>combat.rs:1134</code> (finding 8).</td></tr>
+    <tr><td>2 Constants</td><td>Timers and ratios in <code>Constants</code></td><td><span class="chip ok">yes</span></td><td><code>rules.rs:140-141</code> adds <code>recoil_charges</code> and <code>slayer_staff_e_charges</code>, two item-named fields on the engine's struct.</td></tr>
+    <tr><td>3 Ruleset crate</td><td>Trait in kit-sim, impl in the OSRS ruleset crate</td><td><span class="chip ok">yes</span></td><td>Clean move; kit-sim has no ruleset dependency. The trait is 17 mandatory methods with no defaults, and the server only knows this one impl (findings 1 and 2).</td></tr>
+    <tr><td>4 Pack-data tables</td><td>Prayers and spell rules from the pack</td><td><span class="chip ok">yes</span></td><td>Held up under the later prayer work: groups, conflicts, requirements, unlocks and sounds are all data (<code>combat.rs:930</code>). The newest commit adds one inline <code>bonuses[13]</code> (<code>equip.rs:150</code>).</td></tr>
+    <tr><td>5 Kit split</td><td>the OSRS kit; 20 refused methods removed</td><td><span class="chip part">partly</span></td><td>498 methods at the split, 501 now. <code>combat.queueGraniteMaulSpecial</code> was listed for deletion but is live again: <code>host.ts:597</code>, <code>services.rs:1410</code> (finding 9).</td></tr>
+    <tr><td>6 Item spells</td><td>Alch, superheat, enchant are content</td><td><span class="chip ok">yes</span></td><td><code>kit/cast.rs</code> lost 500 lines; vanilla's <code>itemSpells.ts</code> owns them.</td></tr>
+    <tr><td>7 Cache facade</td><td>No <code>Dat2Cache</code> in kit-sim or kit-server</td><td><span class="chip ok">yes</span></td><td>Confirmed by grep. <code>Data.defs: Arc&lt;Definitions&gt;</code> (<code>dispatch.rs</code>).</td></tr>
+    <tr><td>8 Client layout</td><td>Root groups come from the entry frame</td><td><span class="chip part">partly</span></td><td>The engine keeps its own copy: <code>dispatch.rs:359-367 root_interface()</code> returns 548/164/165/601/161. The client falls back to 161, enum 1130 and script 914 at <code>widgetActionHandlers.ts:75-79</code> (finding 7).</td></tr>
+    <tr><td>Follow-up</td><td>Content rules ported, refusal arms gone</td><td><span class="chip ok">yes</span></td><td>Three generic host methods were added for it (<code>locs.placement</code>, <code>locs.moveCollision</code>, <code>followers.pauseFollow</code>).</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 style="margin-top: 36px;">New coupling that crept in with the parity features</h3>
+<ul>
+  <li><code>power_of_death_until</code>, a Leagues V relic, is a field on the engine's per-player state (<code>host.rs:141</code>, read at <code>special.rs:127,193</code>). The mechanic it carries (incoming melee halved while a weapon is worn) is generic; the name is not.</li>
+  <li><code>combat.queueGraniteMaulSpecial</code> returned as a real engine method backed by the generic <code>special::queue_instant</code> (commit <code>f6976f3a</code>).</li>
+  <li><code>Spell</code> gained <code>requires_demon</code>, <code>god_charge</code> and <code>training</code> (<code>magic.rs:16-54</code>); the demon check reads <code>"demonbaneVulnerability"</code> off the NPC combat JSON (<code>magic.rs:660-668</code>).</li>
+  <li>Tumeken's shadow attack speed 5 against 4 is an inline literal (<code>combat.rs:1134-1138</code>) the guard cannot see.</li>
+  <li>The friends chat and trade code carries 56 OSRS message strings ("chat-channel", "Other player is busy at the moment") in <code>social.rs</code> and <code>trade.rs</code>. Fine as defaults; listed so nobody counts them as generic.</li>
+</ul>
+</div>
+
+<div class="wide">
+<h2 style="max-width: 76ch; margin-left: auto; margin-right: auto;">Coupling heatmap</h2>
+<p style="max-width: 76ch; margin: 14px auto 0;">Five kinds of coupling scored 0 to 4 per unit, from the evidence in the findings. "By design" units are the OSRS example game and are hatched rather than scored. The total is the sum.</p>
+<div class="scroll">
+<div class="heat">
+  <div class="h">Unit</div><div class="h">Named OSRS entities</div><div class="h">Inline literals</div><div class="h">OSRS text or names in API</div><div class="h">OSRS-shaped types</div><div class="h">Boot or build hardwiring</div><div class="h">Total</div>
+
+  <div class="r"><b>kit-sim</b><small>21.9k</small></div><div class="c l3">3</div><div class="c l3">3</div><div class="c l3">3</div><div class="c l4">4</div><div class="c l1">1</div><div class="t">14</div>
+  <div class="r"><b>content build</b><small>pack.ts</small></div><div class="c l2">2</div><div class="c l1">1</div><div class="c l2">2</div><div class="c l1">1</div><div class="c l4">4</div><div class="t">10</div>
+  <div class="r"><b>apps/client</b><small>150k</small></div><div class="c l3">3</div><div class="c l2">2</div><div class="c l2">2</div><div class="c l1">1</div><div class="c l2">2</div><div class="t">10</div>
+  <div class="r"><b>@runic/kit</b><small>4.1k</small></div><div class="c l1">1</div><div class="c l0">0</div><div class="c l3">3</div><div class="c l3">3</div><div class="c l0">0</div><div class="t">7</div>
+  <div class="r"><b>kit-server</b><small>2.1k</small></div><div class="c l0">0</div><div class="c l1">1</div><div class="c l1">1</div><div class="c l0">0</div><div class="c l4">4</div><div class="t">6</div>
+  <div class="r"><b>kit-protocol</b><small>4.0k</small></div><div class="c l0">0</div><div class="c l1">1</div><div class="c l2">2</div><div class="c l3">3</div><div class="c l0">0</div><div class="t">6</div>
+  <div class="r"><b>kit-combat</b><small>2.7k</small></div><div class="c l0">0</div><div class="c l2">2</div><div class="c l0">0</div><div class="c l2">2</div><div class="c l0">0</div><div class="t">4</div>
+  <div class="r"><b>kit-ground</b><small>1.6k</small></div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l2">2</div><div class="c l0">0</div><div class="t">2</div>
+  <div class="r"><b>runic</b><small>2.6k</small></div><div class="c l0">0</div><div class="c l1">1</div><div class="c l1">1</div><div class="c l0">0</div><div class="c l0">0</div><div class="t">2</div>
+  <div class="r"><b>kit-world</b><small>3.0k</small></div><div class="c l0">0</div><div class="c l1">1</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="t">1</div>
+  <div class="r"><b>kit-items</b><small>2.3k</small></div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="t">0</div>
+  <div class="r"><b>kit-cache</b><small>1.4k</small></div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="t">0</div>
+  <div class="r"><b>kit-core, tasks, content</b><small>2.6k</small></div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="c l0">0</div><div class="t">0</div>
+  <div class="r"><b>OSRS ruleset crate</b><small>1.5k</small></div><div class="c d">design</div><div class="c d">design</div><div class="c d">design</div><div class="c d">design</div><div class="c l2">2</div><div class="t">&middot;</div>
+  <div class="r"><b>the OSRS kit, vanilla, data</b><small>136k</small></div><div class="c d">design</div><div class="c d">design</div><div class="c d">design</div><div class="c d">design</div><div class="c d">design</div><div class="t">&middot;</div>
+</div>
+</div>
+<div class="heatkey">
+  <span><i style="background: var(--heat-0)"></i>0 none</span>
+  <span><i style="background: var(--heat-1)"></i>1 a few sites</span>
+  <span><i style="background: var(--heat-2)"></i>2 a file</span>
+  <span><i style="background: var(--heat-3)"></i>3 several files</span>
+  <span><i style="background: var(--heat-4)"></i>4 structural</span>
+  <span><i style="background: repeating-linear-gradient(135deg, var(--heat-0) 0 3px, var(--surface-2) 3px 6px)"></i>OSRS by design</span>
+</div>
+<p style="max-width: 76ch; margin: 14px auto 0; font-size: 0.9rem; color: var(--muted);">The OSRS ruleset crate scores 2 on hardwiring because it decides which gamemode ids exist (<code>lib.rs:36</code>). That belongs to the server or the pack, not to one ruleset.</p>
+</div>
+
+<div class="col">
+<h2>Findings</h2>
+<p>Ranked by how much a second game would feel each one. Effort: S under a day, M a few days, L a week or more. Risk is parity risk: how likely the change moves the replay fixtures or the parity sweep.</p>
+
+<article class="finding">
+  <div class="n">1</div>
+  <h3>The server can only boot the OSRS gamemodes</h3>
+  <div class="meta"><span class="tag osrs">boot</span><span class="chip s">S</span><span class="chip">risk none</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li>the OSRS game's <code>engine/src/lib.rs:36</code>: <code>for_gamemode</code> is <code>matches!(gamemode, "vanilla" | "leagues-v")</code>.</li>
+      <li><code>engine/kit-server/src/main.rs:213-214</code>: <code>kit_rules_osrs::for_gamemode(&amp;c.gamemode).ok_or("no ruleset for gamemode")</code>. Any other id is a boot error.</li>
+      <li><code>engine/kit-server/src/main.rs:70-78</code>: the defaults are <code>gamemode: "vanilla"</code>, world 301, and the OSRS game's <code>dist/pack.js</code>.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The gamemode-to-ruleset decision lives inside the OSRS ruleset crate, so kit-server links to the OSRS ruleset crate by name and a new game cannot start without editing both.</p>
+    <p><span class="lab">Generalization</span>The pack manifest names its ruleset (<code>"ruleset": "osrs"</code>) and kit-server keeps a small registry (<code>osrs</code>, <code>default</code>). Delete <code>for_gamemode</code>; gamemode ids become free text, as the <code>main.rs:112-118</code> validation already allows. Pair with finding 2 so <code>default</code> exists.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">2</div>
+  <h3>Ruleset is 17 mandatory methods shaped around OSRS features</h3>
+  <div class="meta"><span class="tag param">seam shape</span><span class="chip m">M</span><span class="chip">risk low</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>engine/kit-sim/src/ruleset.rs:27-109</code>: <code>prayer_drain_resistance</code>, <code>prayers_depleted</code>, <code>pvp_skulls</code>, <code>pvp_area_refusal</code>, <code>death_grave</code>, <code>lost_item_drop</code>, <code>shape_special_hits</code>, <code>powered_max_hit</code>, <code>cast_anim</code>, <code>equip_traits</code>, <code>run_energy</code>. No method has a default body.</li>
+      <li>Signatures take kit-sim's concrete <code>World</code>, <code>Player</code>, <code>Special</code>, <code>Spell</code>, <code>PoweredStaff</code>, <code>Worn</code>; <code>SpellRoll::provider</code> (<code>ruleset.rs:112-121</code>) hands the impl untyped JSON by provider name.</li>
+      <li>The OSRS ruleset crate's <code>src/lib.rs:123-134</code>: <code>run_energy</code> is the one method that is pure policy over a rules struct; the rest reach into player state directly.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The trait is the list of places OSRS rules were found, not a model of what a game varies. A game with no PvP, no graves and no powered staves still implements all 17, and it does so against engine internals, so engine refactors break every ruleset.</p>
+    <p><span class="lab">Generalization</span>Give every method a default that is the neutral policy (no refusal, nothing skulls, everything kept to ground, hits unshaped, Magic/3 max hit, cast anim from the spell data). Then <code>impl Ruleset for Mine {}</code> compiles and the OSRS impl is unchanged. Move <code>combat_level</code>'s formula into rules data (<code>rules.json</code> already has a <code>combatLevel</code> key holding only the starting value) so most games never write Rust. Do not split the trait into sub-traits; defaults solve it with less surface.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">3</div>
+  <h3>The engine's content contract is 16 string pairs named after the retired TypeScript server</h3>
+  <div class="meta"><span class="tag osrs">undocumented contract</span><span class="chip m">M</span><span class="chip">risk low</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li>Grep of <code>member(world, "…", "…")</code> in <code>kit-sim/src</code>: <code>weaponData.getCombatProfiles</code>, <code>spellXp.getSpellBaseXp</code>, <code>spellData.{initSpellWidgetMapping, getAreaWeaponBonuses, getAllSpellData, getAllPoweredStaffSpellData}</code>, <code>specialAttack.getAll</code>, <code>runeData.{getStaffNegatedRunes, getSpellSupplies, filterSpellEquipment, consumeSpellRunes, consumeSpellEquipmentCharge}</code>, <code>projectileParams.getProjectileParams</code>, <code>prayers.{getAll, getBonusSets}</code>, <code>ammoData.getAmmoTable</code>.</li>
+      <li><code>kit-sim/src/kit/cast.rs:31-34</code>, <code>kit/wield.rs:123</code>, <code>combat.rs</code> (prayers): each is an <code>if let Some(f) = member(...)</code>, so a missing provider silently disables the feature.</li>
+      <li><code>packages/kit/src/content.ts:51-98</code>: 37 <code>GamemodeHooks</code>, five named after one OSRS feature (<code>allowsPoweredStaffPvp</code>, <code>promptLocSpellQuantity</code>, <code>getQuestListGroups</code>, <code>isDeathSupplyItem</code>, <code>getPlayerTypes</code>) plus <code>hooks.setTargetBonusPercentages</code> for undead and slayer.</li>
+      <li><code>ProviderKind</code> is now an open string, so nothing type-checks the names the engine will ask for.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>A second game must register providers called <code>runeData</code> and <code>specialAttack</code> with exactly these member names and JSON shapes, and can only learn them by reading kit-sim.</p>
+    <p><span class="lab">Generalization</span>One typed <code>EngineProviders</code> interface in <code>@runic/kit</code> with engine-owned names (<code>spells</code>, <code>runes</code>, <code>weapons</code>, <code>prayers</code>, <code>ammo</code>, <code>projectiles</code>, <code>specials</code>), set once as <code>kit.engine = {...}</code>, and a generated list like <code>host-methods.json</code> that the pack build checks. kit-sim reads the new names; vanilla's <code>registerRuneData</code> and friends become one adapter. The five feature-named hooks fold into the providers they describe.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">4</div>
+  <h3>The pack build knows exactly one game</h3>
+  <div class="meta"><span class="tag osrs">build</span><span class="chip s">S</span><span class="chip">risk none</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>packages/kit/scripts/pack.ts:16-22</code>: <code>GAMEMODES</code> is the OSRS game's directory, entry <code>pack.ts</code>, out <code>dist</code>. No flag selects another game.</li>
+      <li><code>packages/kit/scripts/pack-data.ts:15-59</code>: <code>DATA = content/data</code>, reads <code>apps/client/common/collectionlog/collection-log.json</code> by path, and a fixed list of ten data files (<code>doors</code>, <code>slayer-requirements</code>, <code>slayer-targets</code>, <code>music-tracks</code>, <code>music-regions</code>, <code>shops</code>, <code>stair-floors</code>, …).</li>
+      <li>the OSRS game's <code>pack.ts:17-22</code>: <code>register</code> always calls <code>registerVanilla</code>; <code>leagues-v</code> is a layer on it, not a second game. <code>content/tsconfig.json</code> lists only that entry.</li>
+      <li><code>pack.ts:44</code> <code>ALLOWED</code> lets the bundle read <code>apps/client/common</code>, <code>apps/client/custom</code>, <code>apps/client/rs</code>.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>"One pack serves every gamemode" was written for OSRS variants. A new IP cannot build a pack without forking two scripts and the entry file.</p>
+    <p><span class="lab">Generalization</span>A <code>game.json</code> per game directory (<code>entry</code>, <code>data</code>, <code>files[]</code>, <code>cache</code>, <code>ruleset</code>, <code>gamemodes[]</code>) and <code>build-pack --game &lt;game dir&gt;</code>; kit-server takes <code>--game</code> and reads the same file. Move the OSRS tree to a game directory of its own when it is cheap; the path change is mechanical.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">5</div>
+  <h3>Content depends on the OSRS client port, 256 times</h3>
+  <div class="meta"><span class="tag osrs">dependency direction</span><span class="chip m">M</span><span class="chip">risk none</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li>Import sites from <code>content/</code> into <code>apps/client/</code>: <code>rs/skill</code> 166, <code>common/vars</code> 42, <code>common/ui</code> 19, <code>common/gamemode</code> 7, <code>custom/items</code> 5, <code>rs/prayer</code> 4, <code>ui/fonts</code> 3, <code>common/CollisionFlag</code> 3.</li>
+      <li><code>apps/client/rs/skill/skills.ts</code>: the 24-skill <code>SkillId</code> enum content uses everywhere; <code>common/vars.ts</code> is 594 lines and 135 <code>VARP_</code>/<code>VARBIT_</code> consts.</li>
+      <li>the OSRS game's <code>vanilla/ui/login.ts:9-19</code> imports <code>sideJournal</code> and <code>vars</code> from the client; the OSRS game's <code>pack.ts:6</code> imports <code>CustomItemRegistry</code> from the client.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The vocabulary of the OSRS game (skills, varps, interface ids) is declared in the client, so a game's content transitively depends on the renderer and a second game would need its own fork of those client files to type its content.</p>
+    <p><span class="lab">Generalization</span>Reverse the arrow. <code>SkillId</code>, the varp and varbit consts and the UI ids move into the OSRS kit package (they are OSRS vocabulary, which is what that package is for); the client imports them from there. <code>CustomItemRegistry</code> moves into <code>@runic/kit</code> beside <code>widgets.ts</code>. Then drop <code>apps/client/*</code> from the pack's <code>ALLOWED</code> roots so the boundary is enforced at build.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">6</div>
+  <h3>The CI guard cannot see the coupling that is actually being added</h3>
+  <div class="meta"><span class="tag param">guardrail</span><span class="chip s">S</span><span class="chip">risk none</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>tools/check-sim-consts.mjs:55-57</code> matches <code>const NAME: &lt;numeric&gt; =</code> in <code>engine/kit-sim/src</code> only.</li>
+      <li>Invisible to it: <code>combat.rs:1134-1138</code> (speed 5/4), <code>dispatch.rs:359-367</code> (548/164/165/601/161), <code>dispatch.rs:724-729</code> (CS2 2379/55/600), <code>dispatch.rs:813,846,2037</code> (588, 2868, 915), <code>equip.rs:92-95,150</code> (<code>bonuses[10..13]</code>), <code>kit/wield.rs:36-60</code> (twelve sound ids by item-name substring), <code>kit-combat/src/engine.rs:13-16</code> (<code>NPC_RETREAT_RANGE 18</code>, <code>NPC_CHASE_RANGE 32</code>, <code>SPELL_RANGE 10</code>, <code>AUTOCAST_SPEED 5</code>).</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>Every one of the leaks above landed after the guard, in the shape the guard does not check.</p>
+    <p><span class="lab">Generalization</span>Extend the same script: flag integer literals of three or more digits outside <code>rules.rs</code>, <code>ids.rs</code> and tests unless the line carries a <code>// id:</code> or <code>// format:</code> comment; scan kit-combat, kit-world and kit-ground too; flag <code>&amp;str</code> consts. Allowlist what is left today so the diff is zero on day one.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">7</div>
+  <h3>Engine player state carries OSRS and Leagues features by name</h3>
+  <div class="meta"><span class="tag osrs">state model</span><span class="chip m">M</span><span class="chip">risk medium (saves)</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>engine/kit-sim/src/host.rs</code> <code>ContentPlayer</code>: <code>power_of_death_until</code>, <code>quick_prayers</code>, <code>diary</code>, <code>collection</code>, <code>grave</code>, <code>office</code>, <code>diseased</code>, <code>stamina</code>, <code>follower</code>, <code>follow_paused_until</code>.</li>
+      <li><code>engine/kit-sim/src/world.rs</code> <code>Player</code>: <code>special_energy</code>, <code>next_special_regen</code>, <code>pvp: PvpState</code>, <code>rank</code>.</li>
+      <li><code>engine/kit-sim/src/magic.rs:16-54</code> <code>Spell</code>: <code>requires_demon</code>, <code>god_charge</code>, <code>training</code>; <code>magic.rs:660-668</code> reads <code>combat["demonbaneVulnerability"]</code>; <code>magic.rs:693</code> enforces the god-spell training count.</li>
+      <li><code>engine/kit-sim/src/services.rs</code>: 103 host arms including <code>collectionLog.track</code> and five <code>followers.*</code>; the OSRS kit's <code>src/views.ts:81-112</code> types them as OSRS extensions but the engine serves them unconditionally.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The doc's bucket 1 said diary, grave, followers and collection log are content namespaces on <code>player.state</code>. They are typed that way in the OSRS kit but still stored as engine fields and served by engine code, so the engine's save format and state root include them for every game.</p>
+    <p><span class="lab">Generalization</span>Rename the generic ones for what they do (<code>melee_halved_until</code>, <code>status: BTreeSet&lt;String&gt;</code> for diseased). Move diary, collection, office and the follower trick state into <code>state</code> namespaces served by the existing generic store, keeping the <code>Grave</code> and follower NPC mechanics in the engine. For spells, make <code>requires_demon</code> a generic target tag check (<code>targetTag</code> against an NPC tag list in the spell data) and move the training count into the <code>canCast</code> content hook the engine already calls.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">8</div>
+  <h3>Named items survive in the engine schema and code</h3>
+  <div class="meta"><span class="tag osrs">ids</span><span class="chip s">S</span><span class="chip">risk none</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>engine/kit-sim/src/ids.json</code> items: <code>coins</code>, <code>ringOfRecoil</code>, <code>tumekensShadow</code>, <code>slayerStaff</code>, <code>slayerStaffE</code>; spells: <code>magicDart</code>; spotanims: <code>retribution</code>; groups: <code>pvpIcons</code>, <code>friendsChatSetup</code>; varbits: <code>inWilderness</code>, <code>multicombatArea</code>.</li>
+      <li>kit-sim reads <code>tumekens_shadow</code> at <code>combat.rs:1134</code>; everything else in that list is read only by the OSRS ruleset crate (<code>effects.rs:499,616,756</code>, <code>magic.rs:52,106,120</code>, <code>death.rs:28</code>).</li>
+      <li><code>engine/kit-sim/src/rules.rs:140-141</code>: <code>recoil_charges</code>, <code>slayer_staff_e_charges</code>; <code>rules.rs:47</code>: <code>recoil_immune</code>.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>Moving a constant into a table named after the item keeps the engine's knowledge of the item; it only moves the number.</p>
+    <p><span class="lab">Generalization</span>The ruleset reads its own block. <code>rules.json</code> gains <code>"osrs": { items, spells, spotanims, charges }</code> that the OSRS ruleset crate deserializes; the engine's <code>Ids</code> keeps <code>currency</code> (coins) and the structural groups. The one kit-sim read (<code>combat.rs:1134</code>) is a fallback for packs without weapon profiles and can become <code>powered_staves[id].speed</code>.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">9</div>
+  <h3>Item-named methods on the generic host surface</h3>
+  <div class="meta"><span class="tag osrs">kit API</span><span class="chip s">S</span><span class="chip">risk none</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>packages/kit/src/host.ts:597</code> <code>combat.queueGraniteMaulSpecial</code>, implemented at <code>services.rs:1410-1413</code> as <code>special::queue_instant</code>.</li>
+      <li><code>host.ts:590</code> <code>combat.applyPrayers(player, prayers: string[])</code>, and <code>player.prayer.setActive(prayers: string[])</code> (<code>player.ts:270-281</code>): prayers are identified by name strings across the wire to content.</li>
+      <li><code>host.ts:712-744</code> <code>Sailing</code> (<code>initInstance</code>, <code>buildDockedCollision</code>, <code>sendWorldEntity</code>) is an OSRS skill's name on a generic world-entity capability.</li>
+      <li><code>packages/kit/src/types.ts</code>: <code>RuneCost</code>, <code>RuneValidation</code>, <code>BlowpipeCharges</code>, <code>PoweredStaffSpell</code>, <code>AutocastCompatibility</code>.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The kit is the only API content may use, so its names are the vocabulary a second game's authors learn. "Granite maul" and "blowpipe" on that surface say the framework is OSRS.</p>
+    <p><span class="lab">Generalization</span>Rename at the surface: <code>combat.queueInstantSpecial</code>, <code>worldEntities.*</code> for Sailing, <code>SpellCost</code>/<code>ChargeState</code> for the types; keep the OSRS names as OSRS kit aliases for one release. Prayer names as strings can stay (they are the pack's own keys).</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">10</div>
+  <h3>The chatbox dialog renderer and gameframe table are duplicated in the engine</h3>
+  <div class="meta"><span class="tag osrs">UI in engine</span><span class="chip m">M</span><span class="chip">risk low</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>engine/kit-sim/src/dispatch.rs:359-367</code> <code>root_interface(mode)</code> hard-codes 548/164/165/601/161, a second copy of <code>client-layout.json</code>.</li>
+      <li><code>dispatch.rs:718-760</code>: the dialog renderer sends CS2 <code>2379</code>, <code>55</code>, <code>600</code> with fixed args, animation <code>588</code>, and <code>2868</code>; <code>dispatch.rs:2037</code> script <code>915</code>. Dialog group ids come from <code>Ids</code> but the scripts do not.</li>
+      <li><code>apps/client/game/widgets/widgetActionHandlers.ts:75-79</code>: fallback root 161, enum 1130, script 914.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The engine can only draw an OSRS chatbox dialog. A game with its own cache has different group ids and CS2 scripts, and the entry-frame layout table it sends is ignored by the engine's copy.</p>
+    <p><span class="lab">Generalization</span>The engine reads <code>client-layout.json</code> too (it is already in the pack files); the dialog block in it names the groups and the pre/post scripts per dialog kind. Alternatively move the renderer into the OSRS kit as a Runic interface, since the capability (a queued dialog with a resume contract) is what the engine needs to keep.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">11</div>
+  <h3>The client assumes the OSRS cache and title</h3>
+  <div class="meta"><span class="tag osrs">client</span><span class="chip m">M</span><span class="chip">risk low</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>caches/caches.json</code> pins <code>osrs-237_2026-03-25</code> (195 MB); <code>apps/client/config/clientEnv.ts:31</code> serves <code>/caches/</code>; <code>ui/cache/enumCache.ts:18</code> hard-codes <code>game: "oldschool"</code>.</li>
+      <li><code>game/OsrsClientApp.tsx:186,211,229</code>, <code>game/login/LoadingBarRenderer.ts:27</code>: "RuneScape" title and loading text.</li>
+      <li><code>common/vars.ts</code> (594 lines), <code>common/ui/sideJournal.ts</code> (league panel ids 656, 736), <code>common/ui/questList.ts</code>, <code>widgets/</code>: OSRS interface vocabulary the client's own code paths read.</li>
+      <li><code>game/OsrsClient.ts</code>: 7,640 lines, by the architecture doc's own account a god object.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The renderer and CS2 VM are generic to dat2, but the shell around them (which cache, what the title screen says, which varps mean what) is OSRS.</p>
+    <p><span class="lab">Generalization</span>A client <code>game.json</code> (cache id, title, loading text, server list) picked at build or by the welcome frame, and the move of vars and UI ids to the OSRS kit from finding 5. Leave <code>OsrsClient.ts</code> alone for this goal.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">12</div>
+  <h3>kit-combat: four tunables as consts, the triangle as enums</h3>
+  <div class="meta"><span class="tag param">constants</span><span class="chip s">S</span><span class="chip">risk low</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>engine/kit-combat/src/engine.rs:13-16</code>: <code>NPC_RETREAT_RANGE 18</code>, <code>NPC_CHASE_RANGE 32</code>, <code>SPELL_RANGE 10</code>, <code>AUTOCAST_SPEED 5</code>, outside <code>CombatConstants</code> (<code>engine.rs:70-79</code>).</li>
+      <li><code>engine/kit-combat/src/lib.rs:43-57</code>: <code>AttackType { Melee, Ranged, Magic }</code>, <code>Style { Accurate, Aggressive, Controlled, Defensive, Rapid, Longrange }</code>; <code>eval.rs:15-22</code> bonus column indices.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>The four consts are the same class of value as the ones phase 2 moved. The enums are the OSRS combat triangle, and every formula, style bonus and protection prayer is written against them.</p>
+    <p><span class="lab">Generalization</span>Move the four consts into <code>CombatConstants</code>. Keep the enums; they are the OSRS-like default the first review already chose to keep, and a game that wants a fourth attack type is asking for a different combat engine.</p>
+  </div>
+</article>
+
+<article class="finding">
+  <div class="n">13</div>
+  <h3>Vanilla panels on the generic wire</h3>
+  <div class="meta"><span class="tag param">protocol</span><span class="chip l">L</span><span class="chip">risk medium</span></div>
+  <div class="body">
+    <ul class="ev">
+      <li><code>engine/kit-protocol/src/wire.rs</code> <code>ServerMessage</code> (39 variants): <code>Smithing</code>, <code>Shop</code>, <code>Bank</code>, <code>Trade</code>, <code>SpellResult</code>, <code>FriendsChat</code>, <code>Widget::SetQuestList</code>, <code>Widget::SetPlayerHead</code>; <code>Chat { chat_type, player_type }</code> (<code>wire.rs:904-906</code>).</li>
+      <li><code>Intent</code> (21 variants): <code>Teleport</code>, <code>Trade</code>, <code>Cast</code>, <code>FriendsChat</code>, <code>Friend</code>, <code>Ignore</code>, <code>PrivateMessage</code>, <code>ChatFilter</code>.</li>
+      <li><code>engine/kit-protocol/src/players.rs:99-106</code> <code>Appearance { gender, colors, kits, equip, head_icons }</code>; <code>huffman.rs:5</code> <code>OSRS_BITS</code>.</li>
+    </ul>
+    <p><span class="lab">Why coupled</span>Panels that one game's UI needs are typed into the envelope every game's client decodes.</p>
+    <p><span class="lab">Generalization</span>Unchanged from the first review: leave the sync bitstreams and the IF model; route Smithing, Shop and SpellResult through the typed custom-widget path when a second game needs them. Rank last; nothing blocks on it.</p>
+  </div>
+</article>
+
+<h2>What a second game would fork or rewrite today</h2>
+<p>Take a game with its own IP, twelve skills, its own interfaces and no PvP. This is what its team would do against the tree at <code>d6cf82d0</code>, step by step, with the kind of work each step is.</p>
+<div class="steps">
+  <div class="step"><span class="k rewrite">rewrite</span><p><b>Author a dat2 cache.</b> Interfaces, CS2 scripts, models, maps, objs, locs, NPCs, enums, structs, varbits. The format is the platform's and the client renders whatever is in it, but this repo has no authoring tool; the OSRS private-server ecosystem does. This is the largest item for any new IP and nothing in Runic reduces it.</p></div>
+  <div class="step"><span class="k config">configure</span><p><b>Write <code>rules.json</code>.</b> 148 ids across 17 groups (skill roles, slots and wearpos, varps, dialog and inventory groups, components, scripts, chat types, params, categories), the constants block, a 12-entry skill table with its XP curve, appearance and animation sets, timers. Reusable schema; the item-named entries (<code>tumekensShadow</code>, <code>ringOfRecoil</code>) must be filled with something or left at the OSRS defaults.</p></div>
+  <div class="step"><span class="k fork">fork</span><p><b>Write a Rust ruleset crate.</b> All 17 <code>Ruleset</code> methods, even the eight about PvP, graves and staves this game does not have, against kit-sim's internal types. Then edit <code>kit-server/src/main.rs:213</code> and add the gamemode id somewhere, because <code>for_gamemode</code> lives in the OSRS crate.</p></div>
+  <div class="step"><span class="k fork">fork</span><p><b>Fork the pack build.</b> <code>packages/kit/scripts/pack.ts</code> and <code>pack-data.ts</code> hardwire the entry, the data directory, the file list and a client path. Either replace the OSRS game's <code>pack.ts</code> and <code>content/data</code> wholesale or copy the two scripts.</p></div>
+  <div class="step"><span class="k rewrite">rewrite</span><p><b>Write the pack.</b> A <code>pack.ts</code> exporting <code>createKit</code>, <code>register</code>, <code>customItems</code>, <code>customWidgets</code>, <code>clientData</code>, <code>clientLayout</code> and <code>customIntents</code>; a <code>player:login</code> handler that opens the game's own root interface and tabs; providers under the engine's OSRS names (<code>spellData</code>, <code>runeData</code>, <code>weaponData</code>, <code>prayers</code>, <code>ammoData</code>) if it wants spells, weapon profiles or prayers at all. It cannot import <code>SkillId</code> or varp names without pulling in the OSRS client files.</p></div>
+  <div class="step"><span class="k fork">fork</span><p><b>Fork the client shell.</b> Point <code>caches/caches.json</code> and <code>enumCache.ts</code> at the new cache, replace the title and loading strings, rewrite <code>common/vars.ts</code>, <code>common/ui/*</code> and the gameframe fallbacks. The renderer, CS2 VM, widget system, sync decoders and the network layer are reused unchanged.</p></div>
+  <div class="step"><span class="k reuse">reuse</span><p><b>Everything else comes for free.</b> The 600 ms tick, the journal, state roots and the validator, player and NPC sync, collision and routing, inventory, bank and equipment, ground items and drops, the RSMod combat formulas, specials and ammo as data, trade escrow, friends chat, the chatbox dialog capability, Runic components and dialogue JSX, the QuickJS sandbox with fuel limits, the account and session store.</p></div>
+</div>
+<p>Three forks, two rewrites, one configuration. After findings 1 through 5 land, the forks become configuration and the only rewrites left are the two that are genuinely the new game: its cache and its content.</p>
+
+<h2>The realistic hello world</h2>
+<p>The smallest thing that boots and shows a player standing in a world. Two versions: what works today, and what the roadmap buys.</p>
+<div class="twocol">
+  <div>
+    <h3>Today, about an afternoon</h3>
+    <ul>
+      <li>Keep the OSRS cache. A hello world cannot ship it as your IP, but it is the only cache the client and the fixtures know.</li>
+      <li>Edit the OSRS ruleset crate's <code>src/lib.rs:36</code> to accept <code>"hello"</code> (one line) so <code>--gamemode hello</code> boots with the OSRS ruleset.</li>
+      <li>Replace the OSRS game's <code>pack.ts</code> with a 40-line entry: <code>register</code> binds <code>player:login</code> to open root 161 through <code>player.widgets.open</code> (the call <code>vanilla/ui/login.ts:102</code> makes), send "Welcome to Hello", and nothing else; the other six exports return empty values.</li>
+      <li>Keep the OSRS game's <code>data/engine/rules.json</code> as is; missing providers are tolerated (<code>cast.rs:31</code> returns early), so no spells, no weapon profiles, no prayers.</li>
+      <li><code>corepack yarn build-pack</code>, then <code>cargo run -p kit-server -- --gamemode hello</code>, then the client. You can log in, walk around Lumbridge, and open the OSRS inventory with nothing in it.</li>
+    </ul>
+    <pre>// the OSRS game's pack.ts (hello)
+import { createOsrsKit as createKit } from "(the OSRS kit package)";
+export { createKit };
+export function register(kit) {
+  kit.host.events.on("player:login", ({ player }) => {
+    player.widgets.open(161, { type: "root" });   // the OSRS gameframe, for now
+    kit.host.messages.game(player, "Welcome to Hello.");
+  });
+}
+export const customItems = () => [];
+export const customWidgets = () => [];
+export const customIntents = () => [];
+export const clientData = () => ({});
+export const clientLayout = () => undefined;</pre>
+  </div>
+  <div>
+    <h3>After findings 1 to 5</h3>
+    <ul>
+      <li><code>content/games/hello/game.json</code> names the entry, the data directory, the cache id and <code>"ruleset": "default"</code>.</li>
+      <li>The same 40-line <code>pack.ts</code>, importing <code>SkillId</code> and interface ids from the OSRS kit package instead of the client.</li>
+      <li><code>corepack yarn build-pack --game hello</code> and <code>kit-server --game hello</code>. No Rust written, no script forked, no OSRS crate edited.</li>
+      <li>The first real step after that is the one Runic cannot shortcut: a cache of your own, and a <code>player:login</code> that opens your interfaces.</li>
+    </ul>
+    <pre>// content/games/hello/game.json
+{
+  "entry": "pack.ts",
+  "data": "data",
+  "files": [],
+  "cache": "osrs-237_2026-03-25",
+  "ruleset": "default",
+  "gamemodes": ["hello"]
+}</pre>
+  </div>
+</div>
+</div>
+
+<div class="wide">
+<h2 style="max-width: 76ch; margin-left: auto; margin-right: auto;">Roadmap</h2>
+<figure>
+<svg viewBox="0 0 900 420" role="img" aria-label="Effort against leverage matrix of the thirteen findings; the top left quadrant holds the cheap high-leverage moves">
+  <g font-family="var(--mono)" font-size="11" fill="currentColor">
+    <!-- axes -->
+    <line x1="70" y1="360" x2="860" y2="360" stroke="currentColor" stroke-width="1"/>
+    <line x1="70" y1="30" x2="70" y2="360" stroke="currentColor" stroke-width="1"/>
+    <text x="465" y="400" text-anchor="middle" fill="var(--muted)">EFFORT</text>
+    <text x="22" y="200" text-anchor="middle" transform="rotate(-90 22 200)" fill="var(--muted)">LEVERAGE FOR A SECOND GAME</text>
+    <text x="200" y="380" text-anchor="middle">S · under a day</text>
+    <text x="465" y="380" text-anchor="middle">M · a few days</text>
+    <text x="730" y="380" text-anchor="middle">L · a week or more</text>
+    <text x="60" y="345" text-anchor="end" fill="var(--muted)">low</text>
+    <text x="60" y="45" text-anchor="end" fill="var(--muted)">high</text>
+    <!-- quadrant tint -->
+    <rect x="71" y="31" width="330" height="165" fill="var(--accent)" opacity="0.07"/>
+    <text x="80" y="48" fill="var(--accent)" font-weight="600">do first</text>
+    <!-- grid -->
+    <line x1="335" y1="30" x2="335" y2="360" stroke="currentColor" stroke-width="0.5" opacity="0.25" stroke-dasharray="3 3"/>
+    <line x1="600" y1="30" x2="600" y2="360" stroke="currentColor" stroke-width="0.5" opacity="0.25" stroke-dasharray="3 3"/>
+    <line x1="70" y1="195" x2="860" y2="195" stroke="currentColor" stroke-width="0.5" opacity="0.25" stroke-dasharray="3 3"/>
+  </g>
+  <!-- points: (x by effort, y by leverage) -->
+  <g font-family="var(--display)" font-size="13" font-weight="700">
+    <circle cx="140" cy="60" r="15" fill="var(--accent)"/><text x="140" y="65" text-anchor="middle" fill="#fff">1</text>
+    <text x="162" y="64" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">boot by manifest</text>
+    <circle cx="390" cy="78" r="15" fill="var(--accent)"/><text x="390" y="83" text-anchor="middle" fill="#fff">2</text>
+    <text x="412" y="82" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">Ruleset defaults</text>
+    <circle cx="450" cy="118" r="15" fill="var(--accent)"/><text x="450" y="123" text-anchor="middle" fill="#fff">3</text>
+    <text x="472" y="122" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">typed EngineProviders</text>
+    <circle cx="215" cy="100" r="15" fill="var(--accent)"/><text x="215" y="105" text-anchor="middle" fill="#fff">4</text>
+    <text x="237" y="104" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">game.json pack build</text>
+    <circle cx="400" cy="150" r="15" fill="var(--accent)"/><text x="400" y="155" text-anchor="middle" fill="#fff">5</text>
+    <text x="422" y="154" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">reverse content to client imports</text>
+    <circle cx="160" cy="150" r="15" fill="var(--param)"/><text x="160" y="155" text-anchor="middle" fill="#fff">6</text>
+    <text x="182" y="154" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">guard v2</text>
+    <circle cx="470" cy="215" r="15" fill="var(--param)"/><text x="470" y="220" text-anchor="middle" fill="#fff">7</text>
+    <text x="492" y="219" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">player state to content</text>
+    <circle cx="200" cy="222" r="15" fill="var(--param)"/><text x="200" y="227" text-anchor="middle" fill="#fff">8</text>
+    <text x="222" y="226" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">item ids out of Ids</text>
+    <circle cx="150" cy="262" r="15" fill="var(--param)"/><text x="150" y="267" text-anchor="middle" fill="#fff">9</text>
+    <text x="172" y="266" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">rename host methods</text>
+    <circle cx="420" cy="258" r="15" fill="var(--param)"/><text x="420" y="263" text-anchor="middle" fill="#fff">10</text>
+    <text x="442" y="262" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">dialog renderer reads layout</text>
+    <circle cx="500" cy="300" r="15" fill="var(--param)"/><text x="500" y="305" text-anchor="middle" fill="#fff">11</text>
+    <text x="522" y="304" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">client game.json</text>
+    <circle cx="130" cy="318" r="15" fill="var(--param)"/><text x="130" y="323" text-anchor="middle" fill="#fff">12</text>
+    <text x="152" y="322" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">kit-combat consts</text>
+    <circle cx="720" cy="330" r="15" fill="var(--muted)"/><text x="720" y="335" text-anchor="middle" fill="#fff">13</text>
+    <text x="742" y="334" font-family="var(--body)" font-size="12" font-weight="500" fill="currentColor">panels to custom widgets</text>
+  </g>
+</svg>
+<figcaption>Effort on the horizontal axis, leverage for a second game on the vertical. Copper points are the first batch; together they turn the three forks in the walkthrough into configuration. Finding 13 is the one item to leave until a second game asks.</figcaption>
+</figure>
+</div>
+
+<div class="col">
+<div class="scroll">
+<table class="road">
+  <thead><tr><th>#</th><th>Move</th><th>Effort</th><th>Risk</th><th>Done when</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Ruleset chosen by the pack manifest; <code>for_gamemode</code> deleted; a <code>default</code> ruleset exists</td><td><span class="chip s">S</span></td><td>none</td><td><code>kit-server --gamemode anything</code> boots the vanilla pack</td></tr>
+    <tr><td>2</td><td>Default body on every <code>Ruleset</code> method; combat level formula to rules data</td><td><span class="chip m">M</span></td><td>low</td><td><code>impl Ruleset for X {}</code> compiles and the sim fixtures are byte-identical</td></tr>
+    <tr><td>3</td><td>Typed <code>EngineProviders</code> in the kit with engine-owned names, checked at pack build</td><td><span class="chip m">M</span></td><td>low</td><td>No <code>member(world, "…")</code> string in kit-sim that the kit does not declare</td></tr>
+    <tr><td>4</td><td><code>game.json</code> and <code>build-pack --game</code>; kit-server <code>--game</code></td><td><span class="chip s">S</span></td><td>none</td><td>A second game directory builds without editing <code>packages/kit/scripts</code></td></tr>
+    <tr><td>5</td><td>SkillId, vars, UI ids and <code>CustomItemRegistry</code> into the OSRS kit and kit; client imports them; <code>apps/client</code> out of the pack's allowed roots</td><td><span class="chip m">M</span></td><td>none</td><td>Zero <code>apps/client</code> imports under <code>content/</code></td></tr>
+    <tr><td>6</td><td>Guard v2: inline literals, <code>&amp;str</code> consts, kit-combat and kit-world</td><td><span class="chip s">S</span></td><td>none</td><td>Today's leaks allowlisted with a reason; a new one fails CI</td></tr>
+    <tr><td>7</td><td>OSRS and Leagues fields off <code>ContentPlayer</code> and <code>Spell</code></td><td><span class="chip m">M</span></td><td>medium</td><td>Save format and state root carry no feature-named fields; a save migration test passes</td></tr>
+    <tr><td>8</td><td>Item-named ids and charges into an <code>osrs</code> block the ruleset reads</td><td><span class="chip s">S</span></td><td>none</td><td><code>ids.json</code> names no item, spell or spotanim</td></tr>
+    <tr><td>9</td><td>Rename <code>queueGraniteMaulSpecial</code>, <code>Sailing</code>, the rune and blowpipe types</td><td><span class="chip s">S</span></td><td>none</td><td>the OSRS kit holds the aliases; the kit names no OSRS item</td></tr>
+    <tr><td>10</td><td>Dialog renderer and <code>root_interface</code> read <code>client-layout.json</code></td><td><span class="chip m">M</span></td><td>low</td><td>No gameframe group or CS2 id in <code>dispatch.rs</code></td></tr>
+    <tr><td>11</td><td>Client <code>game.json</code>: cache id, title, loading text</td><td><span class="chip m">M</span></td><td>low</td><td>Switching cache and title is a config change</td></tr>
+    <tr><td>12</td><td>Four kit-combat consts into <code>CombatConstants</code></td><td><span class="chip s">S</span></td><td>low</td><td>Combat fixtures unchanged</td></tr>
+    <tr><td>13</td><td>Smithing, Shop, SpellResult through typed custom widgets</td><td><span class="chip l">L</span></td><td>medium</td><td>Only when a second game needs a different panel</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Don't generalize</h2>
+<ul class="dont">
+  <li><b>The RSMod formulas and the combat triangle.</b> <code>kit-combat/src/formula.rs</code>, <code>AttackType</code>, <code>Style</code>. Parameterize their constants; a different combat model is a different engine.</li>
+  <li><b>The IF widget model, CS2 and the player and NPC sync bitstreams.</b> There is one client, and it consumes dat2. A new game ships a cache, not a renderer.</li>
+  <li><b>dat2 as the asset format.</b> Confirmed again: no native format. The gap is authoring tooling, which is outside this repo.</li>
+  <li><b>Trade, friends chat and their message text.</b> The 56 strings in <code>social.rs</code> and <code>trade.rs</code> are the OSRS-like default every game in this family keeps. A message table can wait for a game that wants different wording.</li>
+  <li><b>The chatbox dialog capability.</b> Keep the queued dialog with its resume contract in the engine; only its rendering (finding 10) moves.</li>
+  <li><b>The drop-table cascade.</b> The first review skipped it for a reason that still holds; the fixtures pin its RNG draws and no second game has asked.</li>
+  <li><b>Prayer names as strings.</b> They are the pack's own keys; the OSRS ruleset reading <code>"smite"</code> from its own pack is by design.</li>
+  <li><b>The 600 ms tick, the journal and the validator.</b> They are the product.</li>
+  <li><b>Splitting <code>OsrsClient.ts</code>.</b> Hygiene, unrelated to running a second game.</li>
+</ul>
+
+<footer>
+  <p>Method: read-only audit of the worktree at <code>d6cf82d0</code> (86 commits since <code>main</code>). Line counts are <code>wc -l</code> over <code>src/</code> per crate and over <code>.ts</code>/<code>.tsx</code> per directory; method and provider counts are greps of the named files; the phase table was checked claim by claim against the code rather than taken from the status section. Fixtures, tests and the parity sweep were not run.</p>
+</footer>
+</div>

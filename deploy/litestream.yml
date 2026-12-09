@@ -1,0 +1,12 @@
+# Streams the game database to object storage (S3, or Cloudflare R2 through its S3 endpoint).
+# The bucket and keys come from /etc/runic/runic.env (deploy/systemd/litestream-env.conf).
+dbs:
+  - path: {{dataDir}}/gamemodes/{{gamemode}}/game.sqlite
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: runic/{{gamemode}}
+        endpoint: ${LITESTREAM_ENDPOINT}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+        retention: 720h

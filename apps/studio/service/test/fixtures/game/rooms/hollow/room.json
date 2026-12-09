@@ -1,0 +1,1 @@
+{ "schema": 1, "slug": "hollow", "name": "The Hollow", "size": { "w": 2, "h": 2 }, "floor": { "default": "dirt", "tiles": {} }, "placements": [{ "object": "logSeat", "x": 0, "y": 0, "rot": 0 }], "exits": [] }

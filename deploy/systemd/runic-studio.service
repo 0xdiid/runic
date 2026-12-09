@@ -1,0 +1,29 @@
+[Unit]
+Description=Runic studio service (admin dashboard, editors)
+After=network-online.target kit-server.service
+
+[Service]
+User=runic
+WorkingDirectory=/srv/runic/apps/studio/service
+EnvironmentFile=/etc/runic/runic.env
+Environment=RUNIC_DATA_DIR={{dataDir}}
+Environment=BUILDER_ROOT=/srv/runic
+Environment=BUILDER_HOST=127.0.0.1
+Environment=BUILDER_PORT={{studioPort}}
+Environment=BUILDER_ADMINS=/etc/runic/admins.json
+# The game client may build in the world through this service from its own origin only.
+Environment=BUILDER_GAME_ORIGINS=https://{{playDomain}}
+Environment=KIT_SERVER_BIN={{serverPath}}
+# Play in the editor: the preview Caddy serves at preview.SITE_DOMAIN, on the ports it proxies.
+Environment=RUNIC_PREVIEW_URL=https://preview.{{siteDomain}}/
+Environment=RUNIC_PREVIEW_SERVER_PORT={{previewServerPort}}
+Environment=RUNIC_PREVIEW_CLIENT_PORT={{previewClientPort}}
+Environment=COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning src/main.ts
+Restart=on-failure
+RestartSec=5
+# Runs as the same user as kit-server, whose keys live here (README, The anchor poster).
+InaccessiblePaths=-/run/credentials
+
+[Install]
+WantedBy=multi-user.target

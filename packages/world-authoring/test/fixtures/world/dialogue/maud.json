@@ -1,0 +1,32 @@
+{
+  "schema": 1, "id": "maud", "speaker": "elder-maud", "start": "hub",
+  "nodes": {
+    "hub": [
+      { "if": { "quest": "quiet-spring", "done": true },        "then": "thanks" },
+      { "if": { "quest": "quiet-spring", "from": "bring-water" }, "then": "hand-in" },
+      { "if": { "quest": "quiet-spring", "at": "fill-cup" },     "then": "hint-pray" },
+      { "if": { "quest": "quiet-spring", "at": "find-cup" },     "then": "hint-chest" },
+      { "goto": "intro" }
+    ],
+    "intro": [
+      { "say": "The Blue Spring has gone quiet. Not a drop since someone locked its cup in the Dwarf chest." },
+      { "choose": [
+        { "text": "I'll get the cup out for you.", "goto": "accept" },
+        { "text": "Not today.", "goto": "bye" } ] }
+    ],
+    "accept": [
+      { "say": "Bless you. Here's the key. My fingers are too stiff for those drawers." },
+      { "do": [{ "stage": "quiet-spring", "to": "find-cup" }, { "give": "maud-key" }] }
+    ],
+    "bye":        [{ "say": "Then we'll all stay thirsty." }],
+    "hint-chest": [{ "say": "The Dwarf chest is by the old well, just north of here." }],
+    "hint-pray":  [{ "say": "You found it! The Spring only fills that cup for someone it knows. Light a candle at the Grey Window first." }],
+    "hand-in": [
+      { "if": { "not": { "has": "spring-water" } }, "then": "hint-pray" },
+      { "say": "Here, fresh from the Spring.", "who": "player" },
+      { "do": [{ "take": "spring-water" }, { "complete": "quiet-spring" }] },
+      { "say": "Oh, that's the taste I remember. Thank you, dear." }
+    ],
+    "thanks": [{ "say": "The Spring hasn't stopped since. Drink whenever you like." }]
+  }
+}

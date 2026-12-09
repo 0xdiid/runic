@@ -1,0 +1,6 @@
+[
+  { "id": 0, "name": "Greeter", "actions": ["Talk-to", null, null, null, "Examine"], "examine": "Says hello to everyone.",
+    "models": [65000], "chathead_models": [65000], "idle_anim": 30000, "walk_anim": 30001 },
+  { "id": 1, "name": "Big greeter", "size": 2, "transform": { "varbit": 0, "states": [0, -1], "default": 0 },
+    "models": [65000], "recolor": [[11829, 43968]] }
+]

@@ -1,0 +1,6 @@
+[
+  { "id": 10, "body_part": 0, "models": [65010], "chathead_models": [65010] },
+  { "id": 20, "body_part": 1, "models": [65011], "chathead_models": [65011] },
+  { "id": 30, "body_part": 2, "models": [65012] },
+  { "id": 40, "body_part": 3, "models": [65013] }
+]

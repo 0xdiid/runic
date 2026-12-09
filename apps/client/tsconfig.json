@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "dom.iterable", "esnext", "ES2020"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "module": "esnext",
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@runic/game-client": ["./game/modules/noGame.ts"],
+      "@runic/game-client/data": ["./game/modules/noGame.ts"]
+    }
+  },
+  "include": [
+    "common",
+    "components",
+    "config",
+    "custom",
+    "game",
+    "network",
+    "picogl",
+    "render",
+    "rs",
+    "ui",
+    "widgets",
+    "*.ts",
+    "*.tsx"
+  ],
+  "exclude": ["scripts", "build", "node_modules"]
+}

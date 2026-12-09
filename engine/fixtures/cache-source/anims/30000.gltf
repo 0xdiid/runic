@@ -1,0 +1,173 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "hello anims"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "body_1",
+   "children": [
+    1
+   ]
+  },
+  {
+   "name": "head_2",
+   "translation": [
+    0,
+    1.0,
+    0
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "samplers": [
+    {
+     "input": 0,
+     "output": 1
+    }
+   ],
+   "channels": [
+    {
+     "sampler": 0,
+     "target": {
+      "node": 1,
+      "path": "rotation"
+     }
+    }
+   ]
+  },
+  {
+   "name": "walk",
+   "samplers": [
+    {
+     "input": 2,
+     "output": 3
+    },
+    {
+     "input": 4,
+     "output": 5
+    }
+   ],
+   "channels": [
+    {
+     "sampler": 0,
+     "target": {
+      "node": 0,
+      "path": "rotation"
+     }
+    },
+    {
+     "sampler": 1,
+     "target": {
+      "node": 0,
+      "path": "translation"
+     }
+    }
+   ]
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 5,
+   "type": "SCALAR",
+   "min": [
+    0.0
+   ],
+   "max": [
+    2.4
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 5,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 5,
+   "type": "SCALAR",
+   "min": [
+    0.0
+   ],
+   "max": [
+    0.8
+   ]
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 5,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 5,
+   "type": "SCALAR",
+   "min": [
+    0.0
+   ],
+   "max": [
+    0.8
+   ]
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 5,
+   "type": "VEC3"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 20
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 20,
+   "byteLength": 80
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 100,
+   "byteLength": 20
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 120,
+   "byteLength": 80
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 200,
+   "byteLength": 20
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 220,
+   "byteLength": 60
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "30000.bin",
+   "byteLength": 280
+  }
+ ]
+}

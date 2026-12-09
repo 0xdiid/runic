@@ -1,0 +1,11 @@
+[package]
+name = "kit-content"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+kit-core = { path = "../kit-core" }
+rquickjs = "0.14"
+serde_json = "1"
+sha2 = "0.10"

@@ -1,0 +1,71 @@
+{
+  "name": "@xrsps/client",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@foxglove/wasm-bz2": "^0.3.0",
+    "@react95/core": "9.8.5",
+    "@runic/cache": "workspace:*",
+    "@runic/kit": "workspace:*",
+    "@runic/protocol": "workspace:*",
+    "@types/node": "^25.9.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@wasm-audio-decoders/ogg-vorbis": "^0.1.20",
+    "bzip2": "^0.1.1",
+    "denque": "^2.1.0",
+    "file-saver": "^2.0.5",
+    "gl-matrix": "^3.4.4",
+    "java-random": "^0.4.0",
+    "js-xxhash": "^5.0.1",
+    "jszip": "^3.10.1",
+    "leva": "^0.10.1",
+    "pako": "^2.1.0",
+    "picogl": "^0.17.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.17.0",
+    "threads": "^1.7.0",
+    "tracery-grammar": "2.8.4",
+    "typescript": "6.0.3",
+    "viem": "^2.47.0",
+    "wasm-gzip": "^2.1.0",
+    "xxhash-wasm": "^1.1.0"
+  },
+  "scripts": {
+    "start": "tsx ../../tools/ensure-cache.ts && vite",
+    "dev": "yarn start",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "export-textures": "tsx scripts/cache/export-textures.ts",
+    "export-height-map": "tsx scripts/cache/export-height-map.ts",
+    "export-items": "tsx scripts/cache/export-items.ts",
+    "preview": "vite preview"
+  },
+  "browserslist": {
+    "production": [
+      "chrome >= 67",
+      "edge >= 79",
+      "firefox >= 68",
+      "opera >= 54",
+      "safari >= 14"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@types/file-saver": "^2.0.7",
+    "@types/pako": "^2.0.4",
+    "@types/tracery-grammar": "^2",
+    "@vitejs/plugin-react": "6.1.2",
+    "serve-static": "^2.2.0",
+    "tsx": "^4.22.4",
+    "vite": "8.3.4"
+  }
+}

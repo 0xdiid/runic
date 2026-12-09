@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "slug": "whispering-wood",
+  "name": "The Whispering Wood",
+  "size": {
+    "w": 48,
+    "h": 48
+  },
+  "region": {
+    "mapX": 7,
+    "mapY": 11,
+    "originX": 8,
+    "originY": 8,
+    "level": 0
+  },
+  "floor": {
+    "default": "meadow"
+  },
+  "shell": "none",
+  "boundary": "none",
+  "outdoor": {
+    "sky": "#a7bccb",
+    "light": "day",
+    "ground": "meadow"
+  },
+  "placements": [],
+  "spawn": {
+    "x": 24,
+    "y": 3,
+    "facing": "north"
+  },
+  "specials": {},
+  "narration": {
+    "enter": [
+      "A wood north of the hamlet."
+    ],
+    "look": [
+      "A wood north of the hamlet."
+    ]
+  },
+  "exits": [
+    {"name":"the forest path","x":24,"y":0,"facing":"south","to":"clearing","back":"into the wood"},
+    {"name":"the hamlet trail","x":47,"y":32,"facing":"east","to":"hamlet","back":"the woodland trail"}
+  ],
+  "status": "draft",
+  "chain": {
+    "roomId": null,
+    "proposeTx": null,
+    "eta": null,
+    "liveBlock": null,
+    "pin": null
+  }
+}

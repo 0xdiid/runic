@@ -1,0 +1,7 @@
+[
+  { "id": 30000, "anim": 30000, "animation": "idle", "frame_length": 6 },
+  { "id": 30001, "anim": 30000, "animation": "walk" },
+  { "id": 30002, "anim": 30001, "animation": "idle", "frame_length": 6 },
+  { "id": 30003, "anim": 30001, "animation": "walk" },
+  { "id": 30004, "anim": 30002, "animation": "burst", "frame_length": 3 }
+]

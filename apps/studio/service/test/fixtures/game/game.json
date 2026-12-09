@@ -1,0 +1,1 @@
+{ "engine": { "items": "items.json" }, "cache": { "source": "cache" }, "client": { "environments": [{ "bounds": { "x": 3200, "y": 3200, "width": 4, "height": 3, "level": 0 }, "sky": "#a8bdb0", "tint": "#d9dde2", "fx": { "look": "lush" } }] } }

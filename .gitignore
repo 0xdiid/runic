@@ -1,0 +1,57 @@
+# Installed dependencies and package-manager state (at any depth)
+node_modules/
+.yarn/
+
+# Local runtime state and downloaded game caches
+/.runic/
+/.runecopy/
+/caches
+
+# Build output, coverage, and test artifacts
+/contracts/out/
+/contracts/cache/
+/contracts/dependencies/
+/contracts/broadcast/
+/contracts/deployments/
+/apps/client/build/
+/docs/attribution/xrsps/docs/.vitepress/cache/
+/docs/attribution/xrsps/docs/.vitepress/dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local visual verification artifacts; source artwork remains tracked
+/preview-*
+
+# Local credentials and logs; keep documented configuration templates
+.env
+.env.*
+!.env.example
+*.log
+
+# OS metadata
+.DS_Store
+
+# Legacy character saves remain protected until explicitly migrated
+/docs/attribution/xrsps/server/data/gamemodes/**/game.sqlite*
+/docs/attribution/xrsps/server/data/gamemodes/**/player-state.json*
+/docs/attribution/xrsps/server/data/gamemodes/**/accounts.json*
+/docs/attribution/xrsps/server/caches
+/docs/attribution/xrsps/server/cache
+
+# Rust engine build output
+/target/
+/target-*/
+/games/*/dist/
+
+/apps/studio/dist/
+/apps/studio/service/dist/
+/packages/world-authoring/dist/
+
+# Studio preview and draft process state
+/build/
+
+# Games are their own repositories, cloned into games/<name>; only the example game lives here
+/games/*
+!/games/hello/

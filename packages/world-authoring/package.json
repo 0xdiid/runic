@@ -1,0 +1,23 @@
+{
+  "name": "@runic/world-authoring",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runic world content interpreter, validation, model encoders and asset authoring.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "room": "node --disable-warning=ExperimentalWarning src/cli.ts",
+    "check": "node --disable-warning=ExperimentalWarning src/cli.ts check",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@runic/kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "typescript": "^5.9.3"
+  }
+}

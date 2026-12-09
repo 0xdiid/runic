@@ -1,0 +1,74 @@
+{
+  "baseX": 3168,
+  "baseY": 3168,
+  "id": 1,
+  "packet": "f864b192407ff404ae02041237011e000000000000000000060e012801321237011e000000000000000000060e01280132070cffffffffffffffffffffffffffff706970000300200000000000000000000000ffffffff00000000",
+  "schema": {
+    "ammoSlot": null,
+    "colors": 2,
+    "genders": 3,
+    "headIcons": [
+      "prayer"
+    ],
+    "kits": 3,
+    "slots": [
+      {
+        "equip": 0,
+        "kit": null
+      },
+      {
+        "equip": 1,
+        "kit": 0
+      },
+      {
+        "equip": 2,
+        "kit": null
+      },
+      {
+        "equip": 3,
+        "kit": null
+      },
+      {
+        "equip": 4,
+        "kit": null
+      },
+      {
+        "equip": 5,
+        "kit": null
+      },
+      {
+        "equip": 6,
+        "kit": null
+      },
+      {
+        "equip": 7,
+        "kit": null
+      },
+      {
+        "equip": 8,
+        "kit": null
+      },
+      {
+        "equip": 9,
+        "kit": null
+      },
+      {
+        "equip": 10,
+        "kit": null
+      },
+      {
+        "equip": 11,
+        "kit": null
+      },
+      {
+        "equip": null,
+        "kit": 1
+      },
+      {
+        "equip": null,
+        "kit": 2
+      }
+    ],
+    "weaponSlot": null
+  }
+}

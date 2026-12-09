@@ -1,0 +1,8 @@
+node_modules/
+.yarn/
+.runecopy/
+docs/attribution/xrsps/server/caches/
+docs/attribution/xrsps/server/cache/
+docs/attribution/xrsps/server/data/gamemodes/
+docs/attribution/xrsps/client/build/
+caches/

@@ -1,0 +1,22 @@
+{
+  "name": "hello",
+  "title": "Hello",
+  "entry": "pack.ts",
+  "ruleset": "default",
+  "defaultGamemode": "hello",
+  "gamemodes": { "hello": ["hello"] },
+  "engine": { "rules": "rules.json", "npcSpawns": "npc-spawns.json", "npcSpawnTypes": "npc-spawn-types.json", "items": "item-rules.json" },
+  "cache": { "name": "hello", "game": "oldschool", "source": "cache" },
+  "client": {
+    "title": "Hello",
+    "loadingText": "Hello is loading - please wait...",
+    "ids": { "FONT_PLAIN_11": 8100, "FONT_PLAIN_12": 8101, "FONT_BOLD_12": 8102, "HITSPLAT_DEFAULT": 0 },
+    "login": {
+      "background": "login/background.png",
+      "logo": "login/logo.png",
+      "music": 9000,
+      "titleSprites": { "titlebox": "hello_titlebox", "titlebutton": "hello_titlebutton" }
+    },
+    "render": { "sky": "#3b2a5c", "fog": "#d9824b", "fogStart": 0.3 }
+  }
+}

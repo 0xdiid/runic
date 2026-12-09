@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "slug": "green",
+  "name": "The Green",
+  "size": {
+    "w": 12,
+    "h": 10
+  },
+  "region": {
+    "mapX": 5,
+    "mapY": 7,
+    "originX": 26,
+    "originY": 27,
+    "level": 0
+  },
+  "floor": {
+    "default": "grass"
+  },
+  "shell": "drywall",
+  "placements": [
+    {"object":"exitDoor","x":6,"y":0,"rot":3},
+    {"object":"exitSign","x":6,"y":0,"rot":3},
+    {"object":"window","x":5,"y":9,"rot":1},
+    {"object":"window","x":6,"y":9,"rot":1},
+    {"object":"light","x":2,"y":9,"rot":1},
+    {"object":"light","x":9,"y":9,"rot":1},
+    {"object":"roundTable","x":4,"y":2,"id":"break-table","rot":0},
+    {"object":"guestChair","x":3,"y":5,"rot":1},
+    {"object":"guestChair","x":8,"y":3,"rot":3},
+    {"object":"guestChair","x":6,"y":6,"rot":2},
+    {"object":"plant","x":1,"y":1,"rot":0},
+    {"object":"plant","x":10,"y":1,"rot":0},
+    {"object":"plant","x":1,"y":8,"id":"break-plant","rot":0},
+    {"object":"plant","x":10,"y":8,"rot":0},
+    {"object":"waterDispenser","x":10,"y":4,"rot":1}
+  ],
+  "spawn": {
+    "x": 6,
+    "y": 2,
+    "facing": "north"
+  },
+  "specials": {
+    "door": {
+      "x": 6,
+      "y": 0,
+      "say": "The office is through here. It smells of toner."
+    },
+    "window": {
+      "x": 5,
+      "y": 9,
+      "say": "The lawn goes on for a while, then stops.",
+      "tiles": [
+        {"x":6,"y":9}
+      ]
+    }
+  },
+  "narration": {
+    "enter": [
+      "A lawn north of the office. The grass is a flat, unbothered green.",
+      "Somebody has put a table out."
+    ],
+    "look": [
+      "A lawn north of the office. The grass is a flat, unbothered green.",
+      "Somebody has put a table out."
+    ]
+  },
+  "exits": [
+    {"name":"south","x":6,"y":0,"facing":"south","to":"office","back":"north"}
+  ],
+  "status": "review",
+  "chain": {
+    "roomId": null,
+    "proposeTx": null,
+    "eta": null,
+    "liveBlock": null,
+    "pin": null
+  },
+  "notes": "Fixture for the room builder's fork test (ADR 0013 rehearsal room 2 is also called The Green): a second room with a pin, proposed on an Anvil fork and walked to with `go north`. Not for deploy; the lobby is room 2 on Sepolia (proposed 2026-10-21)."
+}

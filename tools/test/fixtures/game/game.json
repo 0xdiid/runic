@@ -1,0 +1,1 @@
+{ "name": "example", "title": "Example", "defaultGamemode": "life", "cache": { "source": "cache" }, "deploy": { "site": "site", "art": "characters" } }

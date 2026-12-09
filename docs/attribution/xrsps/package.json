@@ -1,0 +1,17 @@
+{
+  "name": "xrsps",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "setup": "yarn install --immutable && yarn workspace runecopy ensure-cache",
+    "start": "yarn workspace runecopy dev",
+    "server": "yarn workspace runecopy server",
+    "client": "yarn workspace @xrsps/client start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

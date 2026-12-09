@@ -1,0 +1,13 @@
+[package]
+name = "kit-session"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+kit-core = { path = "../kit-core" }
+
+# The in-browser validator demo: `tools/check-wasm.mjs` builds it for wasm32 and replays a log.
+[[example]]
+name = "session_wasm"
+crate-type = ["cdylib"]

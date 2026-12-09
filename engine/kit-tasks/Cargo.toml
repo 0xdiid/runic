@@ -1,0 +1,15 @@
+[package]
+name = "kit-tasks"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+# Snapshots of the schedulers.
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "alloc"] }
+
+[dev-dependencies]
+serde_json = "1"

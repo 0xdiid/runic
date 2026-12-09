@@ -1,0 +1,29 @@
+[Unit]
+Description=Runic game server ({{title}})
+After=network-online.target
+Wants=network-online.target
+# A crash restarts it (Restart= below); after 5 starts in 10 minutes systemd gives up, and
+# kit-server-failed.service posts that to the notify webhook. deploy.sh resets the count.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=kit-server-failed.service
+
+[Service]
+User=runic
+WorkingDirectory=/srv/runic
+EnvironmentFile=/etc/runic/runic.env
+# The poster's and the RPC's settings, which the studio must not see.
+EnvironmentFile=-/etc/runic/kit-server.env
+Environment=RUNIC_DATA_DIR={{dataDir}}
+# Where content `notify` lines go (player reports). Hardcoded for now; move to kit-server.env.
+Environment=RUNIC_NOTIFY_WEBHOOK=https://discord.com/api/webhooks/1570291701166116996/_A3ZP1k6hGIRvMOoYWxGdLcl0hf_I5Pi7wyqJCUv3Zyw5mh5pF4MwpvWMMlHuhIIgejV
+ExecStart={{serverPath}} --host 127.0.0.1 --port {{serverPort}} \
+    --pack {{pack}} --gamemode {{gamemode}} --cache {{cache}}
+# SIGINT saves every connected player before exiting.
+KillSignal=SIGINT
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

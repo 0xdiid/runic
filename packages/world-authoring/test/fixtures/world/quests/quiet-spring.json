@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "quiet-spring",
+  "name": "The Quiet Spring",
+  "startHint": "Speak to Elder Maud by the Blue Spring in the hamlet.",
+  "steps": [
+    { "id": "find-cup",    "journal": ["Elder Maud says the Blue Spring went quiet when its cup was locked in the Dwarf chest.", "She gave me her key."] },
+    { "id": "fill-cup",    "journal": ["I found a dented tin cup in the Dwarf chest.", "Maud says the Spring only fills it for someone it knows."] },
+    { "id": "bring-water", "journal": ["The Blue Spring filled the cup. I should take it to Maud."] }
+  ],
+  "done": { "journal": ["I brought Maud a cup from the Blue Spring, and it flows again."] },
+  "rewards": { "questPoints": 1, "xp": [{ "skill": "prayer", "amount": 100 }], "text": ["The Blue Spring flows again"] }
+}

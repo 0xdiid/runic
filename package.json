@@ -1,0 +1,40 @@
+{
+  "name": "runic",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "start": "node tools/dev.mjs",
+    "server": "node tools/dev.mjs server",
+    "build-pack": "node tools/dev.mjs pack",
+    "ensure-cache": "node --import tsx tools/ensure-cache.ts",
+    "test": "node tools/check.mjs full",
+    "check": "node tools/check.mjs",
+    "test:unit": "node --test tools/test/*.test.js && node tools/test-suite.mjs unit",
+    "test:cache": "node tools/test-suite.mjs cache",
+    "typecheck": "yarn workspace @xrsps/client typecheck && yarn typecheck:game-clients && yarn typecheck:client-tests && yarn workspace @runic/kit typecheck && yarn workspace @runic/runic typecheck && yarn workspaces foreach -A --include 'games/*/kit' run typecheck && yarn workspace @runic/studio typecheck && yarn workspace @runic/world-authoring typecheck && yarn typecheck:content",
+    "typecheck:game-clients": "node tools/typecheck-games.mjs client",
+    "typecheck:client-tests": "yarn workspace @xrsps/client exec tsc --noEmit -p tests/tsconfig.json && node tools/typecheck-games.mjs client/tests",
+    "typecheck:content": "node tools/typecheck-games.mjs studio tests",
+    "build": "yarn workspace @xrsps/client build",
+    "docs": "node tools/docs.mjs",
+    "studio": "node apps/studio/scripts/dev.ts --no-auth",
+    "studio:test": "node tools/test-suite.mjs --files apps/studio packages/world-authoring"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "yarn@4.12.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "games/*/kit"
+  ],
+  "devDependencies": {
+    "@runic/cache": "workspace:*",
+    "@types/adm-zip": "^0.5.8",
+    "adm-zip": "^0.5.17",
+    "tsx": "^4.22.4"
+  }
+}

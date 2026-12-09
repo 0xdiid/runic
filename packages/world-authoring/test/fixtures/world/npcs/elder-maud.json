@@ -1,0 +1,2 @@
+{ "schema": 1, "id": "elder-maud", "name": "Elder Maud", "examine": "She remembers when the Grey Window was a box of light.",
+  "look": { "base": "humanoid", "preset": "old-woman" }, "talk": "maud" }

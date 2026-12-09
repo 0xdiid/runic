@@ -1,0 +1,10 @@
+[
+  { "type": "layer", "width": 220, "height": 90, "children": [
+    { "type": "rectangle", "width": 220, "height": 90, "color": 3355443, "filled": true, "opacity": 64 },
+    { "type": "graphic", "x": 8, "y": 13, "width": 64, "height": 64, "sprite": 8000 },
+    { "type": "text", "x": 80, "y": 8, "width": 132, "height": 20, "font": 8102, "text": "Hello!", "color": 16776960, "shadow": true },
+    { "type": "model", "x": 150, "y": 28, "width": 60, "height": 60, "model": 65000, "rot_x": 0, "rot_y": 0, "zoom": 700 },
+    { "type": "text", "x": 80, "y": 60, "width": 64, "height": 20, "font": 8100, "text": "Close", "color": 16777215,
+      "ops": ["Close"], "flags": 2, "listeners": { "on_op": [20000, 1] } }
+  ]}
+]

@@ -1,0 +1,52 @@
+[package]
+name = "kit-server"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["chain"]
+# The anchor poster and on-chain characters (docs/CONTRACTS.md).
+chain = ["dep:alloy"]
+# An AWS KMS key as the anchor poster's signer.
+aws-kms = ["chain", "alloy/signer-aws", "dep:aws-config", "dep:aws-sdk-kms"]
+
+[dependencies]
+alloy = { version = "2.5", optional = true, features = ["signer-keystore"] }
+argon2 = "0.6"
+aws-config = { version = "1", optional = true }
+aws-sdk-kms = { version = "1", optional = true }
+flate2 = "1"
+kit-core = { path = "../kit-core" }
+kit-world = { path = "../kit-world" }
+kit-cache = { path = "../kit-cache" }
+kit-content = { path = "../kit-content" }
+kit-protocol = { path = "../kit-protocol" }
+kit-session = { path = "../kit-session" }
+kit-sim = { path = "../kit-sim" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = "1"
+serde_json = "1"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "macros", "time", "signal"] }
+tokio-tungstenite = "0.27"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+
+[[bin]]
+name = "kit-server"
+path = "src/main.rs"
+
+[dev-dependencies]
+# The sign-in tests sign with a wallet key, with or without the `chain` feature.
+alloy = { version = "2.5", features = ["signer-keystore"] }
+kit-cache-build = { path = "../kit-cache-build" }
+
+[[test]]
+name = "anchor"
+required-features = ["chain"]
+
+[[test]]
+name = "character"
+required-features = ["chain"]

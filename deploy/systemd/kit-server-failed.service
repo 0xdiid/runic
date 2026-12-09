@@ -1,0 +1,9 @@
+[Unit]
+Description=Tells the notify webhook that kit-server failed
+# A dead server cannot report itself. At most 3 posts an hour, however often it fails.
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=/srv/runic/deploy/notify.sh "kit-server on %H failed and systemd stopped restarting it. See journalctl -u kit-server, then systemctl reset-failed kit-server and systemctl start kit-server."

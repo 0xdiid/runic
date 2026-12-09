@@ -1,0 +1,4 @@
+[
+  { "id": 0, "key_type": "i", "value_type": "s", "default_str": "?", "values": { "0": "Hello", "1": "World" } },
+  { "id": 1, "key_type": "i", "value_type": "i", "default_int": -1, "values": { "2": 20, "10": 100 } }
+]

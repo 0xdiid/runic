@@ -1,0 +1,34 @@
+{
+  "clearing": {
+    "mapX": 5,
+    "mapY": 11
+  },
+  "green": {
+    "mapX": 5,
+    "mapY": 7
+  },
+  "hamlet": {
+    "mapX": 6,
+    "mapY": 11
+  },
+  "lobby": {
+    "mapX": 5,
+    "mapY": 9
+  },
+  "office": {
+    "mapX": 5,
+    "mapY": 5
+  },
+  "spare-room": {
+    "mapX": 8,
+    "mapY": 11
+  },
+  "unclaimed-hall": {
+    "mapX": 9,
+    "mapY": 11
+  },
+  "whispering-wood": {
+    "mapX": 7,
+    "mapY": 11
+  }
+}

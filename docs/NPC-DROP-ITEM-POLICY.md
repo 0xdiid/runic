@@ -1,0 +1,19 @@
+# NPC drop item policy
+
+`GamemodeHooks.transformDropItemId(npcTypeId, itemId, player)` is now a neutral Runic hook. Native NPC death evaluates it for each rolled reward before persisting the pending corpse drop. The game receives the spawned NPC type, original rolled item ID and the current player bound to the primary-damage account. Unknown attribution supplies `undefined`; the engine does not substitute a raw killer ID or a new account reusing that connection.
+
+Returning `undefined` preserves the rolled item, a positive signed-32-bit ID substitutes it, and zero suppresses it. The SDK validates the result before JSON serialization, including rejecting null, booleans, NaN, infinities, fractions, negative IDs, overflow and asynchronous results. Native code independently validates the result. Each decision preserves the native quantity and beneficiary; refusing one reward leaves the other rolled rewards intact.
+
+The callback uses the existing read-only policy boundary. Writes, scheduling, registration and RNG calls refuse the affected reward even if the callback catches the host error. Queued promise jobs are drained under that boundary. A mapping is frozen with the pending native death: a later quest change or checkpoint restore does not invoke it again when the corpse despawns. The default Content implementation and an absent hook preserve ordinary drops.
+
+## OSRS adapter
+
+The former OSRS-only hook declaration is removed; vanilla and Leagues retain their game-owned functions against the generic contract. The existing Tai Bwo Wannai Trio switch now reaches native loot: common monkey type 2848 drops item 3183 (Monkey bones) before quest stage three and item 3166 (Monkey corpse) once started, including after completion. Mos Le'Harmless type 1038 retains its imported bones rather than sharing the common-type substitution. Item names are checked against the pinned cache. The [Monkey corpse reference](https://oldschool.runescape.wiki/w/Monkey_corpse) describes acquisition after starting the quest, and the [quest reference](https://oldschool.runescape.wiki/w/Tai_Bwo_Wannai_Trio) describes ranged/magic or halberd hunting and the separate skinning step.
+
+The prepared native journey uses a shortbow and arrows against living public monkeys at four type/stage combinations, picks up the earned remains and reconnects with the resulting inventory. Travel, stats, equipment and quest stages are supplied; no corpse/bones are inserted and no NPC health or drop roll is forced. The following [NPC evasion checkpoint](NPC-EVASION-POLICY.md) connects the game's existing adjacent-melee rule through a neutral launch policy; that rule was already present in `isQuestMonkey`. This drop checkpoint does not establish complete Tai Bwo Wannai Trio or every monkey region's retail behavior.
+
+Validation passes 33 SDK policy cases, all 307 native host cases, SDK/game TypeScript checks and the content pack build. The four-case prepared ranged journey passes in 27.77 seconds. The neutral tests cover result validation, effects/refusal, unchanged RNG, retained quantity/ownership, account reconnection, reused connection IDs, unbound legacy attribution and frozen pending drops across checkpoint restoration. Leagues' existing item substitutions now use this native entry point; their full earned-boss and drop-rate acceptance remains open.
+
+## Clue acquisition
+
+This ID-mapping contract supplies the first stage of the NPC acquisition path recorded in the OSRS game's clue ownership notes. The subsequent [batch planner](NPC-DROP-BATCH-PLANS.md) connects game-owned medium quest/cap decisions and ownership counts to native selection from declared item pools. Random draws remain outside both read-only callbacks. Other tiers, non-NPC routes and the remaining lifecycle details are still required.

@@ -1,0 +1,9 @@
+[
+  { "id": 1, "name": "Signpost", "models": [{ "model": 65001, "shape": 10 }], "actions": ["Read", null, null, null, null],
+    "examine": "It says hello." },
+  { "id": 2, "name": "Fence", "models": [{ "model": 65020, "shape": 0 }], "blocks_projectile": false },
+  { "id": 3, "name": "Flowers", "models": [{ "model": 65021, "shape": 22 }], "clip_type": 0 },
+  { "id": 4, "name": "Rug", "models": [{ "model": 65022, "shape": 22 }], "clip_type": 1, "blocks_projectile": false },
+  { "id": 5, "name": "Table", "models": [{ "model": 65023, "shape": 10 }], "size_x": 2, "size_y": 1, "block_access": 4,
+    "support_items": 1, "transform": { "varbit": 0, "states": [5, 3] } }
+]

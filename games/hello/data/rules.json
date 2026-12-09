@@ -1,0 +1,639 @@
+{
+  "spawn": {
+    "level": 0,
+    "x": 3222,
+    "y": 3218
+  },
+  "tickMs": 400,
+  "movement": {
+    "walk": 1,
+    "run": 3
+  },
+  "anim": {
+    "idle": 30002,
+    "walk": 30003,
+    "walkBack": 30003,
+    "walkLeft": 30003,
+    "walkRight": 30003,
+    "run": 30003,
+    "runBack": 30003,
+    "runLeft": 30003,
+    "runRight": 30003,
+    "turnLeft": 30003,
+    "turnRight": 30003
+  },
+  "playerSync": {
+    "viewDistance": 20,
+    "addsPerCycle": 20
+  },
+  "npcSync": {
+    "viewDistance": 20
+  },
+  "appearance": {
+    "gender": 0,
+    "kits": [
+      10,
+      20,
+      30,
+      40
+    ],
+    "colors": [
+      1,
+      2,
+      3
+    ],
+    "equip": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "equipQty": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "appearanceSchema": {
+    "slots": [
+      {
+        "equip": 0,
+        "kit": 0
+      },
+      {
+        "equip": 1,
+        "kit": 1
+      },
+      {
+        "equip": 2,
+        "kit": 2
+      },
+      {
+        "equip": 3
+      },
+      {
+        "equip": 4
+      },
+      {
+        "equip": 5,
+        "kit": 3
+      }
+    ],
+    "genders": 3,
+    "kits": 4,
+    "colors": 3,
+    "headIcons": [],
+    "slotBases": {
+      "kit": 1024,
+      "item": 4096
+    },
+    "recolors": [
+      {
+        "color": 0,
+        "from": 9161,
+        "to": [
+          9161,
+          6696
+        ]
+      },
+      {
+        "color": 1,
+        "from": 25011,
+        "to": [
+          25011,
+          818,
+          43698
+        ]
+      }
+    ]
+  },
+  "skills": {
+    "xpTable": [
+      0,
+      0,
+      100,
+      250,
+      450,
+      700,
+      1000,
+      1400,
+      1900,
+      2500,
+      3200
+    ],
+    "maxReal": 10,
+    "maxVirtual": 10,
+    "maxXp": 5000,
+    "hitpointsCap": 10,
+    "minLevel": [],
+    "initialXp": []
+  },
+  "features": {
+    "combat": false
+  },
+  "ids": {
+    "skills": {
+      "attack": 0,
+      "defence": 0,
+      "strength": 0,
+      "hitpoints": 0,
+      "ranged": 0,
+      "magic": 0,
+      "names": []
+    },
+    "slots": {
+      "weapon": 3,
+      "ammo": 10,
+      "wearpos": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          9
+        ],
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "varps": {
+      "attackStyle": 43,
+      "specialAttack": 301
+    },
+    "varbits": {
+      "weaponCategory": 357,
+      "spellbook": 4070,
+      "autocastSpell": 276,
+      "chatmodalUnclamp": 10670,
+      "dialogMode": 5983,
+      "busy": 12393,
+      "inPvpLevelArea": 5963,
+      "multicombatArea": 4605,
+      "pvpArea": 8121
+    },
+    "groups": {
+      "dialogNpc": 231,
+      "dialogMessage": 229,
+      "dialogPlayer": 217,
+      "dialogSprite": 193,
+      "dialogDoubleSprite": 11,
+      "dialogOptions": 219,
+      "skillMulti": 270,
+      "inventory": 149,
+      "tradeConfirm": 334,
+      "tradeOffer": 335,
+      "tradeInventory": 336,
+      "friendsChatTab": 7,
+      "friendsChatSetup": 94,
+      "spellbook": 218,
+      "pvpIcons": 90
+    },
+    "components": {
+      "chatbox": [
+        162,
+        567
+      ],
+      "pvpLevel": [
+        90,
+        50
+      ],
+      "inventoryContainers": [
+        [
+          149,
+          0
+        ],
+        [
+          15,
+          3
+        ],
+        [
+          192,
+          24
+        ]
+      ],
+      "bankContainers": [
+        [
+          12,
+          12
+        ]
+      ]
+    },
+    "flags": {
+      "inventory": 1181694
+    },
+    "scripts": {
+      "tradeInventoryInit": 3617,
+      "namePrompt": 109,
+      "pvpLevel": 388,
+      "focusTab": 915
+    },
+    "chat": {
+      "privateFrom": 3,
+      "privateTo": 6,
+      "message": 9,
+      "notification": 11,
+      "loginLogout": 5,
+      "tradeRequest": 101,
+      "adminIcon": 1,
+      "adminPlayerType": 2
+    },
+    "items": {
+      "coins": 995
+    },
+    "anims": {
+      "poweredStaff": 1167,
+      "pickupFloor": 827,
+      "pickupTable": 832
+    },
+    "sounds": {
+      "pickup": 2582
+    },
+    "params": {
+      "bonuses": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "strength": 10,
+      "prayer": 11,
+      "rangedStrength": 12,
+      "range": 13,
+      "speed": 14,
+      "magicDamage": 299,
+      "requirements": [
+        [
+          434,
+          436
+        ],
+        [
+          435,
+          437
+        ],
+        [
+          191,
+          613
+        ],
+        [
+          579,
+          614
+        ],
+        [
+          610,
+          615
+        ],
+        [
+          611,
+          616
+        ],
+        [
+          612,
+          617
+        ]
+      ]
+    },
+    "categories": {
+      "magic": [
+        18,
+        21,
+        24,
+        29
+      ]
+    },
+    "icons": {
+      "skull": 0,
+      "cosmeticSkull": 1
+    },
+    "gameframe": {
+      "defaultMode": 1,
+      "roots": [
+        [
+          0,
+          548
+        ],
+        [
+          1,
+          161
+        ],
+        [
+          2,
+          164
+        ],
+        [
+          3,
+          165
+        ],
+        [
+          4,
+          601
+        ]
+      ],
+      "components": {
+        "mainmodal": {
+          "child": 16,
+          "modes": [
+            [
+              0,
+              15
+            ],
+            [
+              4,
+              27
+            ]
+          ]
+        },
+        "sidemodal": {
+          "child": 74,
+          "modes": []
+        },
+        "inventoryTab": {
+          "child": 79,
+          "modes": [
+            [
+              4,
+              119
+            ]
+          ]
+        },
+        "questTab": {
+          "child": 78,
+          "modes": [
+            [
+              4,
+              118
+            ]
+          ]
+        },
+        "prayerTab": {
+          "child": 81,
+          "modes": [
+            [
+              4,
+              121
+            ]
+          ]
+        },
+        "trackerFront": {
+          "uid": [
+            161,
+            17
+          ],
+          "modes": [
+            [
+              4,
+              28
+            ]
+          ]
+        },
+        "popout": {
+          "uid": [
+            161,
+            98
+          ],
+          "modes": [
+            [
+              4,
+              134
+            ]
+          ]
+        },
+        "gravestone": {
+          "uid": [
+            161,
+            49
+          ],
+          "modes": [
+            [
+              4,
+              73
+            ]
+          ]
+        }
+      }
+    },
+    "dialog": {
+      "openScript": 2379,
+      "speakerScripts": [
+        {
+          "scriptId": 55,
+          "args": [
+            "@5",
+            "@1",
+            83,
+            "",
+            "",
+            255
+          ]
+        },
+        {
+          "scriptId": 600,
+          "args": [
+            1,
+            1,
+            16,
+            "@6"
+          ]
+        }
+      ],
+      "speaker": {
+        "head": 2,
+        "title": 4,
+        "text": 6,
+        "continue": 5,
+        "defaultAnim": 588
+      },
+      "message": {
+        "text": 3,
+        "continue": 4
+      },
+      "sprite": {
+        "item": 1,
+        "text": 2,
+        "resume": 2,
+        "continueScript": 2868,
+        "maxQuantity": 250
+      },
+      "doubleSprite": {
+        "leftItem": 1,
+        "rightItem": 3,
+        "text": 2,
+        "continue": 4
+      },
+      "options": {
+        "script": 58,
+        "choices": 1,
+        "max": 5
+      }
+    },
+    "spellbooks": [
+      "standard",
+      "ancient",
+      "lunar",
+      "arceuus"
+    ],
+    "wearOps": [
+      "wield",
+      "wear",
+      "equip",
+      "hold"
+    ],
+    "doorOps": [
+      "open",
+      "close",
+      "unlock",
+      "lock",
+      "pay-toll("
+    ],
+    "takeOps": [
+      "take",
+      "pick-up",
+      "pickup"
+    ],
+    "attackOps": [
+      "attack"
+    ]
+  },
+  "constants": {
+    "containers": {
+      "inventorySize": 28,
+      "bank": {
+        "defaultCapacity": 800,
+        "maxCapacity": 1410,
+        "maxTabs": 9
+      }
+    },
+    "combat": {
+      "playerLevelBonus": 8,
+      "npcLevelBonus": 9,
+      "protectionFromNpc": 0.0,
+      "protectionFromPlayer": 0.6,
+      "npcRetreatRange": 18,
+      "npcChaseRange": 32,
+      "spellRange": 10,
+      "autocastSpeed": 5,
+      "xp": {
+        "hitpoints": 1.33,
+        "single": 4.0,
+        "shared": 1.33,
+        "longrange": 2.0,
+        "magic": 2.0,
+        "magicDefence": 1.0
+      },
+      "aggression": {
+        "timerTicks": 1000,
+        "toleranceRadius": 10,
+        "safeLevelCap": 63,
+        "safeLevelRatio": 2
+      },
+      "poison": {
+        "poisonInterval": 30,
+        "venomInterval": 30
+      },
+      "burn": {
+        "independentStacks": false,
+        "interval": 4,
+        "damage": 1,
+        "hits": 10,
+        "maxStacks": 5,
+        "damageType": "Ranged"
+      }
+    },
+    "ground": {
+      "privateTicks": 100,
+      "tradeableTicks": 300,
+      "untradeableTicks": 300,
+      "monsterDropTicks": 200,
+      "pvpConsumableTicks": 25,
+      "maxStacksPerChunk": 129
+    },
+    "runEnergy": {
+      "drainBase": 67,
+      "drainWeight": 67,
+      "weightCapGrams": 64000,
+      "regenDivisor": 6,
+      "regenBase": 8,
+      "setPieces": 6,
+      "setBonus": [
+        13,
+        10
+      ]
+    },
+    "attack": {
+      "poweredStaffRange": 7,
+      "defaultSpeed": 4,
+      "defaultRangedRange": 7
+    },
+    "pvp": {
+      "skullTicks": 3000,
+      "recentPvpTicks": 17
+    },
+    "death": {
+      "graveTicks": 1500,
+      "dropPrivateTicks": 100,
+      "dropTicks": 300,
+      "supplyPileTicks": 6000
+    },
+    "social": {
+      "maxFriends": 200,
+      "maxIgnores": 100,
+      "maxChannelMembers": 500,
+      "maxMessageChars": 160,
+      "chatBurst": 5,
+      "chatWindow": 5,
+      "kickBanTicks": 6000
+    },
+    "specialRegenPercent": 10,
+    "instantSpecialTicks": 3,
+    "tradeRequestTicks": 50
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "slug": "lobby",
+  "name": "The Lobby",
+  "size": {
+    "w": 12,
+    "h": 8
+  },
+  "region": {
+    "mapX": 5,
+    "mapY": 9,
+    "originX": 26,
+    "originY": 28,
+    "level": 0
+  },
+  "floor": {
+    "default": "carpet"
+  },
+  "shell": "drywall",
+  "placements": [
+    {"object":"exitDoor","x":4,"y":7,"rot":1},
+    {"object":"exitDoor","x":5,"y":7,"rot":1},
+    {"object":"exitSign","x":5,"y":7,"rot":1,"shape":4},
+    {"object":"window","x":2,"y":0,"rot":3},
+    {"object":"window","x":3,"y":0,"rot":3},
+    {"object":"window","x":8,"y":0,"rot":3},
+    {"object":"window","x":9,"y":0,"rot":3},
+    {"object":"clock","x":6,"y":0,"rot":3,"shape":4},
+    {"object":"light","x":1,"y":7,"rot":1,"shape":4},
+    {"object":"light","x":9,"y":7,"rot":1,"shape":4},
+    {"object":"light","x":5,"y":0,"rot":3,"shape":4},
+    {"object":"light","x":11,"y":0,"rot":3,"shape":4},
+    {"object":"receptionDesk","x":4,"y":3,"rot":0},
+    {"object":"swivelChair","x":1,"y":5,"rot":0},
+    {"object":"guestChair","x":0,"y":1,"rot":3},
+    {"object":"guestChair","x":0,"y":2,"rot":3},
+    {"object":"plant","x":0,"y":6,"rot":0},
+    {"object":"plant","x":6,"y":2,"rot":0},
+    {"object":"plant","x":7,"y":2,"rot":0},
+    {"object":"plant","x":6,"y":3,"rot":0},
+    {"object":"plant","x":7,"y":3,"rot":0},
+    {"object":"partition","x":5,"y":2,"rot":2},
+    {"object":"waterDispenser","x":11,"y":5,"rot":1},
+    {"object":"vendingMachine","x":11,"y":1,"rot":1},
+    {"object":"filingCabinet","x":11,"y":6,"rot":1}
+  ],
+  "spawn": {
+    "x": 4,
+    "y": 6,
+    "facing": "south"
+  },
+  "specials": {
+    "desk": {
+      "x": 4,
+      "y": 3,
+      "say": "The reception desk. Nobody is behind it. The bowl of sweets is empty.",
+      "tiles": [
+        {"x":5,"y":3}
+      ]
+    },
+    "door": {
+      "x": 4,
+      "y": 7,
+      "say": "The door marked EXIT, from the other side. The office hums behind it.",
+      "tiles": [
+        {"x":5,"y":7}
+      ]
+    },
+    "pond": {
+      "x": 6,
+      "y": 2,
+      "say": "Four plants in a square of gravel where the atrium pond will go. Someone has dropped a coin in the gravel anyway.",
+      "tiles": [
+        {"x":7,"y":2},
+        {"x":6,"y":3},
+        {"x":7,"y":3}
+      ]
+    },
+    "window": {
+      "x": 2,
+      "y": 0,
+      "say": "The street. A bus that is not yours goes past.",
+      "tiles": [
+        {"x":3,"y":0},
+        {"x":8,"y":0},
+        {"x":9,"y":0}
+      ]
+    }
+  },
+  "narration": {
+    "enter": [
+      "The Lobby. A reception desk nobody is behind, a square of gravel and plants where the atrium pond will be, and the street beyond the glass.",
+      "Behind you, the door marked EXIT stands open on the office."
+    ],
+    "look": [
+      "The Lobby. A reception desk nobody is behind, a square of gravel and plants where the atrium pond will be, and the street beyond the glass.",
+      "Behind you, the door marked EXIT stands open on the office."
+    ]
+  },
+  "exits": [
+    {"name":"the office door","x":4,"y":7,"facing":"north","to":"office","back":"the door marked EXIT"}
+  ],
+  "status": "draft",
+  "chain": {
+    "roomId": 2,
+    "proposeTx": "0x3b3bf1d9d13c6fb92c5c60f8e1e9c36b452ab9b9f7636dc7089136a65afad1e0",
+    "eta": 1792730628,
+    "liveBlock": null,
+    "pin": "mvd:room/lobby#sha256=ab3164d479006b8d58febe6b90dbdfe6f16e07aa77b73ec24bbe52428ff417f1;osrs.anchor=350,610,0;osrs.bounds=346,604,357,611;store=0x5D062Ce262235D7A4943DFc670f061B0cffa316C;manifest=93150936284da814561df89c19e3af2ef6a49be23adcd145f5d792e3d3916f6e"
+  },
+  "notes": "R+1 (#87): the second room, south of the office through the EXIT door. The 2 x 2 plant cluster at 6..7,2..3 is the placeholder for the atrium pond (R+2, #88). Region allocated by cache-build check. Built by apps/builder/scripts/lobby.ts through the editor's op log; edit it in the builder."
+}

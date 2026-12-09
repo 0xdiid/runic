@@ -1,0 +1,3 @@
+{
+  "1": { "alwaysKept": false, "deathSupply": false, "deathTradeable": true, "deathValue": 50, "destroyedOnDeath": false, "poweredUntradeable": false, "stackable": false, "tradeable": true, "value": 50, "weightGrams": 400 }
+}

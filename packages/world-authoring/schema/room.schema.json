@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runic.invalid/schemas/room.schema.json",
+  "title": "MVD room file (room.json, schema 1)",
+  "description": "apps/studio/docs/mvd/ROOM-BUILDER-SPEC.md §4. The complete, versioned definition of one room: a tile grid of library objects with a shell, floor, spawn, specials, narration and exits. Local tiles: x 0..w-1 west to east, y 0..h-1 south to north. Rotation: for wall shapes 0 = west edge, 1 = north, 2 = east, 3 = south; for furniture r quarter turns clockwise seen from above. Validated by tools/cache-build `check <slug>`; the rules that need the library or the other rooms (object keys, overlaps, reachability, exits resolving) live there, not here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "slug", "name", "size", "floor", "shell", "placements", "spawn", "specials", "narration", "exits", "status", "chain"],
+  "properties": {
+    "schema": { "const": 1 },
+    "slug": {
+      "type": "string",
+      "description": "Stable, lowercase; the directory name under rooms/ and the room part of the pin.",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64, "description": "The onchain name on proposal (`proposeRoom(name, pin)`)." },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w", "h"],
+      "properties": {
+        "w": { "type": "integer", "minimum": 3, "maximum": 64 },
+        "h": { "type": "integer", "minimum": 3, "maximum": 64 }
+      }
+    },
+    "region": {
+      "type": "object",
+      "description": "The 64 x 64 map square the room is baked into and the room's south-west tile inside it. Allocated by `check`/`build-room` (rooms/regions.json, never reused), immutable once proposed. Absent in a fresh draft.",
+      "additionalProperties": false,
+      "required": ["mapX", "mapY", "originX", "originY", "level"],
+      "properties": {
+        "mapX": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "mapY": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "originX": { "type": "integer", "minimum": 0, "maximum": 61 },
+        "originY": { "type": "integer", "minimum": 0, "maximum": 61 },
+        "level": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default"],
+      "properties": {
+        "default": { "type": "string", "description": "Floor type key from the library (world-authoring floors.ts floorTypes(): the framework's and the game's)." },
+        "tiles": {
+          "type": "object",
+          "description": "Per-tile overrides, \"x,y\" -> floor type key.",
+          "additionalProperties": false,
+          "patternProperties": { "^[0-9]{1,2},[0-9]{1,2}$": { "type": "string" } }
+        },
+        "shapes": {
+          "type": "object",
+          "description": "Cut overlay tiles, \"x,y\" -> {shape, rot}: an overlay floor drawn on part of its tile (the client's tile shapes; the rest shows the ground underlay), for a path or shore edge. shape 0 is the full tile, 1..11 the cut shapes; rot quarter turns. Only on overlay tiles of a room with an underlay ground (an outdoor room).",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[0-9]{1,2},[0-9]{1,2}$": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["shape", "rot"],
+              "properties": {
+                "shape": { "type": "integer", "minimum": 0, "maximum": 11 },
+                "rot": { "type": "integer", "minimum": 0, "maximum": 3 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "heights": {
+      "type": "object",
+      "description": "Terrain height per tile, \"x,y\" -> 0..255 in units of 8 model units (1/16 tile; 30 = one storey of 240). The height is the tile's south-west corner; the client slopes each tile between its four corners. Absent tiles are 0, and the client reads 1 as 0. Presentation only: walking ignores it, so a cliff needs blocked floor or solid objects as well.",
+      "additionalProperties": false,
+      "patternProperties": { "^[0-9]{1,2},[0-9]{1,2}$": { "type": "integer", "minimum": 0, "maximum": 255 } }
+    },
+    "shell": {
+      "type": "string",
+      "description": "Outer wall object key. The build puts it on every perimeter tile that has no wall-shaped placement of its own (WALL on the edges, WALL_CORNER on the corners); windows, doors and explicit wall pieces replace segments. \"none\" (or \"\") means no shell: the same as boundary \"none\"."
+    },
+    "boundary": {
+      "enum": ["walls", "none", "partial"],
+      "description": "Default \"walls\" (\"none\" when shell is \"none\" or \"\"): the shell on the whole perimeter. \"none\": no shell (a clearing, a field); the room's edge still bounds the walk and exits are still on the edge, facing out. \"partial\": the shell only on the sides in shellSides."
+    },
+    "shellSides": {
+      "type": "array",
+      "description": "boundary \"partial\": the sides that get the shell (a corner where two of them meet gets the corner piece).",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": { "enum": ["north", "east", "south", "west"] }
+    },
+    "outdoor": {
+      "type": "object",
+      "description": "An open-air room: its tiles are not flagged \"inside\" (under a roof) except roofed ones, the ground underlay runs under its overlay tiles and out to the region edge, and host.json carries the sky and light for the client. Absent: an indoor room, as before.",
+      "additionalProperties": false,
+      "properties": {
+        "sky": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Sky / fog colour the client clears to in this room; default the client's own." },
+        "light": { "enum": ["day", "overcast", "dusk", "night"], "description": "Lighting preset the client applies in this room; default day." },
+        "ground": { "type": "string", "description": "Underlay floor key drawn around the room and under its overlay tiles; default the room's floor.default when that is an underlay, else meadow." },
+        "roofed": {
+          "type": "array",
+          "description": "Tiles under a roof (inside a hut): they keep the inside flag.",
+          "items": { "type": "string", "pattern": "^[0-9]{1,2},[0-9]{1,2}$" }
+        }
+      }
+    },
+    "vista": {
+      "type": "object",
+      "description": "ADR 0016: an exterior room's surroundings, generated (tools/cache-build/src/vista.ts) from this seed and one biome per side with the style pack's vista rules: tiles and scenery round the room out to the draw distance, never walkable. Needs `outdoor`. The room may then fill its whole map square (64 x 64); it gets a 3 x 3 block of squares to itself. Absent: the room ends at its edge, as before.",
+      "additionalProperties": false,
+      "required": ["seed", "sides"],
+      "properties": {
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["north", "east", "south", "west"],
+          "properties": {
+            "north": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+            "east": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+            "south": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+            "west": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" }
+          }
+        },
+        "depth": { "type": "integer", "minimum": 8, "maximum": 64, "description": "Scenery out to this many tiles from the room (default the pack's, 40)." },
+        "pack": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "description": "Style pack whose vista rules apply (default adventure)." }
+      }
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["object", "x", "y", "rot"],
+        "properties": {
+          "object": { "type": "string", "description": "Library object key." },
+          "x": { "type": "integer", "minimum": 0, "maximum": 63 },
+          "y": { "type": "integer", "minimum": 0, "maximum": 63 },
+          "rot": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "shape": { "type": "integer", "minimum": 0, "maximum": 22, "description": "LocModelType; default: the object's first shape. Walls: 0 straight, 2 corner (closes edges rot and rot+1, going W, N, E, S)." },
+          "solid": { "type": "boolean", "description": "Override the object's solid flag here: a solid NORMAL object owns its tiles (no second solid object on them). Default: the object's." },
+          "walkable": { "type": "boolean", "description": "Override whether walking passes here: false blocks the footprint (NORMAL) or closes the edge (walls); true lets the walk through (a gap in a fence, a low hedge). Default: the object's walkable, else not solid." },
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}$", "description": "World format 2 (ADR 0017, docs/mvd/WORLD-EDITOR-BEHAVIOUR-SPEC.md §4.2): this placement's name, unique in the room, so behaviour in rooms/<slug>/content.json can point at it (`objects[<id>]`, a `swap`). Moving or turning the placement keeps it. Optional and additive: a room without ids is unchanged." }
+        }
+      }
+    },
+    "spawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "facing"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "maximum": 63 },
+        "y": { "type": "integer", "minimum": 0, "maximum": 63 },
+        "facing": { "enum": ["north", "east", "south", "west"] }
+      }
+    },
+    "specials": {
+      "type": "object",
+      "description": "Interactive presentation hooks by name: the tile(s) and the line the client narrates when a walk ends there or a click aims at it. `tiles` adds further tiles that share the line (a double door, a row of windows).",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "say"],
+          "properties": {
+            "x": { "type": "integer", "minimum": 0, "maximum": 63 },
+            "y": { "type": "integer", "minimum": 0, "maximum": 63 },
+            "say": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "tiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y"],
+                "properties": {
+                  "x": { "type": "integer", "minimum": 0, "maximum": 63 },
+                  "y": { "type": "integer", "minimum": 0, "maximum": 63 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "narration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enter", "look"],
+      "properties": {
+        "enter": { "type": "array", "items": { "type": "string", "maxLength": 200 }, "maxItems": 8 },
+        "look": { "type": "array", "items": { "type": "string", "maxLength": 200 }, "maxItems": 8 }
+      }
+    },
+    "exits": {
+      "type": "array",
+      "description": "Proposed in pairs with the destination's matching exit (`back` is the return exit's name).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "x", "y", "facing", "to"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "x": { "type": "integer", "minimum": 0, "maximum": 63 },
+          "y": { "type": "integer", "minimum": 0, "maximum": 63 },
+          "facing": { "enum": ["north", "east", "south", "west"] },
+          "to": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+          "back": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "unreachableOk": {
+      "type": "array",
+      "description": "Free tiles (\"x,y\") the spawn is allowed not to reach (enclosed corners behind seating).",
+      "items": { "type": "string", "pattern": "^[0-9]{1,2},[0-9]{1,2}$" }
+    },
+    "status": { "enum": ["draft", "review"], "description": "proposed / live / retired are derived from the chain." },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roomId", "proposeTx", "eta", "liveBlock", "pin"],
+      "properties": {
+        "roomId": { "type": ["integer", "null"], "minimum": 1 },
+        "proposeTx": { "type": ["string", "null"], "pattern": "^0x[0-9a-fA-F]{64}$" },
+        "eta": { "type": ["integer", "null"], "minimum": 0 },
+        "liveBlock": { "type": ["integer", "null"], "minimum": 0 },
+        "pin": { "type": ["string", "null"], "pattern": "^mvd:room/[a-z][a-z0-9-]{0,31}#sha256=[0-9a-f]{64}(;[a-z.]+=[^;]+)*$" }
+      }
+    },
+    "fx": {
+      "description": "Renderer VFX for this room: a look name (off, subtle, lush), on, off, or a partial FxConfig (docs/runic/VFX-AUTHORING.md). Passed through to game.json client.environments[].fx; validated by `check` with the client's rules.",
+      "type": ["string", "object"]
+    },
+    "notes": { "type": "string", "maxLength": 4000 }
+  }
+}

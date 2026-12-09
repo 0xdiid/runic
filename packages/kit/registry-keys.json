@@ -1,0 +1,119 @@
+{
+  "about": "Registry key vectors shared by engine/kit-content/src/registry.rs and the kit's FakeRegistry (packages/kit/test/host-methods.test.ts). Each case registers on a fresh registry, then each find names the handler it resolves to, or null. A handler is {\"$fn\": n}.",
+  "cases": [
+    {
+      "name": "options are trimmed and lowercased",
+      "register": [["registerNpcInteraction", 3, { "$fn": 1 }, "  Talk-To "]],
+      "find": [
+        ["findNpcInteraction", [3, "TALK-TO"], 1],
+        ["findNpcInteraction", [3, " talk-to"], 1],
+        ["findNpcInteraction", [3, "talk"], null],
+        ["findNpcInteraction", [4, "talk-to"], null]
+      ]
+    },
+    {
+      "name": "a missing option is the empty option",
+      "register": [["registerNpcInteraction", 5, { "$fn": 1 }]],
+      "find": [
+        ["findNpcInteraction", [5], 1],
+        ["findNpcInteraction", [5, ""], 1],
+        ["findNpcInteraction", [5, "attack"], null]
+      ]
+    },
+    {
+      "name": "an npc option falls back to the global npc action",
+      "register": [
+        ["registerNpcAction", "Pickpocket", { "$fn": 2 }],
+        ["registerNpcInteraction", 3, { "$fn": 1 }, "pickpocket"]
+      ],
+      "find": [
+        ["findNpcInteraction", [3, "Pickpocket"], 1],
+        ["findNpcInteraction", [9, "pickpocket"], 2],
+        ["findNpcInteractionDirect", [9, "pickpocket"], null]
+      ]
+    },
+    {
+      "name": "a loc script without an option handles every option before the global action",
+      "register": [
+        ["registerLocScript", { "locId": 10, "handler": { "$fn": 1 } }],
+        ["registerLocInteraction", 10, { "$fn": 2 }, "Open"],
+        ["registerLocAction", "search", { "$fn": 3 }]
+      ],
+      "find": [
+        ["findLocInteraction", [10, "open"], 2],
+        ["findLocInteraction", [10, "Search"], 1],
+        ["findLocInteraction", [11, "search"], 3],
+        ["findLocInteraction", [11, "open"], null]
+      ]
+    },
+    {
+      "name": "item on item is symmetric, takes any-item keys, then the item's action",
+      "register": [
+        ["registerItemOnItem", 1, 2, { "$fn": 1 }],
+        ["registerItemOnItem", -1, 7, { "$fn": 2 }],
+        ["registerItemAction", 4, { "$fn": 3 }, "Use"]
+      ],
+      "find": [
+        ["findItemOnItem", [1, 2], 1],
+        ["findItemOnItem", [2, 1], 1],
+        ["findItemOnItem", [5, 7], 2],
+        ["findItemOnItem", [7, 5], 2],
+        ["findItemOnItem", [4, 9, "use"], 3],
+        ["findItemOnItem", [4, 9], null]
+      ]
+    },
+    {
+      "name": "an item action falls back to the item's optionless action, then to any item",
+      "register": [
+        ["registerItemAction", -1, { "$fn": 1 }, "drop"],
+        ["registerItemAction", 101, { "$fn": 2 }]
+      ],
+      "find": [
+        ["findItemAction", [101, "Drop"], 2],
+        ["findItemAction", [101], 2],
+        ["findItemAction", [102, "drop"], 1],
+        ["findItemAction", [102, "eat"], null]
+      ]
+    },
+    {
+      "name": "an equipment option falls back to the global equipment option",
+      "register": [
+        ["registerEquipmentAction", 20, { "$fn": 1 }, "Rub"],
+        ["registerEquipmentOption", "Remove", { "$fn": 2 }]
+      ],
+      "find": [
+        ["findEquipmentAction", [20, "rub"], 1],
+        ["findEquipmentAction", [21, "remove"], 2],
+        ["findEquipmentAction", [21, "rub"], null]
+      ]
+    },
+    {
+      "name": "a button is the 32-bit interface hash and the newest replaces it",
+      "register": [
+        ["onButton", 40000, 5, { "$fn": 1 }],
+        ["onButton", 40000, 5, { "$fn": 2 }],
+        ["onButton", 12, -1, { "$fn": 3 }]
+      ],
+      "find": [
+        ["findButton", [40000, 5], 2],
+        ["findButton", [12, 65535], 3],
+        ["findButton", [12, 5], null]
+      ]
+    },
+    {
+      "name": "commands ignore case, action kinds do not, zone ids are trimmed",
+      "register": [
+        ["registerCommand", "  Teleto ", { "$fn": 1 }],
+        ["registerActionHandler", "Smelt", { "$fn": 2 }],
+        ["registerZone", { "id": "arena", "minX": 0, "maxX": 9, "minY": 0, "maxY": 9 }, { "enter": { "$fn": 3 } }]
+      ],
+      "find": [
+        ["findCommand", ["TELETO"], 1],
+        ["findActionHandler", ["Smelt"], 2],
+        ["findActionHandler", ["smelt"], null],
+        ["findZoneHandler", [" arena ", "enter"], 3],
+        ["findZoneHandler", ["arena", "exit"], null]
+      ]
+    }
+  ]
+}

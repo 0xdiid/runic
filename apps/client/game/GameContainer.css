@@ -1,0 +1,248 @@
+.game-session {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.game-container-root {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.game-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    /* OSRS minimum resizable window size; prevents widget overlap below this size. */
+    min-width: 765px;
+    min-height: min(503px, 100%);
+    overflow: hidden;
+}
+
+/* Below fixed-mode size (phones / short landscape), allow the viewport to shrink
+   so login UI can scale to fit instead of clipping. */
+@media (max-width: 764px), (max-height: 502px) {
+    .game-viewport {
+        min-width: 0;
+        min-height: 0;
+    }
+}
+
+.game-canvas-shell {
+    position: absolute;
+    inset: 0;
+}
+
+.game-canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.game-viewport-mobile {
+    /* Allow the canvas to shrink below OSRS fixed-mode size on phones. */
+    min-width: 0;
+    min-height: 0;
+    --mobile-safe-top: max(10px, env(safe-area-inset-top, 0px));
+    /* Side insets: browser-reported only (0 when that edge has no notch).
+       Canvas is full-bleed; HUD chrome uses these vars below. */
+    --mobile-safe-right: env(safe-area-inset-right, 0px);
+    --mobile-safe-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    --mobile-safe-left: env(safe-area-inset-left, 0px);
+    --mobile-hud-right-gap: 10px;
+}
+
+.game-viewport-mobile .hud.left-top,
+.game-viewport-mobile .hud.right-top,
+.game-viewport-mobile .hud.left-bottom,
+.game-viewport-mobile .hud.right-bottom {
+    padding: 0;
+}
+
+.game-viewport-mobile .hud.left-top {
+    top: var(--mobile-safe-top);
+    left: var(--mobile-safe-left);
+}
+
+.game-viewport-mobile .hud.right-top {
+    top: var(--mobile-safe-top);
+    right: var(--mobile-safe-right);
+    padding-right: var(--mobile-hud-right-gap);
+}
+
+.game-viewport-mobile .hud.left-bottom {
+    left: var(--mobile-safe-left);
+    bottom: var(--mobile-safe-bottom);
+}
+
+.game-viewport-mobile .hud.right-bottom {
+    right: var(--mobile-safe-right);
+    bottom: var(--mobile-safe-bottom);
+    padding-right: var(--mobile-hud-right-gap);
+}
+
+.overlay-container {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.hud.left-top {
+    position: absolute;
+    padding: 10px;
+    z-index: 10;
+}
+.hud.left-bottom {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 10px;
+    z-index: 10;
+}
+.hud.right-top {
+    position: absolute;
+    padding: 10px;
+    right: 0;
+    z-index: 10;
+}
+
+.hud.right-bottom {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 10px;
+    z-index: 10;
+}
+
+.tile-label {
+    color: #fff;
+    font-size: 12px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 2px 6px;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+.skill-status {
+    margin-top: 8px;
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    max-width: 180px;
+}
+
+.skill-status .label {
+    font-size: 11px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #f4fbff;
+}
+
+.skill-status .detail {
+    font-size: 10px;
+    color: #c9e8ff;
+    margin-top: 2px;
+    line-height: 1.2;
+}
+
+/* Place Leva controls panel on the left instead of the default right */
+.leva-left > div {
+    left: 10px !important;
+    right: auto !important;
+    top: 36px !important; /* push down so it doesn't cover top-left preview */
+    transition: width 0.15s ease;
+}
+
+/* Collapse chevron (Leva Icon with active when panel is collapsed).
+   Avoids brittle leva-c-* hashes that change between builds. */
+.leva-left > div > div:first-child > i:first-child {
+    padding: 0px 10px;
+}
+
+/* Collapsed: only the title-bar chevron + drag handle need space */
+.leva-left.leva-collapsed > div {
+    width: 48px !important;
+    min-width: 66px !important;
+    max-width: 48px !important;
+    overflow: hidden;
+}
+
+/* The plain chat for a game with no gameframe chatbox (FallbackChatBox). */
+.fallback-chat {
+    box-sizing: border-box;
+    overflow: hidden;
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    width: min(480px, calc(100% - 16px));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 14px;
+    z-index: 2;
+}
+
+.fallback-chat-log {
+    min-height: 0;
+    overflow-wrap: anywhere;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.fallback-chat-line {
+    display: block;
+    image-rendering: pixelated;
+}
+
+.fallback-chat-input {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.fallback-chat input {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font: inherit;
+}
+
+/* With a cache font the typed line is drawn over the input. */
+.fallback-chat-input.bitmap input {
+    color: transparent;
+    caret-color: transparent;
+}
+
+.fallback-chat-input.bitmap .fallback-chat-line {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* Preserve saved display preferences without a permanent settings toolbar. */
+.game-container-root.modern-fixed { justify-content: center; align-items: center; background: #111; }
+.modern-fixed .game-viewport { flex: 0 1 765px; width: 765px; height: 503px; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; }
+.modern-smooth canvas { image-rendering: auto !important; }

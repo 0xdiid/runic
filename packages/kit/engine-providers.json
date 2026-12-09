@@ -1,0 +1,103 @@
+{
+ "version": 4,
+ "providers": {
+  "spells": {
+   "all": {
+    "required": true
+   },
+   "init": {
+    "required": false
+   },
+   "baseXp": {
+    "required": false
+   },
+   "poweredStaves": {
+    "required": false
+   },
+   "areaBonuses": {
+    "required": false
+   },
+   "debuffPercent": {
+    "required": false,
+    "hot": true
+   }
+  },
+  "projectiles": {
+   "params": {
+    "required": true
+   }
+  },
+  "runes": {
+   "costs": {
+    "required": false
+   },
+   "costBatchSize": {
+    "required": false
+   },
+   "substitutions": {
+    "required": false
+   },
+   "combinations": {
+    "required": false
+   },
+   "extraSources": {
+    "required": false
+   },
+   "supplies": {
+    "required": false
+   },
+   "negated": {
+    "required": false
+   },
+   "filterWorn": {
+    "required": false
+   },
+   "planPayment": {
+    "required": false
+   },
+   "planPoweredPayment": {
+    "required": false
+   },
+   "saveChance": {
+    "required": false
+   },
+   "poweredCharges": {
+    "required": false,
+    "hot": true
+   }
+  },
+  "weapons": {
+   "profiles": {
+    "required": true
+   }
+  },
+  "ammo": {
+   "table": {
+    "required": true
+   }
+  },
+  "prayers": {
+   "all": {
+    "required": true
+   },
+   "bonusSets": {
+    "required": false
+   }
+  },
+  "specials": {
+   "all": {
+    "required": true
+   }
+  },
+  "combat": {
+   "isTaskTarget": {
+    "required": false,
+    "hot": true
+   },
+   "spellBaseDamageBonus": {
+    "required": false,
+    "hot": true
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+name: Validate
+# Dispatch-only, to keep hosted minutes for when they are wanted. Locally, `node tools/check.mjs`
+# (the pre-push hook) runs the quick level.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.2.3
+      - run: corepack enable
+      - name: Install workspace
+        run: corepack yarn install --immutable
+      # The server's chain tests deploy the contracts in parallel, so they are fetched and built first.
+      - name: Build the contracts
+        run: forge soldeer install && forge build
+        working-directory: contracts
+      - name: Every check (tools/check.mjs full)
+        env:
+          BASE_SEPOLIA_RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL }}
+        run: node tools/check.mjs full

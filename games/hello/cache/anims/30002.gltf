@@ -1,0 +1,160 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "hello burst"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "spark_1",
+   "translation": [
+    0,
+    1.7,
+    0
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "burst",
+   "samplers": [
+    {
+     "input": 0,
+     "output": 1
+    },
+    {
+     "input": 2,
+     "output": 3
+    },
+    {
+     "input": 4,
+     "output": 5
+    }
+   ],
+   "channels": [
+    {
+     "sampler": 0,
+     "target": {
+      "node": 0,
+      "path": "rotation"
+     }
+    },
+    {
+     "sampler": 1,
+     "target": {
+      "node": 0,
+      "path": "translation"
+     }
+    },
+    {
+     "sampler": 2,
+     "target": {
+      "node": 0,
+      "path": "scale"
+     }
+    }
+   ]
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 5,
+   "type": "SCALAR",
+   "min": [
+    0
+   ],
+   "max": [
+    1.2
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 5,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 5,
+   "type": "SCALAR",
+   "min": [
+    0
+   ],
+   "max": [
+    1.2
+   ]
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 5,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 5,
+   "type": "SCALAR",
+   "min": [
+    0
+   ],
+   "max": [
+    1.2
+   ]
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 5,
+   "type": "VEC3"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 20
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 20,
+   "byteLength": 80
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 100,
+   "byteLength": 20
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 120,
+   "byteLength": 60
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 180,
+   "byteLength": 20
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 200,
+   "byteLength": 60
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "30002.bin",
+   "byteLength": 260
+  }
+ ]
+}

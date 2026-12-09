@@ -1,0 +1,280 @@
+{
+  "note": "The Quiet Spring as behaviour spec §8.4 writes it: walk into the square, accept Maud's request, open the chest, try the spring before praying (it stays silent), pray at the Grey Window, fill the cup, hand it in.",
+  "quest": "quiet-spring",
+  "room": "hamlet",
+  "schema": 1,
+  "start": {
+    "x": 9,
+    "y": 5
+  },
+  "steps": [
+    {
+      "events": [
+        {
+          "kind": "trigger",
+          "on": "enter",
+          "trigger": "wave",
+          "zone": "square"
+        },
+        {
+          "kind": "message",
+          "lines": [
+            "An old woman by the Blue Spring waves you over."
+          ]
+        },
+        {
+          "applied": [
+            {
+              "set": "quiet-spring.waved",
+              "to": true
+            }
+          ],
+          "kind": "effects"
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "move": {
+          "from": {
+            "x": 9,
+            "y": 5
+          },
+          "to": {
+            "x": 9,
+            "y": 7
+          }
+        }
+      },
+      "text": "move 9,5→9,7   enter square   message \"An old woman by the Blue Spring waves you over.\"   set quiet-spring.waved"
+    },
+    {
+      "events": [
+        {
+          "kind": "say",
+          "lines": [
+            "The Blue Spring has gone quiet. Not a drop since",
+            "someone locked its cup in the Dwarf chest."
+          ],
+          "who": "elder-maud"
+        },
+        {
+          "kind": "choose",
+          "options": [
+            {
+              "index": 1,
+              "text": "I'll get the cup out for you."
+            },
+            {
+              "index": 2,
+              "text": "Not today."
+            }
+          ],
+          "prompt": 1
+        }
+      ],
+      "input": {
+        "label": "Talk-to",
+        "op": {
+          "npc": "maud"
+        }
+      },
+      "text": "op maud Talk-to   Elder Maud: \"The Blue Spring has gone quiet. Not a drop since someone locked its cup in the Dwarf chest.\"   choose[1 \"I'll get the cup out for you.\", 2 \"Not today.\"]"
+    },
+    {
+      "events": [
+        {
+          "kind": "say",
+          "lines": [
+            "I'll get the cup out for you."
+          ],
+          "who": "player"
+        },
+        {
+          "kind": "say",
+          "lines": [
+            "Bless you. Here's the key. My fingers are too",
+            "stiff for those drawers."
+          ],
+          "who": "elder-maud"
+        },
+        {
+          "applied": [
+            {
+              "stage": "quiet-spring",
+              "to": "find-cup"
+            },
+            {
+              "give": "maud-key"
+            }
+          ],
+          "kind": "effects"
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "choose": 1
+      },
+      "text": "choose 1   You: \"I'll get the cup out for you.\"   Elder Maud: \"Bless you. Here's the key. My fingers are too stiff for those drawers.\"   stage quiet-spring=find-cup; give maud-key"
+    },
+    {
+      "events": [
+        {
+          "kind": "message",
+          "lines": [
+            "You slide open the bottom drawer. Inside is a dented tin cup."
+          ]
+        },
+        {
+          "applied": [
+            {
+              "give": "tin-cup"
+            },
+            {
+              "stage": "quiet-spring",
+              "to": "fill-cup"
+            }
+          ],
+          "kind": "effects"
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "label": "Open",
+        "op": {
+          "placement": "dwarf-chest"
+        }
+      },
+      "text": "op dwarf-chest Open   message \"You slide open the bottom drawer. Inside is a dented tin cup.\"   give tin-cup; stage quiet-spring=fill-cup"
+    },
+    {
+      "events": [
+        {
+          "kind": "message",
+          "lines": [
+            "The spring stays silent. Maybe it needs to know you first."
+          ]
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "on": {
+          "placement": "blue-spring"
+        },
+        "use": "tin-cup"
+      },
+      "text": "use tin-cup on blue-spring   message \"The spring stays silent. Maybe it needs to know you first.\""
+    },
+    {
+      "events": [
+        {
+          "kind": "message",
+          "lines": [
+            "You light a candle before the Grey Window. Its screen flickers, as if it remembers you."
+          ]
+        },
+        {
+          "applied": [
+            {
+              "set": "quiet-spring.prayed",
+              "to": true
+            }
+          ],
+          "kind": "effects"
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "label": "Pray at",
+        "op": {
+          "placement": "grey-window"
+        }
+      },
+      "text": "op grey-window \"Pray at\"   message \"You light a candle before the Grey Window. Its screen flickers, as if it remembers you.\"   set quiet-spring.prayed"
+    },
+    {
+      "events": [
+        {
+          "kind": "message",
+          "lines": [
+            "You hold the cup under the spout. The Blue Spring gurgles and fills it."
+          ]
+        },
+        {
+          "applied": [
+            {
+              "take": "tin-cup"
+            },
+            {
+              "give": "spring-water"
+            },
+            {
+              "stage": "quiet-spring",
+              "to": "bring-water"
+            }
+          ],
+          "kind": "effects"
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "on": {
+          "placement": "blue-spring"
+        },
+        "use": "tin-cup"
+      },
+      "text": "use tin-cup on blue-spring   message \"You hold the cup under the spout. The Blue Spring gurgles and fills it.\"   take tin-cup; give spring-water; stage quiet-spring=bring-water"
+    },
+    {
+      "events": [
+        {
+          "kind": "say",
+          "lines": [
+            "Here, fresh from the Spring."
+          ],
+          "who": "player"
+        },
+        {
+          "applied": [
+            {
+              "take": "spring-water"
+            },
+            {
+              "complete": "quiet-spring"
+            }
+          ],
+          "kind": "effects"
+        },
+        {
+          "kind": "say",
+          "lines": [
+            "Oh, that's the taste I remember. Thank you,",
+            "dear."
+          ],
+          "who": "elder-maud"
+        },
+        {
+          "kind": "end"
+        }
+      ],
+      "input": {
+        "label": "Talk-to",
+        "op": {
+          "npc": "maud"
+        }
+      },
+      "text": "op maud Talk-to   You: \"Here, fresh from the Spring.\"   take spring-water; complete quiet-spring (+1 QP, +100 prayer XP)   Elder Maud: \"Oh, that's the taste I remember. Thank you, dear.\""
+    }
+  ]
+}

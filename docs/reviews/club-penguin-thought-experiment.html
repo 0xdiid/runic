@@ -1,0 +1,666 @@
+<title>Waddle on Runic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one 1100px column of editorial sections; wide tables and SVG charts scroll inside their own frames. */
+:root {
+  --bg: #eaf3fa;
+  --surface: #ffffff;
+  --surface-2: #f3f8fc;
+  --fg: #152a3c;
+  --muted: #56708a;
+  --line: #cddff0;
+  --accent: #ef8a1f;
+  --accent-ink: #7a3f00;
+  --ice: #8fcdf0;
+  --ice-deep: #2a6fb0;
+  --asis: #1f8f5f;
+  --content: #2a6fb0;
+  --prim: #c98a00;
+  --fights: #cf4a3e;
+  --code-bg: #e4eef7;
+  --shadow: 0 10px 30px rgba(21, 42, 60, 0.08);
+  --font-display: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-body: "Nunito", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1a27; --surface: #12283a; --surface-2: #17304a; --fg: #e7f0f8; --muted: #9db3c7; --line: #27445c;
+    --accent: #f5a14a; --accent-ink: #ffd9b0; --ice: #3b7fb5; --ice-deep: #8fcdf0;
+    --asis: #4cc48f; --content: #6fb0f0; --prim: #f0bb3f; --fights: #f27a6d; --code-bg: #0e2131;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1a27; --surface: #12283a; --surface-2: #17304a; --fg: #e7f0f8; --muted: #9db3c7; --line: #27445c;
+  --accent: #f5a14a; --accent-ink: #ffd9b0; --ice: #3b7fb5; --ice-deep: #8fcdf0;
+  --asis: #4cc48f; --content: #6fb0f0; --prim: #f0bb3f; --fights: #f27a6d; --code-bg: #0e2131;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); margin-bottom: 0.4rem; }
+h3 { font-size: 1.25rem; margin-top: 1.6rem; margin-bottom: 0.4rem; }
+p { margin: 0 0 1rem; max-width: 72ch; }
+a { color: var(--ice-deep); }
+code, .path { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 0.08em 0.38em; border-radius: 5px; white-space: nowrap; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem; }
+section { padding-block: 3.2rem 1rem; border-top: 1px solid var(--line); }
+section:first-of-type { border-top: 0; }
+.lead { font-size: 1.12rem; max-width: 66ch; }
+.muted { color: var(--muted); }
+ul { padding-left: 1.2rem; max-width: 76ch; }
+li { margin-bottom: 0.4rem; }
+
+/* nav */
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.toc .wrap { display: flex; gap: 0.2rem 1rem; flex-wrap: wrap; padding-block: 0.55rem; font-family: var(--font-display); font-size: 0.92rem; }
+nav.toc a { color: var(--muted); text-decoration: none; padding: 0.15rem 0; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); outline: none; text-decoration: underline; }
+
+/* hero */
+.hero { padding-block: 3.4rem 2.4rem; display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; }
+.hero .verdict-line { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-left: 5px solid var(--accent); padding: 0.8rem 1rem; border-radius: 0 12px 12px 0; max-width: 60ch; margin-top: 1.2rem; }
+.hero-art { aspect-ratio: 1; max-width: 100%; width: 100%; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-top: 1.6rem; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem 0.9rem; }
+.fact b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fact span { color: var(--muted); font-size: 0.86rem; }
+
+/* fit colours */
+.badge { display: inline-flex; align-items: center; gap: 0.35em; font-family: var(--font-display); font-weight: 500; font-size: 0.82rem; padding: 0.15em 0.6em; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.badge::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
+.fit-asis { color: var(--asis); background: color-mix(in srgb, var(--asis) 14%, var(--surface)); border-color: color-mix(in srgb, var(--asis) 40%, transparent); }
+.fit-content { color: var(--content); background: color-mix(in srgb, var(--content) 14%, var(--surface)); border-color: color-mix(in srgb, var(--content) 40%, transparent); }
+.fit-prim { color: var(--prim); background: color-mix(in srgb, var(--prim) 16%, var(--surface)); border-color: color-mix(in srgb, var(--prim) 45%, transparent); }
+.fit-fights { color: var(--fights); background: color-mix(in srgb, var(--fights) 14%, var(--surface)); border-color: color-mix(in srgb, var(--fights) 40%, transparent); }
+
+/* legend + filter */
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.legend button { font: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.8rem; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--fg); }
+.legend button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.legend button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend .count { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.tally { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 0.4rem 0 1.2rem; max-width: 640px; border: 1px solid var(--line); }
+.tally span { display: block; height: 100%; }
+
+/* matrix */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+table.matrix { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 0.93rem; }
+table.matrix th, table.matrix td { text-align: left; vertical-align: top; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--line); }
+table.matrix th { position: sticky; top: 0; background: var(--surface-2); font-family: var(--font-display); font-weight: 500; font-size: 0.86rem; letter-spacing: 0.02em; z-index: 1; }
+table.matrix tbody tr:last-child td { border-bottom: 0; }
+table.matrix td.sys { font-weight: 700; white-space: nowrap; }
+table.matrix td .path { white-space: normal; }
+table.matrix tr[hidden] { display: none; }
+table.matrix tr.group td { background: var(--surface-2); font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-block: 0.35rem; }
+
+/* layer stack */
+.stack { display: grid; gap: 0.55rem; margin: 1.2rem 0; }
+.layer { display: grid; grid-template-columns: 180px 1fr; gap: 0.8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.8rem; }
+.layer .name { font-family: var(--font-display); font-weight: 600; }
+.layer .name small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chip { font-family: var(--font-mono); font-size: 0.76rem; padding: 0.22em 0.55em; border-radius: 7px; border: 1px solid; }
+.c-reuse { color: var(--asis); border-color: color-mix(in srgb, var(--asis) 50%, transparent); background: color-mix(in srgb, var(--asis) 12%, var(--surface)); }
+.c-extend { color: var(--prim); border-color: color-mix(in srgb, var(--prim) 55%, transparent); background: color-mix(in srgb, var(--prim) 14%, var(--surface)); }
+.c-replace { color: var(--fights); border-color: color-mix(in srgb, var(--fights) 50%, transparent); background: color-mix(in srgb, var(--fights) 12%, var(--surface)); }
+.c-new { color: var(--content); border-color: color-mix(in srgb, var(--content) 50%, transparent); background: color-mix(in srgb, var(--content) 12%, var(--surface)); }
+.chip-legend { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+
+/* two-column deep dives */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; }
+.cols > div { min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; }
+.card h3 { margin-top: 0; }
+.callout { background: color-mix(in srgb, var(--ice) 22%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ice) 60%, transparent); border-radius: 12px; padding: 0.8rem 1rem; margin: 1rem 0; max-width: 76ch; }
+.callout b { font-family: var(--font-display); font-weight: 600; }
+
+/* charts */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0.6rem; overflow-x: auto; box-shadow: var(--shadow); }
+.chart svg { display: block; min-width: 720px; width: 100%; height: auto; font-family: var(--font-body); }
+.chart .cap { font-size: 0.85rem; color: var(--muted); padding: 0.4rem 0.4rem 0.1rem; }
+svg text { fill: var(--fg); }
+svg .mutedt { fill: var(--muted); }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .lane { fill: var(--surface-2); }
+svg .tickline { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+svg .shade { fill: color-mix(in srgb, var(--fights) 9%, transparent); }
+svg .d-asis { fill: var(--asis); } svg .d-content { fill: var(--content); } svg .d-prim { fill: var(--prim); } svg .d-fights { fill: var(--fights); }
+svg .bar { rx: 6; }
+svg .b-core { fill: var(--content); } svg .b-client { fill: var(--fights); } svg .b-content { fill: var(--asis); } svg .b-prim { fill: var(--prim); }
+svg .bar-label { font-size: 12px; fill: #fff; font-weight: 700; }
+svg .ms { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+
+/* work packages */
+table.wp { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.92rem; }
+table.wp th, table.wp td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); }
+table.wp th { background: var(--surface-2); font-family: var(--font-display); font-weight: 500; font-size: 0.86rem; }
+table.wp td.e { font-family: var(--font-display); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* risks */
+.risks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; }
+.risk { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--fights); border-radius: 12px; padding: 0.8rem 1rem; }
+.risk h4 { font-size: 1.05rem; margin-bottom: 0.3rem; }
+.risk p { font-size: 0.93rem; margin: 0; }
+
+/* lessons */
+.lessons { display: grid; gap: 0.9rem; counter-reset: lesson; }
+.lesson { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+.lesson::before { counter-increment: lesson; content: counter(lesson); font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.lesson h4 { font-size: 1.12rem; margin-bottom: 0.3rem; }
+.lesson p { margin-bottom: 0.4rem; font-size: 0.95rem; max-width: none; }
+.lesson .where { font-size: 0.84rem; color: var(--muted); }
+.verdict { background: var(--surface); border: 2px solid var(--accent); border-radius: 16px; padding: 1.3rem 1.5rem; margin-top: 1.4rem; }
+.verdict h3 { margin-top: 0; }
+
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-art { max-width: 260px; }
+  .cols { grid-template-columns: 1fr; }
+  .layer { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art .snow { animation: fall 9s linear infinite; }
+  @keyframes fall { from { transform: translateY(-20px); } to { transform: translateY(40px); } }
+}
+</style>
+
+<nav class="toc"><div class="wrap">
+  <a href="#overview">Overview</a><a href="#layers">Layers</a><a href="#matrix">Matrix</a><a href="#rendering">Rendering</a><a href="#rooms">Rooms</a><a href="#tick">Tick model</a><a href="#social">Social</a><a href="#economy">Economy</a><a href="#pets">Puffles</a><a href="#moderation">Moderation</a><a href="#validator">Validator</a><a href="#primitives">Work packages</a><a href="#roadmap">Roadmap</a><a href="#risks">Risks</a><a href="#lessons">What Runic should learn</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="overview" class="hero">
+  <div>
+    <div class="eyebrow">Thought experiment, grounded in branch claude/runic-generalize</div>
+    <h1>Could a snowy social MMO run on Runic?</h1>
+    <p class="lead">Runic is a framework for OSRS-like games: a deterministic 600 ms Rust engine with a journal and validator, a QuickJS content sandbox, a React-style content layer, a typed protocol, and the OSRS client with its dat2 cache and CS2 widgets. This page maps every system of a 2D isometric penguin world (rooms, igloos, clothing, chat, pets, minigames, parties, membership) onto that stack and asks what it would take.</p>
+    <div class="verdict-line">Verdict: Runic is the right base for everything behind the socket and the wrong base, today, for everything in front of it. The server half is mostly content. The client needs a 2D presenter, and real-time minigames need one new engine primitive.</div>
+    <div class="facts">
+      <div class="fact"><b>26</b><span>systems mapped</span></div>
+      <div class="fact"><b>17</b><span>work as-is or content only</span></div>
+      <div class="fact"><b>5</b><span>need a new generic primitive</span></div>
+      <div class="fact"><b>4</b><span>fight the architecture</span></div>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 320 320" role="img" aria-label="A tile grid under an igloo and a round penguin shape, drawn in the page's own style">
+    <defs>
+      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ice)" stop-opacity="0.55"/><stop offset="1" stop-color="var(--ice)" stop-opacity="0.05"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="320" height="320" rx="28" fill="url(#sky)"/>
+    <g class="snow" fill="var(--surface)" opacity="0.9">
+      <circle cx="40" cy="30" r="3"/><circle cx="120" cy="18" r="2"/><circle cx="210" cy="40" r="2.5"/><circle cx="280" cy="22" r="3"/><circle cx="170" cy="70" r="2"/><circle cx="70" cy="90" r="2.5"/><circle cx="250" cy="95" r="2"/>
+    </g>
+    <!-- isometric tile grid: the engine's world is tiles, the art is painted on top -->
+    <g stroke="var(--ice-deep)" stroke-opacity="0.45" fill="none" stroke-width="1.2">
+      <path d="M160 140 L260 190 L160 240 L60 190 Z"/>
+      <path d="M110 165 L210 215"/><path d="M135 152 L235 202"/><path d="M85 177 L185 227"/>
+      <path d="M210 165 L110 215"/><path d="M185 152 L85 202"/><path d="M235 177 L135 227"/>
+    </g>
+    <!-- one highlighted tile: click-to-walk destination -->
+    <path d="M160 190 L185 202 L160 215 L135 202 Z" fill="var(--accent)" fill-opacity="0.75"/>
+    <!-- igloo -->
+    <path d="M196 170 a46 34 0 0 1 92 0 Z" fill="var(--surface)" stroke="var(--ice-deep)" stroke-width="2"/>
+    <path d="M214 170 a12 12 0 0 1 24 0 Z" fill="var(--ice-deep)"/>
+    <path d="M206 158 h72 M212 146 h58 M224 136 h36" stroke="var(--ice)" stroke-width="1.5"/>
+    <!-- penguin: body, belly, beak, feet -->
+    <ellipse cx="112" cy="236" rx="18" ry="6" fill="var(--fg)" fill-opacity="0.12"/>
+    <path d="M112 150 c-26 0 -36 26 -36 52 c0 22 14 34 36 34 c22 0 36 -12 36 -34 c0 -26 -10 -52 -36 -52 Z" fill="var(--fg)"/>
+    <path d="M112 166 c-14 0 -20 20 -20 38 c0 14 8 22 20 22 c12 0 20 -8 20 -22 c0 -18 -6 -38 -20 -38 Z" fill="var(--surface)"/>
+    <circle cx="104" cy="178" r="3" fill="var(--fg)"/><circle cx="120" cy="178" r="3" fill="var(--fg)"/>
+    <path d="M106 186 l6 8 l6 -8 Z" fill="var(--accent)"/>
+    <path d="M98 236 l-10 6 h16 Z M126 236 l10 6 h-16 Z" fill="var(--accent)"/>
+    <path d="M82 192 c-10 6 -12 22 -4 30 M142 192 c10 6 12 22 4 30" stroke="var(--fg)" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <!-- red puffle -->
+    <circle cx="150" cy="252" r="11" fill="var(--fights)"/>
+    <path d="M142 243 l-3 -6 M150 241 v-7 M158 243 l3 -6" stroke="var(--fights)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="146" cy="251" r="1.6" fill="var(--surface)"/><circle cx="154" cy="251" r="1.6" fill="var(--surface)"/>
+  </svg>
+</section>
+
+<section id="layers">
+  <div class="eyebrow">Layer diagram</div>
+  <h2>What gets reused, extended, replaced or built</h2>
+  <p>Read from the bottom up: the ports and the engine survive untouched, the kit grows a few members, the rules crate and the renderer are swapped, and the penguin world itself is a new content pack. Line counts are from this branch.</p>
+  <div class="chip-legend"><span class="chip c-reuse">reuse as-is</span><span class="chip c-extend">extend</span><span class="chip c-replace">replace</span><span class="chip c-new">new</span></div>
+  <div class="stack">
+    <div class="layer"><div class="name">Content pack<small>what the penguin game is</small></div><div class="chips">
+      <span class="chip c-new">games/penguin (rooms, catalog, puffles, missions, parties)</span><span class="chip c-new">kit-rules-penguin</span><span class="chip c-reuse">build-pack, pack-data.json, custom-intents.json, custom-widgets.json, client-layout.json</span></div></div>
+    <div class="layer"><div class="name">Runic and kit<small>packages/runic, packages/kit</small></div><div class="chips">
+      <span class="chip c-reuse">&lt;npc&gt; &lt;loc&gt; &lt;area&gt; &lt;interface&gt; Dialogue Quest Stage hooks</span><span class="chip c-reuse">defineIntent, WidgetSchema (layer rect text graphic item model)</span><span class="chip c-extend">followers to the generic kit</span><span class="chip c-extend">owned scenes, phrase chat, operator intents, text input widgets</span></div></div>
+    <div class="layer"><div class="name">Sandbox<small>engine/kit-content</small></div><div class="chips"><span class="chip c-reuse">QuickJS, deterministic shims, fuel 10k, registry</span></div></div>
+    <div class="layer"><div class="name">Protocol v2<small>engine/kit-protocol, packages/protocol</small></div><div class="chips">
+      <span class="chip c-reuse">21 intents, one frame per tick, receipts, player and NPC sync bitstreams</span><span class="chip c-extend">appearance schema from the pack</span><span class="chip c-new">session intent (input log bytes)</span><span class="chip c-new">operator intents</span></div></div>
+    <div class="layer"><div class="name">Engine<small>engine/kit-* (60.9k lines Rust)</small></div><div class="chips">
+      <span class="chip c-reuse">kit-core</span><span class="chip c-reuse">kit-tasks</span><span class="chip c-reuse">kit-items</span><span class="chip c-reuse">kit-ground</span><span class="chip c-reuse">kit-world</span><span class="chip c-reuse">kit-sim (social, trade, instances, host)</span><span class="chip c-reuse">kit-server (gateway, journal, validator)</span><span class="chip c-extend">kit-combat becomes optional</span><span class="chip c-extend">tick_ms and steps per tick as rules</span><span class="chip c-new">kit-session (nested deterministic minigames, wasm)</span></div></div>
+    <div class="layer"><div class="name">Rules<small>the game's ruleset crate</small></div><div class="chips"><span class="chip c-replace">OsrsRuleset (15 of 17 trait methods are combat)</span><span class="chip c-new">PenguinRuleset: no combat, waddle speed, coin caps</span></div></div>
+    <div class="layer"><div class="name">Assets<small>engine/kit-cache, caches/</small></div><div class="chips"><span class="chip c-reuse">dat2 container, Definitions facade, obj/loc/npc/enum/struct/varbit, sprites index</span><span class="chip c-new">cache builder tool (none exists in repo)</span><span class="chip c-new">penguin cache: rooms, paper-doll sprites, catalog items, widgets</span></div></div>
+    <div class="layer"><div class="name">Client<small>apps/client (about 194k lines)</small></div><div class="chips">
+      <span class="chip c-reuse">network 4.2k</span><span class="chip c-reuse">game/sync 3.5k</span><span class="chip c-reuse">game/login 6k</span><span class="chip c-reuse">widgets 16.3k</span><span class="chip c-reuse">rs/cache + rs/config 11k</span><span class="chip c-reuse">rs/cs2 13.9k (optional)</span><span class="chip c-reuse">React shell, sidebar, plugins</span><span class="chip c-replace">render/ 44.7k (WebGL 3D)</span><span class="chip c-replace">rs/model, rs/scene, rs/map 14.6k</span><span class="chip c-replace">OsrsClient.ts 7.6k (split)</span><span class="chip c-new">2D presenter: sprite rooms, paper-doll penguins, bubbles (est. 8 to 10k)</span></div></div>
+    <div class="layer"><div class="name">Ports<small>store, identity, assets, journal, seed</small></div><div class="chips"><span class="chip c-reuse">SQLite store, sessions, journal rows, state roots, checkpoints</span><span class="chip c-extend">identity gains a membership flag and a parental consent record</span></div></div>
+  </div>
+</section>
+
+<section id="matrix">
+  <div class="eyebrow">System-by-system mapping</div>
+  <h2>Every penguin system against the Runic it would land on</h2>
+  <p>Four fits. <b>Works as-is</b>: the engine already does it and the pack only declares data. <b>Content only</b>: written in the pack with existing kit members. <b>New primitives</b>: a generic engine or kit addition that other games would also want. <b>Fights the architecture</b>: a core decision (the tick, "clients send intents, never results", the 3D renderer) stands in the way.</p>
+  <div class="legend" role="group" aria-label="Filter the matrix by fit">
+    <button type="button" data-filter="all" aria-pressed="true">All <span class="count">26</span></button>
+    <button type="button" data-filter="asis" aria-pressed="false"><span class="badge fit-asis">works as-is</span> <span class="count">5</span></button>
+    <button type="button" data-filter="content" aria-pressed="false"><span class="badge fit-content">content only</span> <span class="count">12</span></button>
+    <button type="button" data-filter="prim" aria-pressed="false"><span class="badge fit-prim">new primitives</span> <span class="count">5</span></button>
+    <button type="button" data-filter="fights" aria-pressed="false"><span class="badge fit-fights">fights the architecture</span> <span class="count">4</span></button>
+  </div>
+  <div class="tally" aria-hidden="true"><span style="width:19.2%;background:var(--asis)"></span><span style="width:46.2%;background:var(--content)"></span><span style="width:19.2%;background:var(--prim)"></span><span style="width:15.4%;background:var(--fights)"></span></div>
+  <div class="scroll">
+  <table class="matrix" id="matrix-table">
+    <thead><tr><th>Penguin system</th><th>What it is</th><th>Runic counterpart</th><th>Fit</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="5">World and movement</td></tr>
+      <tr data-fit="asis"><td class="sys">Rooms</td><td>Town, Plaza, Dock, Dojo: painted scenes with a walk mask, capped at roughly 80 penguins, with doors to other rooms</td><td>Map regions in the cache plus region links; shared instances with capacity (<span class="path">kit-sim/src/services.rs:2320 create_shared_instance</span>); world views per player</td><td><span class="badge fit-asis">works as-is</span></td><td>A room is a 64x64 region with a collision file built from the walk mask. Overflow rooms are shared instances of the same template, which is exactly the "full, try another server" behaviour.</td></tr>
+      <tr data-fit="asis"><td class="sys">Click to waddle</td><td>Click a point, walk in a straight line at a fixed speed</td><td><code>move</code> intent, BFS route finder, run toggle, sub-tile interpolation in player sync (<span class="path">kit-world/src/path.rs, movement.rs</span>)</td><td><span class="badge fit-asis">works as-is</span></td><td>The tile grid is fine: 32 px tiles make a 760x480 room 24x15 tiles. Speed is the issue, not the grid: <span class="path">movement.rs:45</span> hard-codes 1 walk and 2 run steps per tick. Waddle wants 3 to 4. See Rooms below.</td></tr>
+      <tr data-fit="asis"><td class="sys">Snowballs</td><td>Throw a snowball at a point; everyone sees it fly</td><td><code>host.projectiles.launch</code> and <code>launchForViewers</code></td><td><span class="badge fit-asis">works as-is</span></td><td>A projectile with a spot anim at the landing tile. The most faithfully OSRS-shaped feature in the whole list.</td></tr>
+      <tr data-fit="prim"><td class="sys">Igloos</td><td>A player-owned room others can visit, with a chosen floor, music and location; persists while the owner is offline</td><td>Instances exist but are presence-scoped: <span class="path">services.rs:2250 create_instance</span> keys the instance by player id and disposes it on recreate; shared instances refuse dynamic locs ("static geometry only")</td><td><span class="badge fit-prim">new primitives</span></td><td>Needs an owned, persistent scene with visitor entry. This is also OSRS's player-owned house and a clan hall, so it is a generic gap, not a penguin one.</td></tr>
+      <tr data-fit="prim"><td class="sys">Furniture and decorating</td><td>Place, rotate, move and remove furniture items inside the igloo; a furniture inventory</td><td>Temporary locs per world view (<code>locs.replaceTemporary</code>), inventories, the <code>drag</code> intent pattern</td><td><span class="badge fit-prim">new primitives</span></td><td>Rides on the owned scene: its loc list is state the owner edits through a place/move/remove intent set and the engine persists. Today instance locs live only on the <code>Instance</code> struct (<span class="path">kit-sim/src/host.rs:293</span>) and vanish on dispose.</td></tr>
+      <tr data-fit="content"><td class="sys">Parties and events</td><td>Monthly room re-skins, temporary items, scheduled start and end</td><td><code>ClientData</code> loc changes, spawns and terrain overrides on the entry frame; <code>scheduler.at</code>; cache <code>--revision</code> gate; pack contentHash</td><td><span class="badge fit-content">content only</span></td><td>Each party is a pack and cache revision. Gap to watch: a pack upgrade mid-world is not a journal input today, so a party deploy is a restart from saves rather than a replayable event.</td></tr>
+      <tr class="group"><td colspan="5">Avatar and economy</td></tr>
+      <tr data-fit="content"><td class="sys">Penguin colour and avatar</td><td>One body colour; the whole look is paper-doll layers</td><td>Appearance block: gender, kits, 5 colours, 12 wire slots (<span class="path">kit-protocol/src/players.rs:412-470</span>); the <code>appearance</code> intent on the design screen</td><td><span class="badge fit-content">content only</span></td><td>Colour is one of the 5 colour bytes; the client's paper-doll reads it. The block is an OSRS bitstream constant, so a game that needs 13 slots or 2 colours cannot have them without a schema (lesson 5).</td></tr>
+      <tr data-fit="content"><td class="sys">Clothing</td><td>Head, face, neck, body, hand, feet, pin, background; worn items change the paper-doll</td><td>Equipment with <code>Rules.equipment_slots</code> (<span class="path">kit-items/src/lib.rs:56</span>), worn ops, the wearpos map in the OSRS game's <span class="path">data/engine/rules.json</span></td><td><span class="badge fit-content">content only</span></td><td>8 penguin slots fit the 12 wire slots. Wear and Remove are item ops; no stats, no requirements, so the pack's wield handler is tiny. Items are objs in the penguin cache.</td></tr>
+      <tr data-fit="asis"><td class="sys">Coins</td><td>A balance earned from minigames and spent in catalogs; never traded</td><td>A stackable item (the <code>995</code> pattern) or a persisted varp; shops take <code>currencyItemId</code></td><td><span class="badge fit-asis">works as-is</span></td><td>Pick the varp if coins must never be dropped or traded; pick the item if the catalog reuses <code>ShopManager</code>. Either way the validator replays every grant.</td></tr>
+      <tr data-fit="content"><td class="sys">Catalog shop</td><td>Monthly paged catalogs: unlimited stock, fixed prices, member-only pages</td><td><code>ShopDefinition</code> (the OSRS game's <span class="path">vanilla/shops/types.ts</span>) with restock; custom widget groups (<span class="path">kit-protocol/src/wire.rs:1247</span>) for the pages</td><td><span class="badge fit-content">content only</span></td><td>Infinite stock is a large <code>quantity</code> with no restock drift. The catalog page is a custom widget group of graphics and item nodes; graphics need sprites in the cache, so the cache builder matters here.</td></tr>
+      <tr data-fit="content"><td class="sys">Membership</td><td>Paid tier that gates clothing, igloo items, puffle colours and some rooms</td><td>Account state on the identity port; the obj <code>members</code> flag the cache already decodes (<span class="path">kit-cache/src/obj.rs:21</span>); <code>enforce</code> requirement checks in content</td><td><span class="badge fit-content">content only</span></td><td>The flag and the checks are content. Billing lives behind the identity port and is out of scope for the engine, as it should be.</td></tr>
+      <tr data-fit="content"><td class="sys">Stamps</td><td>Achievements with a per-player book and a stamp count</td><td>League task triggers (<code>npc_kill</code>, <code>item_obtain</code>, <code>custom</code>) and the collection log pattern; varbits for the book</td><td><span class="badge fit-content">content only</span></td><td>A stamp is a <code>&lt;LeagueTask&gt;</code> with a custom trigger. The book is a custom widget.</td></tr>
+      <tr class="group"><td colspan="5">Social</td></tr>
+      <tr data-fit="asis"><td class="sys">Public chat</td><td>Speech bubbles over penguins, a chat log, rate limits</td><td><code>chat</code> intent: 80 chars, 5 lines per 5 ticks, one line per player per tick in player sync, <code>onPublicChat</code> hook (<span class="path">kit-sim/src/social.rs</span>)</td><td><span class="badge fit-asis">works as-is</span></td><td>Overhead text is already a sync mask; the 2D presenter draws it as a bubble. The 80 char and burst caps are <code>rules.json</code> constants.</td></tr>
+      <tr data-fit="content"><td class="sys">Emotes</td><td>Picture bubbles (laugh, pizza, heart) and a few body actions (wave, sit, dance)</td><td>The emote tab pattern (the OSRS game's <span class="path">vanilla/widgets/emotes.ts</span>); <code>chat</code> <code>effects</code> byte for picture bubbles; anim ids for body actions</td><td><span class="badge fit-content">content only</span></td><td>Sit and dance are sequences on the penguin sprite sheet. The picture bubble rides the chat effect byte so no new sync mask is needed.</td></tr>
+      <tr data-fit="prim"><td class="sys">Safe chat</td><td>Ultimate Safe Chat: pick from phrase menus. Standard: free text through a word filter and a whitelist</td><td><code>on_public_chat</code> can only refuse or allow (<span class="path">kit-sim/src/content.rs:39</span>); no phrase-id channel; quick chat is listed as later in PROTOCOL-GAPS</td><td><span class="badge fit-prim">new primitives</span></td><td>Two small additions: a chat transform return (rewrite, not only refuse) and a phrase channel carrying ids the client renders from pack data. OSRS quick chat is the same primitive.</td></tr>
+      <tr data-fit="prim"><td class="sys">Buddies</td><td>Mutual buddy requests, a capped list, online status, igloo visits from the list</td><td>Friends, ignore, private messages, online status and <code>chat_filter</code> all exist (<span class="path">social.rs</span>); lists are one-sided and the 200 cap is a constant</td><td><span class="badge fit-prim">new primitives</span></td><td>Mutual consent is a small engine addition (request, accept, decline as journaled intents). The cap is already a rules constant.</td></tr>
+      <tr data-fit="content"><td class="sys">Map, newspaper, phone, tour guide</td><td>Panels: the island map, a weekly paper, the EPF phone, player cards</td><td>Custom widget groups on the entry frame, <code>ui</code> intents, <code>ClientLayout</code> for the frame (the OSRS game's <span class="path">vanilla/ui/gameframe.ts</span>)</td><td><span class="badge fit-content">content only</span></td><td>The IF model (layer, rect, text, graphic, item) covers these. Text input (search a buddy) is missing from custom widgets today.</td></tr>
+      <tr class="group"><td colspan="5">Pets, quests, moderation</td></tr>
+      <tr data-fit="content"><td class="sys">Puffles</td><td>Adopt from a shop, keep up to several, feed, play, bathe, rest; walk one as a follower; they run away if neglected</td><td>Followers in the engine (<span class="path">kit-sim/src/host.rs:162, :273</span>), <code>followers.summonFromItem</code>, <code>call</code>, <code>pickup</code>; <code>player.state</code> Json; <code>scheduler.repeat</code></td><td><span class="badge fit-content">content only</span></td><td>Stats are Json in <code>player.state</code> and decay on a scheduled task, not a per-tick poll. The follower service sits in the OSRS kit package today and should move to the generic kit.</td></tr>
+      <tr data-fit="content"><td class="sys">EPF missions</td><td>Point-and-click adventure chapters: dialogue, item on object puzzles, gadgets, a mission room</td><td><code>&lt;Quest&gt;</code>, <code>&lt;Stage&gt;</code>, <code>&lt;Dialogue&gt;</code>, the <code>use</code> intent on locs, <code>instances.create</code> for the mission room</td><td><span class="badge fit-content">content only</span></td><td>This is the content layer's home turf. The dialogue DSL has 938 call sites in the OSRS pack and the quest stage hooks are in the OSRS game's <span class="path">vanilla/runic/index.tsx</span>.</td></tr>
+      <tr data-fit="prim"><td class="sys">Moderation</td><td>Mute, kick, ban, report-a-player, moderator badge, chat review</td><td><code>Rank</code> ladder (player, moderator, admin, developer), rank-gated <code>::</code> commands, <code>onPublicChat</code> mute, the moderator crown via <code>getPlayerTypes</code></td><td><span class="badge fit-prim">new primitives</span></td><td>ARCHITECTURE 3.5 says operator actions are journal inputs with an operator identity; <span class="path">kit-server/src</span> has no such intent yet. Bans and mutes as replayable intents are the missing piece. The report flow is a custom intent.</td></tr>
+      <tr class="group"><td colspan="5">Minigames</td></tr>
+      <tr data-fit="content"><td class="sys">Card-Jitsu</td><td>Two players pick one card per round from a hand; fire, water, snow beat each other; win with three of a kind or one of each</td><td>Prompts or custom intents per round, the per-tick seeded RNG for the deck, an instance for the mat, a custom widget for the hand</td><td><span class="badge fit-content">content only</span></td><td>Turn-based with a 20 s pick timer: the tick is invisible. The deck is dealt from <code>seed(t)</code>, so the journal makes the match replayable and the result cheat-proof.</td></tr>
+      <tr data-fit="content"><td class="sys">Find Four, Mancala, Treasure Hunt</td><td>Board games for two, one move per turn</td><td>Custom widget board, one custom intent per move, content state for the board</td><td><span class="badge fit-content">content only</span></td><td>A move every few seconds fits a 600 ms tick with room to spare.</td></tr>
+      <tr data-fit="fights"><td class="sys">Cart Surfer, Jet Pack, Thin Ice, Bean Counters, Pizzatron, Astro Barrier, Ice Fishing</td><td>Single-player real-time arcade games at 30 to 60 fps; the score pays coins</td><td>Nothing. The tick is 600 ms (<span class="path">kit-core/src/tick.rs:6</span>) and the design forbids accepting a result from a client</td><td><span class="badge fit-fights">fights the architecture</span></td><td>Solvable without breaking the thesis: the client runs a deterministic minigame locally and sends its input log; the server replays it with the same code and computes the score (lesson 3). That is a new crate, not a rule change.</td></tr>
+      <tr data-fit="fights"><td class="sys">Puffle Round-Up, Dance Contest</td><td>Mouse herding and a rhythm game: inputs every frame, timing windows under 100 ms</td><td>Same as above</td><td><span class="badge fit-fights">fights the architecture</span></td><td>Same session primitive, but these two are the ones most sensitive to the client runtime being bit-identical across browsers; integer math only.</td></tr>
+      <tr data-fit="fights"><td class="sys">Sled Racing</td><td>Four players race in real time and see each other</td><td>Nothing; the tick cannot carry 30 fps positions for four players</td><td><span class="badge fit-fights">fights the architecture</span></td><td>Ship it as a ghost race: each client plays a deterministic solo run from a shared seed, the server replays all four and ranks them. True lockstep is a later experiment.</td></tr>
+      <tr class="group"><td colspan="5">Client</td></tr>
+      <tr data-fit="fights"><td class="sys">2D painted rooms and sprites</td><td>Hand-painted isometric backgrounds, paper-doll penguins, sprite sheets, bubbles</td><td>The WebGL 3D renderer over dat2 models (<span class="path">apps/client/render</span>, 44.7k lines) and the Java-port scene code</td><td><span class="badge fit-fights">fights the architecture</span></td><td>The protocol and engine do not care what the client draws. The client has no renderer boundary to swap, which is the real cost (lesson 1).</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="rendering">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Rendering: keep the socket, replace the eyes</h2>
+  <div class="cols">
+    <div>
+      <p>The client is a 194k line TypeScript port of the Java client. Only part of it is the 3D pipeline. The part that talks to the engine (network, player and NPC sync decoding, login, widgets, the React shell) does not know it is drawing Gielinor. It receives one frame per tick, decodes positions as sub-tile integers, an appearance block, an animation id and an overhead chat line, and hands them to a renderer.</p>
+      <p>Three options, in order of fidelity:</p>
+      <ul>
+        <li><b>Fixed-camera 3D.</b> Ship the penguin world as a dat2 cache of low-poly models and lock the OSRS camera to an isometric angle. Everything works today. It looks like a 3D reinterpretation, not the painted island. A good hedge for week one, not the product.</li>
+        <li><b>2D presenter, same cache.</b> Replace <span class="path">render/</span> (44.7k), <span class="path">rs/model</span>, <span class="path">rs/scene</span> and <span class="path">rs/map</span> (14.6k) with a sprite renderer: a painted room per region, a walk mask compiled into the collision file, paper-doll layers keyed by the appearance block's 12 slots and colour bytes, sprite-sheet sequences keyed by anim id. The dat2 container already has a sprite index (<span class="path">rs/sprite</span>, <span class="path">kit-cache</span> reads configs and maps). About 8 to 10k new lines.</li>
+        <li><b>2D presenter, native assets.</b> Same renderer over PNG atlases and JSON rooms, skipping dat2 for art. The engine still needs obj, loc and map data in dat2, so this means two asset formats. The review's advice (no native asset format) still holds; put the art in the sprite index.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h3>What apps/client keeps</h3>
+        <ul>
+          <li><span class="path">network/</span> 4.2k and <span class="path">game/sync</span> 3.5k: protocol v2, envelopes, receipts, player info bitstreams.</li>
+          <li><span class="path">game/login</span> 6k, the React shell, sidebar, plugins and settings.</li>
+          <li><span class="path">widgets/</span> 16.3k: the IF model renders 2D UI (catalogs, buddy list, chat bar) and already draws from the sprite index.</li>
+          <li><span class="path">rs/cache</span> and <span class="path">rs/config</span> 11k: dat2 readers for objs, locs, NPCs, enums, structs, sprites, fonts.</li>
+          <li><span class="path">rs/cs2</span> 13.9k is optional. Custom widgets are declarative; a penguin pack can ship zero CS2.</li>
+        </ul>
+        <h3>What it loses</h3>
+        <ul>
+          <li><span class="path">render/</span> 44.7k: WebGL map squares, terrain, water, loc and NPC geometry, projectiles, minimap.</li>
+          <li><span class="path">rs/model</span>, <span class="path">rs/scene</span>, <span class="path">rs/map</span>, <span class="path">game/ecs</span>, <span class="path">game/scene</span>: model decoding, scene graph, map loading.</li>
+          <li><span class="path">game/OsrsClient.ts</span> 7.6k: the god object binds sync to rendering inline; it is split, not kept.</li>
+        </ul>
+      </div>
+      <div class="callout"><b>Rough count.</b> Keep about 60k lines, drop about 75k, write 8 to 10k. The dat2 cache stays the asset container. What does not exist anywhere in the repo is a tool that builds a cache; <span class="path">apps/client/scripts/cache</span> only dumps one.</div>
+    </div>
+  </div>
+</section>
+
+<section id="rooms">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Movement and rooms: the grid is fine, the speed is a constant</h2>
+  <div class="cols">
+    <div>
+      <p>Penguins walk in a straight line to the clicked point. The engine walks tiles along a BFS route with sub-tile interpolation on the client. At 32 px tiles a room is 24x15 tiles and a straight route through open floor is a straight line; the walk mask becomes the collision file the same way loc shapes do in <span class="path">kit-world/src/scene.rs</span>. Nobody will see the grid.</p>
+      <p>They will see the speed. The engine moves 1 tile walking and 2 running per tick (<span class="path">kit-world/src/movement.rs:45-46</span>, <code>TRAVERSAL_WALK</code> and <code>TRAVERSAL_RUN</code>), which is 107 px per second at run. A penguin crosses a room in about three seconds, so waddle is nearer 4 tiles per tick. The run direction code in player sync is a 4-bit two-tile delta, so going past 2 means either a smaller tile, a faster tick, or a sync mask for longer deltas. The cheapest honest answer is a smaller tile: 16 px tiles, run at 2, and a 300 ms tick as a world rule. <code>TICK_MS</code> is a const in <span class="path">kit-core/src/tick.rs:6</span>; the journal already carries <code>genesis_ms</code> per world, so <code>tick_ms</code> belongs beside it.</p>
+      <p>Rooms: one region per room on a single map, doors as region links, the way <span class="path">intermap-links.json</span> moves players between floors. Capacity uses shared instances: when Town is full, the next arrival enters a second Town from the same template. The engine counts admissions against capacity (<span class="path">services.rs:2338-2344</span>).</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Igloos are the gap</h3>
+        <p>An igloo is an instance that outlives the owner's session, keeps its loc list, and admits visitors. Today <code>create_instance</code> is per player and disposed when the player makes another; <code>create_shared_instance</code> refuses NPCs and locs. The Runic doc's <code>&lt;Instance&gt;</code> is a portal, not a home.</p>
+        <p>The primitive: an <b>owned scene</b> with a persisted loc list, an owner, a visitor policy (open, buddies, closed) and edit intents (place, move, rotate, remove) the engine validates against the furniture inventory. The state root covers it like any other player area. OSRS wants the same object for player-owned houses, so this pays twice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tick">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Tick model: which minigames the 600 ms tick can carry</h2>
+  <p>Each minigame is placed by how often a player's input has to matter. Right of the orange line the tick is invisible and the game is content. Left of it the authoritative tick cannot run the game, and the only way to keep "clients send intents, never results" is to run the game as a deterministic session on the client and replay its input log on the server.</p>
+  <div class="chart">
+    <svg viewBox="0 0 920 400" role="img" aria-label="Minigames placed on a log scale of input cadence from 10 ms to 20 seconds, in three lanes: tick-native, client session with server replay, and multiplayer real time. A dashed line marks the 600 ms tick.">
+      <!-- lanes -->
+      <rect class="lane" x="60" y="52" width="800" height="82" rx="8"/>
+      <rect class="lane" x="60" y="146" width="800" height="118" rx="8"/>
+      <rect class="lane" x="60" y="276" width="800" height="60" rx="8"/>
+      <!-- shade faster than tick -->
+      <rect class="shade" x="60" y="52" width="431" height="284" rx="8"/>
+      <!-- grid lines at 10, 100, 1000, 10000 ms -->
+      <line class="grid" x1="60" y1="52" x2="60" y2="340"/>
+      <line class="grid" x1="302" y1="52" x2="302" y2="340"/>
+      <line class="grid" x1="545" y1="52" x2="545" y2="340"/>
+      <line class="grid" x1="787" y1="52" x2="787" y2="340"/>
+      <!-- the tick -->
+      <line class="tickline" x1="491" y1="40" x2="491" y2="350"/>
+      <text x="491" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">600 ms tick</text>
+      <!-- axis labels -->
+      <text class="mutedt" x="60" y="362" text-anchor="middle" font-size="12">10 ms</text>
+      <text class="mutedt" x="302" y="362" text-anchor="middle" font-size="12">100 ms</text>
+      <text class="mutedt" x="545" y="362" text-anchor="middle" font-size="12">1 s</text>
+      <text class="mutedt" x="787" y="362" text-anchor="middle" font-size="12">10 s</text>
+      <text class="mutedt" x="460" y="388" text-anchor="middle" font-size="12">How often one input has to change the outcome (log scale)</text>
+      <!-- lane labels -->
+      <text x="68" y="68" font-size="12" font-weight="700" fill="var(--asis)">Tick-native: turn-based, content only</text>
+      <text x="68" y="162" font-size="12" font-weight="700" fill="var(--prim)">Client session, server replays the input log (new primitive)</text>
+      <text x="68" y="292" font-size="12" font-weight="700" fill="var(--fights)">Multiplayer real time: ghost race first, lockstep later</text>
+      <!-- lane A dots -->
+      <circle class="d-asis" cx="787" cy="96" r="7"/><text x="776" y="100" text-anchor="end" font-size="12">Find Four</text>
+      <circle class="d-asis" cx="787" cy="118" r="7"/><text x="776" y="122" text-anchor="end" font-size="12">Mancala</text>
+      <circle class="d-asis" cx="714" cy="84" r="7"/><text x="703" y="88" text-anchor="end" font-size="12">Card-Jitsu</text>
+      <circle class="d-asis" cx="714" cy="106" r="7"/><text x="703" y="110" text-anchor="end" font-size="12">Card-Jitsu Fire</text>
+      <circle class="d-asis" cx="714" cy="126" r="7"/><text x="703" y="130" text-anchor="end" font-size="12">Treasure Hunt</text>
+      <!-- lane B dots -->
+      <circle class="d-prim" cx="448" cy="184" r="7"/><text x="459" y="188" font-size="12">Pizzatron</text>
+      <circle class="d-prim" cx="418" cy="206" r="7"/><text x="429" y="210" font-size="12">Ice Fishing</text>
+      <circle class="d-prim" cx="399" cy="228" r="7"/><text x="410" y="232" font-size="12">Bean Counters</text>
+      <circle class="d-prim" cx="375" cy="250" r="7"/><text x="386" y="254" font-size="12">Astro Barrier</text>
+      <circle class="d-prim" cx="321" cy="184" r="7"/><text x="310" y="188" text-anchor="end" font-size="12">Thin Ice</text>
+      <circle class="d-prim" cx="302" cy="206" r="7"/><text x="291" y="210" text-anchor="end" font-size="12">Cart Surfer</text>
+      <circle class="d-prim" cx="229" cy="228" r="7"/><text x="218" y="232" text-anchor="end" font-size="12">Puffle Round-Up</text>
+      <circle class="d-prim" cx="186" cy="250" r="7"/><text x="197" y="254" font-size="12">Jet Pack, Catchin' Waves</text>
+      <circle class="d-prim" cx="109" cy="206" r="7"/><text x="120" y="210" font-size="12">Dance Contest</text>
+      <!-- lane C -->
+      <circle class="d-fights" cx="229" cy="316" r="7"/><text x="240" y="320" font-size="12">Sled Racing (4 players, 30 fps)</text>
+    </svg>
+    <div class="cap">Cadences are estimates from how each game plays: a board move every several seconds, a key tap per obstacle in Cart Surfer, a mouse sample per frame in Puffle Round-Up. The tick line is the engine's <code>TICK_MS</code>.</div>
+  </div>
+  <div class="cols" style="margin-top:1.2rem">
+    <div>
+      <h3>Tick-native games</h3>
+      <p>Card-Jitsu is the flagship and it is pure content: a dojo instance, a custom widget for the hand, one custom intent per pick, a 20 s pick timer as a scheduled task, and the deck dealt from the tick's seeded RNG so no client can know the draw. Find Four and Mancala are the same shape with a board. Nobody notices 600 ms when a turn takes five seconds.</p>
+      <h3>Why not a faster tick for the whole world</h3>
+      <p>A 100 ms world tick would make Cart Surfer barely playable and multiply the validator's cost by six (a traced tick is about 58 ms on the validator thread today). The tick is the right speed for a social world. The minigame needs its own clock.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>The session primitive</h3>
+        <p>A minigame is <code>step(state, input, seed) -&gt; state</code> at its own rate, say 30 Hz, written as a <code>no_std</code> Rust crate (<span class="path">kit-core</span>, <span class="path">kit-world</span>, <span class="path">kit-items</span> already are) and compiled to wasm for the client. The world engine opens a session at tick <code>t</code> with <code>seed(t)</code>, the client plays locally, and streams its input log in envelopes (a <code>session</code> intent with a bytes field; custom intents only carry ints, bools and strings under 256 bytes). When the session closes, the engine replays the log with the native build, checks plausibility caps (inputs per second, session length) and pays coins from the replayed score. The journal holds the log, so the validator replays the minigame too.</p>
+        <p>This is the thesis applied at a second clock, not an exception to it. The original penguin client sent its score in a game-over packet, which is why coin trainers existed; this design makes that cheat impossible by construction.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="social">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Social and chat: mostly built in the last two days</h2>
+  <div class="cols">
+    <div>
+      <p>The social layer landed with protocol v2: public chat with Huffman-coded overhead lines, friends and ignore lists, private messages, online status and <code>chat_filter</code>, friends chat channels with a seven-rank ladder, and rank-gated <code>::</code> commands, all inside the tick so the validator replays them (<span class="path">kit-sim/src/social.rs</span>, 1.3k lines). The penguin mapping:</p>
+      <ul>
+        <li><b>Chat bubbles</b> are the overhead line the sync already carries; the presenter draws a bubble instead of floating text.</li>
+        <li><b>Buddies</b> are the friends list plus a mutual request flow the engine lacks. Online status and igloo visits come from the list.</li>
+        <li><b>Igloo and party rooms with a host</b> map onto friends chat channels: the owner's channel is the room's channel, with kick rights from the rank ladder.</li>
+        <li><b>Crowns</b> for moderators and the tour guide hat use <code>player_type</code> from <code>getPlayerTypes</code>.</li>
+        <li><b>Emotes</b> as picture bubbles ride the chat <code>effects</code> byte; body emotes are sequences.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Safe chat needs two small things</h3>
+        <p><code>on_public_chat</code> returns <code>Ok(player_type)</code> or <code>Err(reason)</code> (<span class="path">kit-sim/src/content.rs:39</span>). A word filter needs to rewrite ("that word is replaced") or route to a review queue, not only refuse. Return a transformed line.</p>
+        <p>Ultimate Safe Chat is a menu of phrase ids. The engine needs a <code>chat</code> channel variant carrying <code>phrase: u32</code> and the client needs a menu rendered from pack data. OSRS quick chat is the same feature with a different skin, so this is a generic primitive with two customers on day one.</p>
+        <p>The filter runs in the sandbox as a pure function of the line and pack data: deterministic, journaled, replayable. A false positive is reproducible from the journal, which moderation teams will like.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="economy">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Economy and items: equipment slots, shops, an appearance block</h2>
+  <div class="cols">
+    <div>
+      <p>Clothing is equipment without stats. <code>Rules.equipment_slots</code> is a count, the wearpos map lives in the pack's <code>rules.json</code>, and Wear and Remove are item ops the pack binds. Eight penguin slots (head, face, neck, body, hand, feet, pin, background) sit inside the 12 wire slots of the appearance block, and the body colour is one of its five colour bytes. The 2D presenter composes the paper-doll from exactly those fields, so clothing is content on the server and a lookup table on the client.</p>
+      <p>Catalogs are <code>ShopDefinition</code>s with a huge quantity and no price drift, one per month, their pages drawn as custom widget groups. Coins are a stackable item or a varp. Furniture is an inventory of untradeable items whose Place op is only valid inside an owned scene.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Where it strains</h3>
+        <p>The appearance block is an OSRS bitstream constant (<span class="path">kit-protocol/src/players.rs:412-470</span>): 12 slots, 5 colours, kit indices for the bare body. A penguin fits; a game with 14 slots or two-tone bodies does not. The block should be a pack-declared schema that both the engine's encoder and the client's paper-doll read, the way <code>ClientLayout</code> already moved the gameframe table into pack data.</p>
+        <p>Custom widgets cover layer, rect, text, graphic, item and model (<span class="path">wire.rs:1262</span>). No text input, no list. A catalog is fine; a buddy search box is not, yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pets">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Puffles are followers with a diary</h2>
+  <div class="cols">
+    <div>
+      <p>The engine already has the shape: a content player has <code>follower: Option&lt;u32&gt;</code> and an NPC can be <code>follower: Option&lt;(owner, item)&gt;</code> (<span class="path">kit-sim/src/host.rs:162, :273</span>). The kit exposes <code>summonFromItem</code>, <code>call</code>, <code>pickup</code>, <code>despawnFor</code> and <code>pauseFollow</code>, and the OSRS pack already uses them for cats chasing rats (the OSRS game's <span class="path">vanilla/scripts/items/followerTricks.ts</span>). Walking a puffle is summoning a follower from the puffle item. Puffles at home are NPCs spawned in the owned igloo scene.</p>
+      <p>Care is state: health, hunger, rest and energy as Json in <code>player.state</code>, decayed by a <code>scheduler.repeat</code> task rather than a per-tick poll, since the sandbox is called per handler and fuel is a cap (10k units, about 180 ms) not a budget. Running away after neglect is a scheduled check that removes the item. The puffle shop is a shop. Puffle colours gated by membership are an <code>enforce</code> on the buy op.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>One move to make it generic</h3>
+        <p>The follower service lives in the OSRS kit package (the OSRS game's <span class="path">kit/src/views.ts:67</span>) while the engine support is generic. The generalization review tagged followers as a vanilla service to move out of the kit; this exercise says the opposite: keep the engine's follower core in the generic kit, with kitten growth and the rest of the OSRS behaviour in content. Every game with pets wants "an NPC that walks behind a player".</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="moderation">
+  <div class="eyebrow">Deep dive</div>
+  <h2>Moderation and kid safety: the journal cuts both ways</h2>
+  <div class="cols">
+    <div>
+      <p>What exists: a four-step account rank, rank-gated commands, a mute through <code>onPublicChat</code>, the moderator crown, ignore lists and a private filter. What the design promises and the code does not yet have: operator actions (mute, ban, kick, item restore) as journal inputs with an operator identity (ARCHITECTURE.md 3.5). Those are the primitive to build, and they are small: an <code>operator</code> intent kind the gateway accepts only from an authenticated operator session, journaled like any other record.</p>
+      <p>Report-a-player is a custom intent that writes a review row through the store port. A moderator's chat review tool is the journal itself: every line a player typed is in the input payload with its tick, in order, replayable.</p>
+    </div>
+    <div>
+      <div class="risk">
+        <h4>The append-only journal meets deletion rights</h4>
+        <p>A children's product carries parental consent and right-to-erasure obligations. The journal stores raw chat text and every input forever, and "the journal plus the engine version is the truth" means a row cannot simply be deleted. The usual answer is crypto-shredding: encrypt each player's input payloads under a per-player key, keep <code>inputs_root</code> as is, and destroy the key on erasure. Replay of other players still works through the seed and roots; that player's ticks replay as opaque, refused inputs. This is not a penguin problem; any Runic game that takes chat from the public has it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="validator">
+  <div class="eyebrow">Deep dive</div>
+  <h2>The validator and journal: an asset, in a different place than expected</h2>
+  <div class="cols">
+    <div>
+      <p>The usual pitch for a validator is trustless items. Penguin items are untradeable and unlimited; the only scarcity is a party item you had to be online for. Tokenizing them adds nothing a database row does not. What the validator does buy:</p>
+      <ul>
+        <li><b>Honest coins.</b> Every coin grant is a replayed outcome of journaled inputs. With the session primitive, minigame scores are too. The single most abused surface of the original game disappears.</li>
+        <li><b>Reproducible moderation.</b> A filtered line, a mute, a ban: all journaled, all replayable with the tick they happened on.</li>
+        <li><b>Party rollbacks.</b> A bad party deploy is a halt and rebuild from the boot checkpoint plus the journal, which <span class="path">kit-server/src/validate.rs</span> already does on a root mismatch.</li>
+        <li><b>Cheap trust later.</b> If a studio wants rare party items on chain, the assets port is there. It is an option, not the reason to choose Runic.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Costs that matter for a social world</h3>
+        <p>An untraced tick is about 9 ms for the whole OSRS world with 24k NPCs; a traced tick about 58 ms. A penguin world has few NPCs and many chat lines; the sandbox cost is per handler call. One hundred penguins chatting in Town is a hundred small host calls per tick, well inside budget. The content sandbox cannot be snapshotted, so a rebuild replays from boot; keep worlds short-lived (daily restarts from validated checkpoints) and the rebuild stays cheap.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="primitives">
+  <div class="eyebrow">Work packages</div>
+  <h2>New primitives and effort</h2>
+  <p>Effort is engineer-weeks for one person who knows the crate. Items marked generic are things any second game would also want; items marked slice are needed for the vertical slice below.</p>
+  <div class="scroll">
+  <table class="wp">
+    <thead><tr><th>#</th><th>Work package</th><th>Where</th><th>Effort</th><th>Generic?</th><th>In slice?</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td><b>Tick and movement as world rules.</b> <code>tick_ms</code> beside <code>genesis_ms</code> in <code>world_state</code>; walk and run steps per tick in <code>rules.json</code>; client interpolation reads both from the welcome frame.</td><td><span class="path">kit-core/src/tick.rs</span>, <span class="path">kit-world/src/movement.rs</span>, <span class="path">kit-server</span></td><td class="e">0.5</td><td>yes</td><td>yes</td></tr>
+      <tr><td>P2</td><td><b>PenguinRuleset.</b> A <code>Ruleset</code> impl with no combat. Today 15 of 17 trait methods are combat; either default them or split the trait so a social game implements four methods.</td><td><span class="path">kit-sim/src/ruleset.rs</span>, new <span class="path">kit-rules-penguin</span></td><td class="e">1</td><td>yes</td><td>yes</td></tr>
+      <tr><td>P3</td><td><b>Cache builder.</b> A tool that writes a dat2 cache from JSON and PNG: objs, locs, NPCs, enums, map squares with a walk mask, sprites, fonts, widgets. Nothing in the repo builds a cache today.</td><td>new <span class="path">tools/cache-build</span> over <span class="path">kit-cache</span></td><td class="e">3</td><td>yes</td><td>yes</td></tr>
+      <tr><td>P4</td><td><b>2D presenter.</b> A renderer boundary in the client (frames in, scene out), then a sprite implementation: painted rooms, paper-doll penguins from the appearance block, sprite-sheet sequences, bubbles, click to tile. Split <code>OsrsClient.ts</code> along the way.</td><td><span class="path">apps/client/render</span>, <span class="path">game/OsrsClient.ts</span>, <span class="path">game/sync</span></td><td class="e">8</td><td>yes</td><td>yes</td></tr>
+      <tr><td>P5</td><td><b>Appearance schema from the pack.</b> Slot and colour counts declared in pack data; the sync encoder and the presenter read the same table.</td><td><span class="path">kit-protocol/src/players.rs</span>, pack data</td><td class="e">1.5</td><td>yes</td><td>no (12 slots fit)</td></tr>
+      <tr><td>P6</td><td><b>Owned scenes.</b> Persistent player-owned instances with a loc list, visitor policy, capacity, and place/move/rotate/remove intents validated against an inventory. Covered by the state root.</td><td><span class="path">kit-sim/src/services.rs</span>, <span class="path">host.rs</span>, <span class="path">wire.rs</span></td><td class="e">4</td><td>yes (POH, clan halls)</td><td>no</td></tr>
+      <tr><td>P7</td><td><b>Safe chat.</b> A transform return on the chat hook and a phrase channel with pack-defined phrase menus on the client.</td><td><span class="path">kit-sim/src/content.rs</span>, <span class="path">social.rs</span>, client chat</td><td class="e">1.5</td><td>yes (quick chat)</td><td>yes</td></tr>
+      <tr><td>P8</td><td><b>Operator intents.</b> Mute, ban, kick, restore as journaled inputs from an operator session; a report custom intent and review rows.</td><td><span class="path">kit-server/src/gate.rs</span>, <span class="path">social.rs</span></td><td class="e">1</td><td>yes</td><td>yes</td></tr>
+      <tr><td>P9</td><td><b>Mutual buddies.</b> Request, accept, decline; the cap is already a rules constant.</td><td><span class="path">social.rs</span>, <span class="path">wire.rs</span></td><td class="e">0.5</td><td>yes</td><td>no</td></tr>
+      <tr><td>P10</td><td><b>Followers to the generic kit.</b> Move the follower views out of the OSRS kit; OSRS pet behaviour stays content.</td><td>the OSRS game's <span class="path">kit/src/views.ts</span>, <span class="path">packages/kit</span></td><td class="e">0.5</td><td>yes</td><td>yes</td></tr>
+      <tr><td>P11</td><td><b>Custom widget inputs.</b> Text input and list nodes in the widget schema and the client's IF renderer.</td><td><span class="path">packages/kit/src/widgets.ts</span>, <span class="path">apps/client/widgets</span></td><td class="e">1.5</td><td>yes</td><td>no</td></tr>
+      <tr><td>P12</td><td><b>kit-session.</b> Nested deterministic sessions: a <code>Minigame</code> trait, a wasm build of the crate for the client, a <code>session</code> intent with a bytes field, server replay at close, plausibility caps, and the journal holding the log. First game: Cart Surfer.</td><td>new <span class="path">engine/kit-session</span>, <span class="path">wire.rs</span>, client runtime</td><td class="e">8</td><td>yes</td><td>no (stretch)</td></tr>
+      <tr><td>P13</td><td><b>Pack upgrade as a journal input.</b> A content hash change at tick <code>t</code> is recorded so a party deploy replays. Today the pack is fixed at boot.</td><td><span class="path">kit-server/src/boot.rs</span>, <span class="path">kit-core/src/journal.rs</span></td><td class="e">2</td><td>yes</td><td>no</td></tr>
+      <tr><td>P14</td><td><b>Crypto-shredded journal payloads.</b> Per-player keys over input bytes; erasure destroys the key.</td><td><span class="path">kit-core/src/journal.rs</span>, store port</td><td class="e">2</td><td>yes</td><td>no (but before launch)</td></tr>
+      <tr><td>C1</td><td><b>The pack.</b> Town Center, Coffee Shop and Dock rooms; waddle; chat and emotes; eight clothing slots and a first catalog; coins; a blue and a red puffle with care; Card-Jitsu with a dojo instance; stamps for the above.</td><td>new <span class="path">games/penguin</span></td><td class="e">10</td><td>no</td><td>yes</td></tr>
+      <tr><td>A1</td><td><b>Art.</b> Three painted rooms with walk masks, a penguin sprite sheet in eight directions with walk, sit and wave, about forty clothing items as paper-doll layers, two puffles, cards and a mat.</td><td>cache</td><td class="e">8 (artist)</td><td>no</td><td>yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="eyebrow">Roadmap</div>
+  <h2>Sixteen weeks to a playable slice</h2>
+  <p>Two engineers and one artist. The slice is Town Center, waddle, chat, clothing, one minigame and a puffle. Weeks 1 to 12 reach it on tick-native content; weeks 12 to 16 add the session primitive and Cart Surfer as the proof that real-time games belong on the platform.</p>
+  <div class="chart">
+    <svg viewBox="0 0 920 420" role="img" aria-label="Gantt timeline of the vertical slice over sixteen weeks: foundations in weeks 1 to 3, the 2D presenter in weeks 2 to 9, the cache builder in weeks 2 to 5, art from week 1 to 12, Town Center in weeks 5 to 8, clothing and catalog in weeks 7 to 9, puffles in weeks 9 to 11, Card-Jitsu in weeks 9 to 12, moderation and safe chat in weeks 10 to 12, kit-session and Cart Surfer in weeks 12 to 16. The slice is playable at week 12.">
+      <!-- week grid: x = 150 + week*45 -->
+      <g class="grid">
+        <line x1="150" y1="30" x2="150" y2="395"/><line x1="285" y1="30" x2="285" y2="395"/><line x1="420" y1="30" x2="420" y2="395"/><line x1="555" y1="30" x2="555" y2="395"/><line x1="690" y1="30" x2="690" y2="395"/><line x1="870" y1="30" x2="870" y2="395"/>
+      </g>
+      <text class="mutedt" x="150" y="22" font-size="12" text-anchor="middle">wk 0</text>
+      <text class="mutedt" x="285" y="22" font-size="12" text-anchor="middle">wk 3</text>
+      <text class="mutedt" x="420" y="22" font-size="12" text-anchor="middle">wk 6</text>
+      <text class="mutedt" x="555" y="22" font-size="12" text-anchor="middle">wk 9</text>
+      <text class="mutedt" x="690" y="22" font-size="12" text-anchor="middle">wk 12</text>
+      <text class="mutedt" x="870" y="22" font-size="12" text-anchor="middle">wk 16</text>
+      <!-- milestone: slice playable at week 12 -->
+      <line class="tickline" x1="690" y1="30" x2="690" y2="395"/>
+      <text x="698" y="408" font-size="12" font-weight="700" fill="var(--accent)">Slice playable</text>
+      <!-- rows: y step 36, bar height 24 -->
+      <text x="140" y="56" font-size="13" text-anchor="end">Foundations (P1 P2 P10)</text>
+      <rect class="bar b-core" x="150" y="40" width="135" height="24"/><text class="bar-label" x="158" y="57">rules, ruleset, kit</text>
+      <text x="140" y="92" font-size="13" text-anchor="end">Cache builder (P3)</text>
+      <rect class="bar b-core" x="195" y="76" width="135" height="24"/><text class="bar-label" x="203" y="93">dat2 from JSON and PNG</text>
+      <text x="140" y="128" font-size="13" text-anchor="end">2D presenter (P4)</text>
+      <rect class="bar b-client" x="195" y="112" width="315" height="24"/><text class="bar-label" x="203" y="129">renderer boundary, sprites, paper-doll, bubbles</text>
+      <text x="140" y="164" font-size="13" text-anchor="end">Art (A1)</text>
+      <rect class="bar b-prim" x="150" y="148" width="540" height="24"/><text class="bar-label" x="158" y="165">rooms, penguin sheet, clothing, puffles, cards</text>
+      <text x="140" y="200" font-size="13" text-anchor="end">Town Center (C1)</text>
+      <rect class="bar b-content" x="375" y="184" width="135" height="24"/><text class="bar-label" x="383" y="201">3 rooms, waddle, chat</text>
+      <text x="140" y="236" font-size="13" text-anchor="end">Clothing and catalog (C1)</text>
+      <rect class="bar b-content" x="465" y="220" width="90" height="24"/><text class="bar-label" x="473" y="237">slots, shop</text>
+      <text x="140" y="272" font-size="13" text-anchor="end">Puffles (C1)</text>
+      <rect class="bar b-content" x="555" y="256" width="90" height="24"/><text class="bar-label" x="563" y="273">adopt, care, walk</text>
+      <text x="140" y="308" font-size="13" text-anchor="end">Card-Jitsu (C1)</text>
+      <rect class="bar b-content" x="555" y="292" width="135" height="24"/><text class="bar-label" x="563" y="309">dojo, deck, hand widget</text>
+      <text x="140" y="344" font-size="13" text-anchor="end">Safe chat, operators (P7 P8)</text>
+      <rect class="bar b-core" x="600" y="328" width="90" height="24"/><text class="bar-label" x="608" y="345">filter, phrases</text>
+      <text x="140" y="380" font-size="13" text-anchor="end">kit-session, Cart Surfer (P12)</text>
+      <rect class="bar b-prim" x="690" y="364" width="180" height="24"/><text class="bar-label" x="698" y="381">wasm step, input log, replay</text>
+    </svg>
+    <div class="cap">Blue: engine and kit. Red: client. Green: the penguin pack. Amber: art and the stretch primitive. Igloos (P6) and buddies (P9) follow the slice; they do not block the first waddle.</div>
+  </div>
+</section>
+
+<section id="risks">
+  <div class="eyebrow">Risks</div>
+  <h2>What could sink it</h2>
+  <div class="risks">
+    <div class="risk"><h4>The client has no seam</h4><p><code>OsrsClient.ts</code> binds sync decoding to rendering inline across 7.6k lines. Carving a presenter boundary is the riskiest week of the plan. Hedge: run the fixed-camera 3D option first so the server slice is testable while the presenter lands.</p></div>
+    <div class="risk"><h4>Waddle feel on a tick</h4><p>If 16 px tiles plus a 300 ms tick still feel steppy, the fallback is client-side prediction with <code>engine.wasm</code>, which the architecture promises but which has no wasm32 target in <span class="path">Cargo.toml</span> today.</p></div>
+    <div class="risk"><h4>Determinism across browsers</h4><p>The session primitive is only cheat-proof if the client's wasm build and the server's native build agree bit for bit. Integer math only, no floats in minigame state, and a replay mismatch counts against the player, never the score.</p></div>
+    <div class="risk"><h4>No asset tooling</h4><p>"A new IP ships its own dat2 cache" is true and unsupported. The cache builder is on the critical path from week two and has no owner in the current repo.</p></div>
+    <div class="risk"><h4>Kid safety is more than a filter</h4><p>Consent, erasure and review obligations sit on an append-only journal. Crypto-shredding is a plan, not code, and must exist before any public test with minors.</p></div>
+    <div class="risk"><h4>Coin inflation by honest play</h4><p>The validator proves scores were earned, not that they were earned by a human. Daily coin caps and session plausibility limits are content rules the pack must ship on day one.</p></div>
+  </div>
+</section>
+
+<section id="lessons">
+  <div class="eyebrow">What Runic should learn</div>
+  <h2>Eleven changes that make Runic a better general framework</h2>
+  <p>This is the most useful output of the exercise. None of these are penguin features. Each is a place where the OSRS clone's shape leaked into the platform, found by asking a very different game to run on it.</p>
+  <div class="lessons">
+    <div class="lesson"><div><h4>The client needs a presenter port, like the store has a port</h4><p>Everything behind the socket is swappable; nothing in front of it is. Define a typed <code>Scene</code> that the sync layer fills (actors with sub-tile positions, appearance, sequence, overhead text; placed locs; projectiles; interface tree) and make <span class="path">apps/client/render</span> one implementation of a presenter over it. The OSRS renderer stays the default. The payoff is the same one <code>dyn AssetSource</code> bought the engine.</p><div class="where">apps/client/game/OsrsClient.ts, apps/client/render, apps/client/game/sync</div></div></div>
+    <div class="lesson"><div><h4>The tick and the step are world rules, not constants</h4><p><code>TICK_MS = 600</code> and <code>TRAVERSAL_WALK = 1</code>, <code>TRAVERSAL_RUN = 2</code> are the two numbers that decide how a game feels, and they are the only tunables of their kind still in Rust. Put <code>tick_ms</code> in <code>world_state</code> beside <code>genesis_ms</code> and steps per tick in <code>rules.json</code>. The guard script in <span class="path">tools/check-sim-consts.mjs</span> already polices kit-sim; extend it to kit-core and kit-world.</p><div class="where">engine/kit-core/src/tick.rs:6, engine/kit-world/src/movement.rs:45</div></div></div>
+    <div class="lesson"><div><h4>Nested deterministic sessions: the thesis at a second clock</h4><p>"Clients send intents, never results" is right, and it has a corollary the architecture does not state: a client may run any deterministic function locally as long as the server can re-run it from the journaled inputs. A <code>kit-session</code> crate with a <code>Minigame</code> trait, a wasm build, a bytes-carrying intent and replay-at-close turns every arcade minigame into content. The no_std crates make the wasm build cheap; the Cargo workspace just does not target wasm32 yet.</p><div class="where">new engine/kit-session, engine/kit-protocol/src/wire.rs (Custom carries ints, bools and strings under 256 bytes only)</div></div></div>
+    <div class="lesson"><div><h4>Owned scenes are a missing generic</h4><p>Instances are presence-scoped and keyed by player id; shared instances are static. Igloos, player-owned houses, clan halls and farms all want a scene that persists, has an owner, a visitor policy, an editable loc list and a place in the state root. Build it once in kit-sim.</p><div class="where">engine/kit-sim/src/services.rs:2250, :2320; engine/kit-sim/src/host.rs:293</div></div></div>
+    <div class="lesson"><div><h4>The appearance block is a schema, not a bitstream constant</h4><p>Twelve wire slots, five colours and the kit indices are written into the encoder. Declare slot and colour counts in pack data, generate the encoder table from it, and let the presenter read the same table. <code>ClientLayout</code> is the precedent: the gameframe table moved out of the client into pack data in one phase.</p><div class="where">engine/kit-protocol/src/players.rs:412-470, the OSRS game's vanilla/ui/gameframe.ts</div></div></div>
+    <div class="lesson"><div><h4>The Ruleset trait is combat-shaped</h4><p>Fifteen of seventeen methods on <code>Ruleset</code> are about hits, spells, prayers and PvP. A social game must still implement <code>spell_max_hit</code>. Split it: a small <code>WorldRules</code> (movement energy, combat level or its absence, death policy) that every game implements, and a <code>CombatRules</code> that kit-combat asks for only when a pack declares combat. kit-combat itself becomes an optional feature.</p><div class="where">engine/kit-sim/src/ruleset.rs:28</div></div></div>
+    <div class="lesson"><div><h4>Chat is a pipeline, not a yes or no</h4><p><code>on_public_chat</code> refuses or allows. A filter wants to rewrite, a kids' game wants phrase ids, a review tool wants a tag. Return a transformed line plus a verdict, and add a phrase channel. OSRS quick chat is a customer of the same change.</p><div class="where">engine/kit-sim/src/content.rs:39, engine/kit-sim/src/social.rs</div></div></div>
+    <div class="lesson"><div><h4>Operator actions as journal inputs: designed, not built</h4><p>ARCHITECTURE 3.5 says bans, mutes and restores are journaled inputs with an operator identity. The gateway has no such path. Any game with moderators needs it, and it is the only way an operator's action is replayable by the validator.</p><div class="where">docs/ARCHITECTURE.md section 3.5, engine/kit-server/src/gate.rs</div></div></div>
+    <div class="lesson"><div><h4>An append-only journal needs an erasure story</h4><p>The journal is the truth and it stores raw chat. Right-to-erasure requests arrive for any public game. Encrypt per-player input payloads under a per-player key, keep <code>inputs_root</code> and the roots unchanged, destroy the key on erasure. Decide this before the journal format is depended on by anything else.</p><div class="where">engine/kit-core/src/journal.rs, docs/DETERMINISM.md section 6</div></div></div>
+    <div class="lesson"><div><h4>"A new IP ships its own dat2 cache" needs a tool</h4><p>The decision is right (one asset container, one client). The repo has dump scripts and no builder. A cache builder from JSON and PNG, with a walk-mask-to-collision path, is the first thing a second game needs and the thing most likely to be hand-rolled badly without it.</p><div class="where">apps/client/scripts/cache, engine/kit-cache</div></div></div>
+    <div class="lesson"><div><h4>Pack upgrades belong in the journal</h4><p>The pack is fixed at boot and its hash is checked against the manifest. Live games change content on a schedule. A content hash change at tick t should be a journal record so a replay loads the right pack for the right ticks, and a bad deploy is a rebuild, not a restore from backups. The same record lets the validator refuse a tick whose pack it does not have.</p><div class="where">engine/kit-server/src/boot.rs, engine/kit-content/src/lib.rs (Manifest)</div></div></div>
+  </div>
+
+  <div class="verdict">
+    <h3>Verdict</h3>
+    <p>Runic is the right base. Seventeen of twenty-six penguin systems are content or already engine behaviour, and the five that need new primitives (owned scenes, safe chat, operator intents, mutual buddies, custom widget inputs) are things OSRS wants too. The four that fight the architecture are really two: the client has no renderer seam, and the engine has no clock below the tick. Both are fixable without touching a core decision, and fixing them is what turns "a framework for OSRS-like games" into "a framework for tick-authoritative worlds with any skin".</p>
+    <p>If only one thing changes because of this exercise, make it the presenter port. The engine proved it could shed OSRS in a week of phases; the client has not started, and it is the half a new game sees first.</p>
+  </div>
+</section>
+
+<footer>Analysis of branch claude/runic-generalize at d6cf82d0, read-only. Club Penguin facts are from public knowledge of the original game; this page uses its own visual identity and no Disney or Club Penguin branding. Effort figures are estimates by one reviewer and should be re-costed by the people who own each crate.</footer>
+
+</div>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.legend button');
+  var rows = document.querySelectorAll('#matrix-table tbody tr');
+  function apply(filter) {
+    rows.forEach(function (r) {
+      if (r.classList.contains('group')) { r.hidden = filter !== 'all'; return; }
+      r.hidden = !(filter === 'all' || r.dataset.fit === filter);
+    });
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === filter)); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.filter); });
+  });
+})();
+</script>
