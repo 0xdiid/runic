@@ -1,4 +1,48 @@
-# Adventure HUD presentation contracts
+# Adventure HUD
+
+The Adventure HUD is a ready-made game interface. Your pack sends a description of what to show (panels, buttons, an inventory, a quest tracker, dialogue) and the client draws it. It is the shortest route to a playable interface: no widget art, no layout work.
+
+## Mount it
+
+The HUD is carried by one hidden text widget. Four pieces put it on screen, and the HUD does not appear if any is missing:
+
+1. `game.json` names the group and the text component: `"client": { "adventureHud": { "groups": [943], "component": 7 } }`.
+2. The pack declares two widget groups: a root with one empty layer to mount into, and the HUD group holding the hidden text.
+3. On login, the pack opens the root and mounts the HUD group into its layer as a sub-interface.
+4. The pack publishes a view and writes the envelope into the text.
+
+```ts
+const ROOT = 942, MOUNT = 1, HUD = 943, SNAP = 7;
+const hud = createAdventureHud(registry);
+const owner = {};
+
+function refresh(player: Player) {
+  const { view, handlers } = build(player); // your game's view
+  const envelope = hud.publish(player, owner, view, handlers, () => refresh(player));
+  host.interfaces.setWidgetText(player, (HUD << 16) | SNAP, JSON.stringify(envelope));
+}
+
+host.events.on("player:login", ({ player }) => {
+  host.interfaces.openRoot(player, ROOT);
+  host.dialog.openSubInterface(player, (ROOT << 16) | MOUNT, HUD, 1);
+  refresh(player);
+});
+
+export const customWidgets = () => [
+  { groupId: ROOT, nodes: [{ kind: "layer", id: 0, w: 1, h: 1 }, { kind: "layer", id: MOUNT, parent: 0, w: 1, h: 1 }] },
+  { groupId: HUD, nodes: [{ kind: "layer", id: 0, w: 1, h: 1 }, { kind: "text", id: SNAP, parent: 0, w: 1, h: 1, font: FONT, color: 0, hidden: true }] },
+];
+export const customIntents = () => [adventureHudIntent];
+export const clientLayout = () => ({ roots: [], chatInput: { group: -1, child: -1 } });
+```
+
+`createAdventureHud` comes from `@runic/kit/adventureHud`, `adventureHudIntent` from `@runic/protocol/adventureHud`, and `FONT` is a font id in your cache. Call `refresh` again whenever what the player should see changes.
+
+The handlers you pass must match the actions in the view exactly: one handler per action id, and no handler for an action the view does not offer. A view with no open panel must not carry a `close` handler. A mismatch throws `HUD actions and handlers must match` and nothing is published, so the HUD stays blank.
+
+The rest of this page is the contract in detail.
+
+## Presentation contracts
 
 CLI-33 is implemented by `AdventureHudView` and `AdventureHudEnvelope` in `packages/protocol/adventureHud.ts`, the kit's `createAdventureHud` controller, Runic's `useAdventureHud`, and the shared client renderer. The pack authors presentation data and action handlers. The client renders it without knowing game page names, quest IDs, item rules, combat rules or onboarding steps.
 
@@ -10,7 +54,7 @@ A game selects its interface groups and one snapshot text component in `game.jso
 {"client":{"adventureHud":{"groups":[943],"component":7}}}
 ```
 
-Those numbers are pack bindings, not reserved shared-client component IDs. Compile a text component at that address using `compileWidgetGroup`, attach its interface with the normal Runic interface rune, and publish the hook's string there. The pack must export the shared custom intent schema so the engine accepts its wire shape:
+Those numbers are pack bindings (`ROOT` and `MOUNT` below are your own root group and its mount layer, as in the section above), not reserved shared-client component IDs. Compile a text component at that address using `compileWidgetGroup`, attach its interface with the normal Runic interface rune, and publish the hook's string there. The pack must export the shared custom intent schema so the engine accepts its wire shape:
 
 ```tsx
 import {adventureHudIntent, type AdventureHudView} from '@runic/protocol/adventureHud';
@@ -22,7 +66,7 @@ function Hud() {
     const view: AdventureHudView = /* game-authored view */;
     const handlers = /* one callback per declared action ID */;
     const snapshot = useAdventureHud(view, handlers, /* optional semantic target key */ '');
-    return <interface group={943} slot={(548 << 16) | 18} type={1}>
+    return <interface group={943} slot={(ROOT << 16) | MOUNT} type={1}>
         <component at={7} text={snapshot}/>
     </interface>;
 }

@@ -29,7 +29,7 @@ games/hello/
 }
 ```
 
-- `ruleset` names the engine ruleset the server boots. The `kit-server` binary knows `default`; a game with Rust of its own registers its rulesets and minigames in its own server binary (`kit_server::registry::Registry`, as `games/hello/engine` does for hello's `runner` minigame). `default` is `kit_sim::DefaultRules`: neutral policy everywhere, PvP only inside the pack's PvP zones.
+- `ruleset` names the engine ruleset the server boots. The stock `kit-server` binary knows `default`, and a new game should use it with no `engine` directory. Hello runs `default` too, but on its own `kit-server-hello` binary, only because that is where its minigame is registered. A game with Rust of its own registers its rulesets and minigames in its own server binary (`kit_server::registry::Registry`, as `games/hello/engine` does for hello's `runner` minigame). `default` is `kit_sim::DefaultRules`: neutral policy everywhere, PvP only inside the pack's PvP zones.
 - `gamemodes` maps each gamemode id to its layers, bottom first. Gamemode ids are free text.
 - `engine` points at the world tables under `data/` (default data root). Every one is optional. Hello ships `rules`, one NPC spawn (the Greeter, npc 0) with its spawn type, and the rules of item 1 (a ground item needs one). The others are `npcTypes`, `dropTables` and `dropRules` (see `tools/game.d.mts`).
 - `cache` names the game's own dat2 cache, built from `cache/` over an optional base cache; `client` sets the browser client's title and loading text.
@@ -71,7 +71,7 @@ Each wave also plays hello's own spot animation, `host.animation.playerSpot(play
 
 ### data/rules.json
 
-The pack is the only source of these facts. `ids` and `constants` have no defaults: a game declares every group it uses (a world without them has none, all zero). `playerSync`, `npcSync`, `movement`, `tickMs` and `appearanceSchema` fall back to the engine's defaults, and `build-pack --game` prints the ones a game leaves out. Hello's:
+The pack is the only source of these facts. `ids` and `constants` have no useful defaults. Leave `ids` out and every id is zero; include it and it must name every group, or the load fails on the missing one. An unknown key under `ids`, `constants`, `timers` or `features` also fails the load. `playerSync`, `npcSync`, `movement`, `tickMs` and `appearanceSchema` fall back to the engine's defaults, and `build-pack --game` prints the ones a game leaves out. Hello's:
 
 | key | hello | what it does |
 |---|---|---|
@@ -88,7 +88,13 @@ The pack is the only source of these facts. `ids` and `constants` have no defaul
 | `appearance` | four kits, three colours | a new player's look; kits 10 to 40 are hello's own (`cache/idk.json`, one per schema kit slot), so a standalone build has a body |
 | `appearanceSchema` | six slots, wide `slotBases`, two `recolors` | the appearance block's layout on the wire; `slotBases` (kit 1024, item 4096) lets kit ids pass 255; `recolors` are its hair and tunic palettes |
 
-Other blocks a game may want: `equipment` (slot count), `ruleset` (the ruleset's own data), and the zones file below.
+Other blocks a game may want:
+
+- `equipment`: `slots` and `ammoSlot`. Without it players have no equipment slots.
+- `timers`: tick counts for death, combat logout protection and regeneration. Without `hitpointRegen`, players heal every tick.
+- `combat`: the hitsplat ids and the unarmed attack, needed once `features.combat` is on. [Beyond Hello](BEYOND-HELLO.md) lists everything combat reads.
+- `ruleset`: the ruleset's own data.
+- The zones file below.
 
 ### Zones
 

@@ -1,5 +1,7 @@
 # Runic: the React of RPGs
 
+> This is the original design proposal, kept for its reasoning. Sections 1 to 10 describe a plan and an older codebase (`apps/server`, a `Spellbook` package), not today's API. Section 11 says what was built. To build a game, read [Hello, Runic](HELLO-WORLD.md) and [Beyond Hello](BEYOND-HELLO.md) instead.
+
 Runic is a proposal for distilling the Runic engine (`apps/server`, `apps/client`, revision 237 cache) into a small set of declarative primitives that compose the way React components do, with state that flows the way a Redux store does. This document is the design. It is grounded in an inventory of what the engine has today (section 1), maps each engine primitive onto a React or Redux concept (section 2), specifies the Runic system (sections 3 to 9), and lays out a migration path (section 10).
 
 The one-line thesis: **Gielinor is already a DOM, and Jagex already split it into server and client components.** The cache is static markup. RuneScript ops are event handlers. Varps are a key-value store synced to the client. Interfaces are component trees with `onVarTransmit` subscriptions. The 600 ms tick is a commit cycle. Zone updates and player info are reconciliation diffs. Runic gives those things their React names and the API that follows from them.

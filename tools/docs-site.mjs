@@ -12,10 +12,10 @@ const repo = "https://github.com/0xdiid/runic";
 
 // What most readers need, in reading order. Everything else is reference, filed by the first rule that matches.
 const GUIDE_GROUPS = [
-    ["Start here", ["GETTING-STARTED", "HELLO-WORLD", "RUNIC"]],
-    ["Build your game", ["GAME-JSON", "CACHE-AUTHORING", "VFX-AUTHORING", "CHARACTER-CREATION", "SIGN-IN", "GUEST-PLAY"]],
+    ["Start here", ["GETTING-STARTED", "HELLO-WORLD", "BEYOND-HELLO"]],
+    ["Build your game", ["GAME-JSON", "ADVENTURE-HUD", "CACHE-AUTHORING", "VFX-AUTHORING", "CHARACTER-CREATION", "SIGN-IN", "GUEST-PLAY"]],
     ["Ship it", ["TESTING", "DEPLOYING", "CONTRACTS"]],
-    ["How it works", ["ARCHITECTURE", "DETERMINISM", "PORTING"]],
+    ["How it works", ["ARCHITECTURE", "DETERMINISM", "RUNIC", "PORTING"]],
 ];
 const GUIDES = GUIDE_GROUPS.flatMap(([, names]) => names);
 const REFERENCE = [
@@ -37,6 +37,7 @@ function relink(html, dir) {
     return html.replace(/href="([^"]+)"/g, (whole, href) => {
         if (/^([a-z]+:|#)/i.test(href)) return whole;
         const [path, hash = ""] = href.split(/(?=#)/);
+        if (path === "../deploy/README.md") return `href="DEPLOYING.html${hash}"`;
         if (path.startsWith("../")) {
             const kind = /\.[a-z0-9]+$/i.test(path) ? "blob" : "tree";
             return `href="${repo}/${kind}/main/${path.replace(/^(\.\.\/)+/, "")}${hash}"`;
@@ -125,6 +126,20 @@ const prompts = [...(await readFile(`${root}README.md`, "utf8")).matchAll(/```te
 const promptBox = (title, note, text) => `<div class="prompt"><h3>${title}</h3><p>${note}</p><pre><code>${escape(text)}</code></pre><button type="button" class="button copy">Copy prompt</button></div>`;
 const hello = await readFile(`${docs}HELLO-WORLD.md`, "utf8");
 const sample = /```ts\n([\s\S]*?)```/.exec(hello)?.[1] ?? "";
+// A game an agent built from the first prompt: every shot in docs/site/shots, in this order.
+const SHOTS = [
+    ["village", "The starting village"],
+    ["region", "One of eight regions"],
+    ["combat", "Combat"],
+    ["shop", "Shops and an economy"],
+    ["home", "A home the player owns and furnishes"],
+    ["gear", "Gear and skills"],
+].filter(([name]) => existsSync(`${docs}site/shots/${name}.jpg`));
+const gallery = SHOTS.length ? `<section class="gallery">
+<h2>What one prompt built</h2>
+<p>An agent was given the first prompt above and nothing else. About 70 minutes later it had this game: eight regions, 19 pieces of gear, ten skills, five shops, a bank, homes, three bosses and three quests. Nothing was fixed by hand. The player models and music are the sample game's.</p>
+<div>${SHOTS.map(([name, caption]) => `<figure><a href="shots/${name}.jpg"><img src="shots/${name}.jpg" alt="${caption}" width="1280" height="800" loading="lazy"></a><figcaption>${caption}</figcaption></figure>`).join("")}</div>
+</section>` : "";
 const preview = existsSync(`${docs}site/preview.jpg`) ? `<figure><img src="preview.jpg" alt="The Hello sample game running in the browser client" width="800" height="500"><figcaption>The Hello sample game, running on the stock client.</figcaption></figure>` : "";
 await writeFile(`${out}index.html`, page({
     title: "Runic: a framework for multiplayer RPGs",
@@ -143,6 +158,7 @@ ${promptBox("Build a game in one prompt", "A full first game: regions, gear, ski
 ${promptBox("Ask what Runic can do", "A research brief. Your agent reads the docs and reports back.", prompts[1])}
 <p class="hint">Agents can read every document as plain text from <a href="llms.txt">llms.txt</a>.</p>
 </section>
+${gallery}
 ${preview}
 <section class="split">
 <div>
@@ -192,7 +208,7 @@ await writeFile(`${out}llms.txt`, `# Runic
 
 > A framework for tick-based multiplayer RPGs: declarative TypeScript game content, a deterministic Rust simulation server and a WebGL browser client. Source: ${repo}
 
-A game is a directory under games/ with a game.json, a content pack and its own cache. Start with Hello World, then the design and cache authoring guides.
+A game is a directory under games/ with a game.json, a content pack and its own cache. Start with Getting started and Hello World, then Beyond Hello for combat, gear and the interface.
 
 ${guideGroups.map((g) => `## ${g.title}\n\n${g.items.map(line).join("\n")}`).join("\n\n")}
 
@@ -205,4 +221,5 @@ ${by("reviews").filter((e) => e.source).map(line).join("\n")}
 
 await cp(`${root}tools/docs-site.css`, `${out}site.css`);
 if (preview) await cp(`${docs}site/preview.jpg`, `${out}preview.jpg`);
+if (gallery) await cp(`${docs}site/shots`, `${out}shots`, { recursive: true });
 console.log(`docs site: ${entries.length} documents in build/site`);
