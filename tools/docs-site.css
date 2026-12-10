@@ -130,3 +130,10 @@ summary { cursor: pointer; padding: 0.55rem 0; font-family: var(--serif, Georgia
 summary span { color: var(--ink-soft); font-weight: 400; font-size: 0.85rem; margin-left: 0.3rem; }
 details p { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.95rem; }
 details[open] { padding-bottom: 0.6rem; }
+
+.gallery { border-top: 2px solid var(--parchment-lo); padding: 2rem 0 1rem; }
+.gallery h2 { border: 0; padding: 0; margin-top: 0; }
+.gallery > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.gallery figure { margin: 0 0 1rem; max-width: none; }
+.gallery img { width: 100%; height: auto; }
+@media (max-width: 760px) { .gallery > div { grid-template-columns: minmax(0, 1fr); } }

@@ -49,7 +49,7 @@ A gamemode is a named stack of content layers. One game can run several, for exa
 | --- | --- |
 | `ruleset` | The engine ruleset the server boots: `default`, or one the game's engine crate registers |
 | `engineProviders` | The `EngineProviders` sections the game says it registers. `build-pack` fails when one is missing |
-| `engine` | The world tables, as file names under `data`: `rules`, `npcSpawns`, `npcSpawnTypes`, `npcTypes`, `items`, `dropTables`, `dropRules`. A table you leave out is empty |
+| `engine` | The world tables, as file names under `data`: `rules`, `npcSpawns`, `npcSpawnTypes`, `npcTypes`, `items`, `dropTables`, `dropRules`. A table you leave out is empty. A game with combat needs `npcTypes`; see [Beyond Hello](BEYOND-HELLO.md) |
 | `files` | Named data files content reads with `data.packFile`. A value is a path under `data`, or `{ "from": path, "compact": true }` to strip whitespace from JSON |
 
 A game that needs custom Rust adds an `engine` directory holding a crate with a `kit-server-<name>` binary. The tools find it by that file name and run it in place of the stock `kit-server`. `games/hello/engine` does this to register one minigame.
@@ -81,4 +81,4 @@ A game that needs custom Rust adds an `engine` directory holding a crate with a 
 - `site`: the folder holding the game's landing page.
 - `art`: the token art folder under it, served to marketplaces.
 
-See [Deploying](DEPLOYING.md).
+See [Deploying](../deploy/README.md).

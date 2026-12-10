@@ -9,18 +9,29 @@ Most games on Runic are built with a coding agent. Paste this into yours:
 ```text
 Build me an old-school, tick-based MMORPG with Runic (https://github.com/0xdiid/runic).
 
-Start by cloning the repo. Read docs/GETTING-STARTED.md, docs/HELLO-WORLD.md, docs/GAME-JSON.md, docs/RUNIC.md and docs/CACHE-AUTHORING.md, then run the sample game (corepack yarn install, then corepack yarn dev) so you know what working looks like. Build the new game as its own directory under games/, the way games/hello is built. Keep game code out of the engine.
+Start by cloning the repo. Read docs/GETTING-STARTED.md, docs/HELLO-WORLD.md, docs/BEYOND-HELLO.md, docs/GAME-JSON.md, docs/CACHE-AUTHORING.md and docs/ADVENTURE-HUD.md, then run the sample game (corepack yarn install, then corepack yarn dev) so you know what working looks like. Build the new game as its own directory under games/, with its own git repository (git init inside it). Use the stock "default" ruleset with no engine crate. games/hello shows how a game is laid out; for combat, gear and the interface, follow BEYOND-HELLO.md and the types in packages/kit. Keep game code out of the engine.
 
-The game needs:
-- Several regions, each with its own look and distinct areas to explore
-- Weapons to find and wearables to collect, with gear that changes how you play
-- Skills to train and resources to gather
-- Shops and a working economy: currency, prices, things worth buying and selling
-- Homes that players own and customize
-- Bosses, multi-step quests, and NPCs with dialogue
+The game needs, at the least:
+- Four regions, each with its own look, monsters and things to do
+- Ten weapons and wearables to find, with gear that changes how you play
+- Six skills to train, with resources to gather and things to make
+- Shops and a working economy: currency, prices, things worth buying and selling, a bank
+- Homes that players own and furnish
+- Two bosses, three multi-step quests, and NPCs with dialogue
 
-Work in playable slices: get one region working end to end, then add the next. After each slice, run node tools/check.mjs and play the game in a browser, and fix what you find before moving on. If I have not given you a name and theme, pick them yourself. Be thorough and do not cut corners. I want a full game I can log into and play, not a demo.
+Work in playable slices: get one region working end to end, then add the next. After each slice, run RUNIC_GAME=games/<name> corepack yarn build-pack, restart the dev server (it does not watch files) and play the game in a real WebGL browser, then fix what you find before moving on. Add developer-rank chat commands to teleport and grant items so you can test quickly, and also play the opening from a fresh account without them. Run corepack yarn check once at the end.
+
+You may reuse the sample game's player models, animations, font and music; make the world, items, monsters and login screen your own. Do not copy names, characters, maps or art from any existing game. If I have not given you a name and theme, pick them yourself. Be thorough and do not cut corners. I want a full game I can log into and play, not a demo. When you finish, tell me how to run it, what you checked by playing and what you did not.
 ```
+
+One run of that prompt, with nothing fixed by hand afterwards, produced this in about 70 minutes:
+
+| | |
+| --- | --- |
+| ![A village with villagers and buildings](docs/site/shots/village.jpg) | ![A fight with a monster](docs/site/shots/combat.jpg) |
+| ![A shop panel with stock and prices](docs/site/shots/shop.jpg) | ![The inside of a player's furnished home](docs/site/shots/home.jpg) |
+
+More on the [documentation site](https://0xdiid.github.io/runic/).
 
 Not ready to build? Ask your agent what Runic can do for you first:
 

@@ -19,7 +19,7 @@ corepack yarn install
 corepack yarn dev
 ```
 
-The first run compiles the Rust workspace, which takes a few minutes. After that, `dev` does four things each time:
+The first run compiles the Rust workspace, which takes a few minutes. After that, `dev` does four things each time it starts. It does not watch your files, so stop it and start it again after a change:
 
 1. Builds the game's cache (its models, maps, sprites and interfaces).
 2. Builds the content pack: typechecks the game's TypeScript, bundles it and checks that it registers.
@@ -73,18 +73,21 @@ A game is one directory under `games/` with a `game.json` at its root. `games/he
 
 1. Copy `games/hello` to `games/<name>`.
 2. In the new `game.json`, change `name`, `title`, the gamemode ids and the cache `name`. [The game manifest](GAME-JSON.md) explains each field.
-3. Delete the copied `engine` directory unless you need custom Rust. A game without one runs on the stock `kit-server`.
-4. Run `RUNIC_GAME=games/<name> corepack yarn dev`.
+3. Delete the copied `engine` directory unless you need custom Rust. A game without one runs on the stock `kit-server`, which is what most games want.
+4. Run `git init` in the new directory. `games/*` other than `hello` is ignored by git here, so without it your game is in no repository.
+5. Run `RUNIC_GAME=games/<name> corepack yarn dev`.
 
-Then change the content. [Hello, Runic](HELLO-WORLD.md) walks through every part of the sample: the manifest, the cache, the components, the interface and the rules data.
+Then change the content. [Hello, Runic](HELLO-WORLD.md) walks through every part of the sample: the manifest, the cache, the components, the interface and the rules data. Hello has no combat, gear, shops or game interface; [Beyond Hello](BEYOND-HELLO.md) covers adding them.
+
+The copied cache files refer to each other (a model's `.obj` names its `.mtl`, a spot animation names its model and sequence). Delete them in groups, and read a cache build error as possibly naming the file that points at the missing one.
 
 Keep your game in its own repository if you do not want it in a fork of the engine. `games/*` other than `hello` is ignored by git here, so a game repository cloned into `games/<name>` sits beside the engine without being part of it. Record the engine commit your game is tested against in a file in the game repository, so a deploy can check out the matching engine.
 
 ## What to read next
 
-- To build content: [Hello, Runic](HELLO-WORLD.md), then [Runic: the React of RPGs](RUNIC.md).
+- To build content: [Hello, Runic](HELLO-WORLD.md), then [Beyond Hello](BEYOND-HELLO.md) and [Adventure HUD](ADVENTURE-HUD.md).
 - To make art, maps and interfaces: [Cache authoring](CACHE-AUTHORING.md) and [Authoring VFX](VFX-AUTHORING.md).
 - To choose how players log in: [Sign-in](SIGN-IN.md) and [Guest play](GUEST-PLAY.md).
 - To check your work: [Testing](TESTING.md).
-- To put it online: [Deploying](DEPLOYING.md).
-- To understand the engine: [Architecture](ARCHITECTURE.md) and the [Determinism contract](DETERMINISM.md).
+- To put it online: [Deploying](../deploy/README.md).
+- To understand the engine: [Architecture](ARCHITECTURE.md), the [Determinism contract](DETERMINISM.md) and the original design, [Runic: the React of RPGs](RUNIC.md).

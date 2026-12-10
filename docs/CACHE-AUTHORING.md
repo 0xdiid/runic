@@ -60,7 +60,7 @@ A game names its authored cache in `game.json`:
 
 `source` is the source directory (relative to the game dir) and `base` the optional base cache under `caches/`. Hello itself declares no `base` and builds standalone. With `RUNIC_GAME=<game dir>`:
 
-- `ensure-cache` downloads and verifies the base when the game pins it in its own `cache-lock.json`, then builds the source into `<data dir>/caches/<game>/` (`.runecopy/` or `$RUNECOPY_DATA_DIR`), a caches root of its own (`caches.json` plus the cache folder). A `source.sha256` stamp over the source, the base name and the builder skips the build when nothing changed. The shared `caches/` folder and its pinned catalog are never written.
+- `ensure-cache` downloads and verifies the base when the game pins it in its own `cache-lock.json`, then builds the source into `<data dir>/caches/<game>/` (`.runic/` or `$RUNIC_DATA_DIR`), a caches root of its own (`caches.json` plus the cache folder). A `source.sha256` stamp over the source, the base name and the builder skips the build when nothing changed. The shared `caches/` folder and its pinned catalog are never written.
 - The client's dev server (`vite.config.mjs`) serves that root as `/caches`, and the client opens the cache `cache.name` names.
 - `dev.mjs` passes it to kit-server as `--cache`, with the game's `defaultGamemode`.
 
